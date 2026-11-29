@@ -43,6 +43,8 @@ American spelling, no em dashes (the tracked-content gates grep the whole repo).
 - A part-dump probe must read colors from the innermost element holding the label text; reading the pressable root reported a label color the screen never showed (slice 3 U5).
 - A clean `_test` install (node_modules and lockfile removed) also drops Playwright's browser binary: reinstall chromium through the guard before the first browser run, or every browser test fails at `browserType.launch` (slice 6 U5).
 - Carbon's in-list Tag draws 32, not its `md` 24: `ContainedListItem.js:39-45` wraps the action in `LayoutConstraint` (min `sm`), which sets `--cds-layout-size-height-min` to the global `sm` size (32) on the wrapper, and the tag's `clamp(min, 24, 24)` lets the minimum win (`styles.css:2704,12742,10750`). Read the React wrapper and the compiled CSS, not only the component SCSS; the data already existed (`size.size_small`, slice 6 U6b).
+- A part's paint is read three pixels under its box's top: a part whose box ours sizes by design (a press target held at the floor) reads another row than upstream's. Measure the element that paints, the link's face, not its target (Breadcrumb `@pressed`, U8t).
+- An outcome that needs another stage height is a sample state with `frame: { height }`, read by both pages and handed to the reference's `mount` as its fourth argument, not a second row (TagSet `allTagsLow`, U8t).
 
 ## Component patterns
 
