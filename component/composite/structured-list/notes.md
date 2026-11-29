@@ -93,3 +93,19 @@ and" 2.44 short, U8). Their purpose texts are now chosen the same way, over a se
 row's hyphenated text together (the first row sets the column with the others): at 262 by both advances and at 344 by
 the fractional ones every line clears its room by 4.55 at least, and "customer-" still ends a line, so the hyphen
 break keeps a state that draws it.
+
+That model read one template only. The walk measures two, and `type.body01` has no letter spacing in the default
+template and 0.16 in the other: after the cell's max width landed, the iOS walk drew `wrapsAll` one line taller than
+the web in the default template (385 against 365), because "across environments." ended 0.54 short of its column at
+344. Read in both templates, with the font's pair kerning, the model gives the web walk's height of every state at 262
+and 344, and it found more such lines in `default`, `condensed`, `flush`, `wraps`, `twoColumns` and `radioCondensed`.
+Every state's text is now chosen over both templates (`ROWS`, `WRAPPED`, the `wrapsAll` first row, `LONG` and two
+purpose texts): at 262 by both advances and at 344 by the fractional ones every line clears its room by 5.47 at least.
+`WRAPPED` and `LONG` still pass the cell's max width, the default table still has room to spare at 800, and
+"customer-" still ends a line.
+
+A cell's hidden copies read their widths from the fractional box (`measureRect`): on the web the layout event rounds a
+width to the pixel, and the row of `ROWS[0]` alone shared its 800 in proportion to 104, 58 and 448 where upstream's
+were 104.44, 57.77 and 447.51 (the first cell 136.39 against 137.03, `_structured-list.scss:31-38` `display: table`,
+the browser's automatic layout sharing the room left by max-content). A host without that box keeps the event's
+width, which is fractional there.

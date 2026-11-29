@@ -43,6 +43,7 @@ export default function StructuredListCell (ctx) {
   const React = ctx.React;
   const Utils = ctx.Utils;
   const { Text, View } = ctx.ReactNative;
+  const { measureRect } = ctx.behaviors;
   const TableContext = createTableContext(ctx);
   const RowContext = createRowContext(ctx);
   const CellContext = createCellContext(ctx);
@@ -94,9 +95,15 @@ export default function StructuredListCell (ctx) {
     const type = ctx.textPresentation(ctx.typeStyle(head ? 'structured_list_head' : 'structured_list_cell'));
     const noWrap = props.noWrap === true;
     const [sizes, setSizes] = React.useState({ max: null, min: null });
-    const measure = function (which) {
+    const maxRef = React.useRef(null);
+    const minRef = React.useRef(null);
+    // The layout event's width arrives rounded on the web, so a copy is read
+    // from its fractional box, as Select's sizer is; a host without one
+    // keeps the event's width
+    const measure = function (which, ref) {
       return function (event) {
-        const width = event.nativeEvent.layout.width;
+        const box = measureRect(ref.current);
+        const width = box !== null && box.width > 0 ? box.width : event.nativeEvent.layout.width;
         setSizes(function (previous) {
           return previous[which] === width ? previous : Object.assign({}, previous, { [which]: width });
         });
@@ -127,8 +134,8 @@ export default function StructuredListCell (ctx) {
       pointerEvents: 'none',
       style: { height: 0, opacity: 0, overflow: 'hidden', position: 'absolute', start: 0, top: 0, width: 0 }
     }, React.createElement(View, { style: { flexDirection: 'row', overflow: 'scroll' } },
-      React.createElement(Text, { onLayout: measure('max'), style: [type, { flexShrink: 0 }] }, text),
-      noWrap ? null : React.createElement(View, { onLayout: measure('min'), style: { alignItems: 'flex-start', flexShrink: 0 } },
+      React.createElement(Text, { onLayout: measure('max', maxRef), ref: maxRef, style: [type, { flexShrink: 0 }] }, text),
+      noWrap ? null : React.createElement(View, { onLayout: measure('min', minRef), ref: minRef, style: { alignItems: 'flex-start', flexShrink: 0 } },
         breakRuns(Utils, text).map(function (run, index) {
           return React.createElement(Text, { key: index, style: type }, run);
         }))));

@@ -4976,6 +4976,16 @@
       "why": "the first column starts 1rem in (_structured-list.scss:47-55)"
     },
     {
+      "id": "structured-list-copy-fractional-box",
+      "file": "component/composite/structured-list/structured-list-cell.js",
+      "find": "const width = box !== null && box.width > 0 ? box.width : event.nativeEvent.layout.width;",
+      "replace": "const width = event.nativeEvent.layout.width;",
+      "runner": "node",
+      "test": "structured-list-cell.test.js",
+      "testName": "a copy that has a fractional box reports it; the layout event's rounded width does not win",
+      "why": "the browser's table shares its room by fractional max-content widths (_structured-list.scss:31-38); the web layout event rounds them"
+    },
+    {
       "id": "structured-list-condensed-padding",
       "file": "component/composite/structured-list/structured-list-cell.js",
       "find": "const top = condensed ? metric('paddingCondensed')",

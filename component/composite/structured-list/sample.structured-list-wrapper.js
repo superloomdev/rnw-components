@@ -10,20 +10,20 @@
 export const FRAME = Object.freeze({ width: 800 });
 
 export const COLUMNS = Object.freeze(['Service', 'Status', 'Description']);
+// Every state's text: at the device walks' rooms (262, 344), in both templates' letter spacing, every line ends more
+// than 4 short of its column and the next word passes it by more than 4, read from the font's advances (`notes.md`)
 export const ROWS = Object.freeze([
-  Object.freeze({ id: 'row-0', cells: Object.freeze([Object.freeze({ text: 'API gateway', noWrap: true }), 'Online', 'Routes and secures application traffic across environments.']) }),
-  Object.freeze({ id: 'row-1', cells: Object.freeze([Object.freeze({ text: 'Data warehouse', noWrap: true }), 'Maintenance', 'Scheduled maintenance begins Friday at 22:00 UTC.']) })
+  Object.freeze({ id: 'row-0', cells: Object.freeze([Object.freeze({ text: 'API gateway', noWrap: true }), 'Online', 'Balances encrypted application sessions throughout environments.']) }),
+  Object.freeze({ id: 'row-1', cells: Object.freeze([Object.freeze({ text: 'Data warehouse', noWrap: true }), 'Maintenance', 'Scheduled database maintenance commences Saturday overnight.']) })
 ]);
-export const LONG = 'Scheduled maintenance begins Friday at 22:00 UTC; traffic moves to the standby region in Dallas until every health check of the warehouse passes again.';
-// The wrapping states' text: at the device walks' rooms (262, 344) every line ends more than 4 short of its
-// column and the next word passes it by more than 4, read from the font's advances (`notes.md`)
-export const WRAPPED = 'Maintenance work begins Thursday at 22:00 UTC; traffic moves over to the secondary region in London until every health check of the warehouse passes again.';
+export const LONG = 'Overnight migration transfers customer workloads across datacenters; reports remain responsive whereas scheduled uploads halt before verification finishes successfully.';
+export const WRAPPED = 'Scheduled maintenance transfers customer databases between datacenters; dashboards remain accessible whereas scheduled backups stall until reconciliation completes everywhere.';
 export const ROWS_LONG = Object.freeze([
   ROWS[0],
   Object.freeze({ id: 'row-1', cells: Object.freeze([Object.freeze({ text: 'Data warehouse', noWrap: true }), 'Maintenance', WRAPPED]) })
 ]);
 export const ROWS_LONG_WRAP = Object.freeze([
-  Object.freeze({ id: 'row-0', cells: Object.freeze(['API gateway', 'Online', 'Routes and secures application traffic across environments.']) }),
+  Object.freeze({ id: 'row-0', cells: Object.freeze(['API gateway', 'Online', 'Secures incoming mobile traffic between environments.']) }),
   Object.freeze({ id: 'row-1', cells: Object.freeze(['Data warehouse', 'Maintenance', WRAPPED]) })
 ]);
 // The selection states' text: at the walks' rooms (262 both ways, 344 on iOS) every line ends more than 4 short of
@@ -32,8 +32,8 @@ export const SELECTION_COLUMNS = Object.freeze(['Environment', 'Region', 'Purpos
 export const SELECTION_ROWS = Object.freeze([
   Object.freeze({ id: 'row-0', cells: Object.freeze(['Production', 'Frankfurt', 'Runs customer-facing services']) }),
   Object.freeze({ id: 'row-1', cells: Object.freeze(['Staging', 'Dallas', 'Checks new releases before deployment']) }),
-  Object.freeze({ id: 'row-2', cells: Object.freeze(['Development', 'London', 'Serves new feature development']) }),
-  Object.freeze({ id: 'row-3', cells: Object.freeze(['Disaster recovery', 'Sydney', 'Provides a standby environment']) })
+  Object.freeze({ id: 'row-2', cells: Object.freeze(['Development', 'London', 'Hosts experimental features']) }),
+  Object.freeze({ id: 'row-3', cells: Object.freeze(['Disaster recovery', 'Sydney', 'Keeps standby replicas']) })
 ]);
 
 const LIST = Object.freeze({ accessibilityLabel: 'Service status', columns: COLUMNS });

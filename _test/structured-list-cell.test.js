@@ -9,7 +9,8 @@
 // `control.structured_list_flush_padding_end` and no start); a head cell's
 // label in `color.structured_list_head_label`; and a hidden copy of the
 // text, out of the accessibility tree, that measures its column, a body
-// cell's max-content share capped at `control.structured_list_cell_max_width`.
+// cell's max-content share capped at `control.structured_list_cell_max_width`;
+// a copy's width read from its fractional box where the host has one.
 
 import { afterEach, describe, test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -97,6 +98,43 @@ describe('StructuredListCell: the column measure', function () {
         await cleanup();
       }
     }
+  });
+
+  test('a copy that has a fractional box reports it; the layout event\'s rounded width does not win', async function () {
+    const t = buildNative('carbon').tokens;
+    // A hidden copy whose node answers a fractional box, as a web node does
+    const layouts = [];
+    const BoxedText = React.forwardRef(function (p, ref) {
+      if (typeof p.onLayout === 'function') {
+        layouts.push(p.onLayout);
+      }
+      React.useImperativeHandle(ref, function () {
+        return { getBoundingClientRect: function () {
+          return { height: 20, left: 0, top: 0, width: 123.45 };
+        } };
+      });
+      return React.createElement(Lib.ReactNative.Text, Object.assign({}, p, { ref: undefined }));
+    });
+    const Registry = buildSystem('carbon', factories, {
+      lib: Object.assign({}, Lib, { ReactNative: Object.assign({}, Lib.ReactNative, { Text: BoxedText }) })
+    });
+    const maxes = [];
+    const table = { condensed: false, flush: false, offset: 0, selection: false, report: function (key, entry) {
+      if (entry !== null) {
+        maxes.push(entry.max);
+      }
+    }, widthOf: function () {
+      return null;
+    } };
+    const TableContext = createTableContext({ React: React });
+    await render(React.createElement(TableContext.Provider, { value: table },
+      React.createElement(Registry.StructuredListCell, { noWrap: true }, 'API gateway')));
+    await act(async function () {
+      for (const onLayout of layouts) {
+        onLayout({ nativeEvent: { layout: { height: 20, width: 123, x: 0, y: 0 } } });
+      }
+    });
+    assert.equal(maxes[maxes.length - 1], 123.45 + t['control.structured_list_padding_start'] + t['control.structured_list_padding_inline']);
   });
 
 });
