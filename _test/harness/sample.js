@@ -3,7 +3,8 @@
 // component and, optionally, `wrappers`: an array of `{ component,
 // props }` descriptors naming registry factories, first entry outermost.
 // Wrappers are catalog composition metadata - never component props -
-// and only the consumers interpret them.
+// and only the consumers interpret them. A state's `frame` stages its own
+// cell (`stateFrame`).
 
 
 /********************************************************************
@@ -34,5 +35,27 @@ export function createSampleElement (React, Registry, name, state) {
   }
 
   return element;
+
+}
+
+
+/********************************************************************
+The stage of one state's cell: a sample state may carry `frame:
+{ height }`, the stage of its own cell only, over the row's frame (the
+sample's `FRAME` or the reference's `body`). Both pages read it, so the
+cell spans and the body sizes alike, and the reference's `mount` takes
+it as its fourth argument.
+
+@param {Object} frame - The row's frame, or undefined
+@param {Object} state - Sample state { label, props, frame? }
+
+@return {Object} - The frame of this state's cell
+*********************************************************************/
+export function stateFrame (frame, state) {
+
+  if (state === undefined || state === null || state.frame === undefined || frame === undefined || frame === null) {
+    return frame;
+  }
+  return Object.assign({}, frame, state.frame);
 
 }

@@ -7,7 +7,9 @@
 // `onClose` returning `false` vetoes the close. The container's width is
 // the size's `control.dialog_width_ratio*` of the layer space it covers
 // (`isFullWidth` spans it all) and its max height the size's
-// `control.dialog_height_ratio*`; below `breakpoint.md` every size spans
+// `control.dialog_height_ratio*` (a caller's `heightRatio`, at most its
+// `maxHeight`, makes it a height from md: TagSet's dialog,
+// `_tag-set.scss:89-94`); below `breakpoint.md` every size spans
 // that space, read from the window as the reference does
 // (`modal/_modal.scss:81-99`; plan 0162 E13). Where the cells give bounds
 // the dialog sizes to its content inside them. The container enters from `control.dialog_enter_offset` above to
@@ -100,9 +102,13 @@ export default function ComposedModal (ctx) {
     const viewport = useViewportSize();
     const narrow = viewport.width > 0 && viewport.width < metrics.bpMd;
     const widthRatio = props.isFullWidth === true || narrow ? 1 : ctx.token('control.dialog_width_ratio' + suffix);
-    const heightRatio = narrow ? 1 : ctx.token('control.dialog_height_ratio' + suffix);
+    // A caller's `heightRatio` (at most its `maxHeight`) is a height from
+    // md, not a maximum; below md the size's rule stands
+    const fixedHeight = !narrow && Utils.isNumber(props.heightRatio);
+    const heightRatio = narrow ? 1 : fixedHeight ? props.heightRatio : ctx.token('control.dialog_height_ratio' + suffix);
+    const heightCap = fixedHeight && Utils.isNumber(props.maxHeight) ? props.maxHeight : Infinity;
     const dialogWidth = bounded ? undefined : (Utils.isNumber(space.width) && space.width > 0 ? space.width * widthRatio : undefined);
-    const dialogHeight = bounded ? undefined : (Utils.isNumber(space.height) && space.height > 0 ? space.height * heightRatio : undefined);
+    const dialogHeight = bounded ? undefined : (Utils.isNumber(space.height) && space.height > 0 ? Math.min(space.height * heightRatio, heightCap) : undefined);
 
     // The prose gutters: `control.dialog_text_gutter_ratio` of the
     // container width minus the close seat (header) or of the body's
@@ -151,6 +157,7 @@ export default function ComposedModal (ctx) {
         borderColor: ctx.color('dialog_border'),
         borderRadius: metrics.radius,
         borderWidth: metrics.borderWidth,
+        height: fixedHeight && !bounded ? dialogHeight : undefined,
         margin: bounded || widthRatio < 1 ? metrics.margin : 0,
         maxHeight: bounded ? undefined : dialogHeight,
         maxWidth: bounded ? metrics.maxWidth : undefined,

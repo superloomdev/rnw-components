@@ -16,7 +16,9 @@
 // `control.structured_list_flush_padding_end` at the end (`:57-69`). Its
 // width is its column's: a text cell hands the table its min-content and
 // max-content widths through a hidden copy (`structured-list-layout.js`),
-// `noWrap` making the two one (`:183-185`). A marker cell, drawn by the
+// `noWrap` making the two one (`:183-185`); a body cell's max is at most
+// `control.structured_list_cell_max_width` (`:176-187` `max-inline-size:
+// 36rem`), which caps its share of the column and not the column. A marker cell, drawn by the
 // row, is `control.structured_list_marker_column` wide: 'radio' the radio
 // glyph (checked when its row is) at the row's start with no end space
 // (`:275-281`), 'check' the checkmark at the end in
@@ -108,15 +110,17 @@ export default function StructuredListCell (ctx) {
     // A marker's glyph cell is its column's fixed width (`:210-214,275-281`);
     // the radio form's empty head cell is only its paddings
     const fixed = marker !== null && !head;
+    // A body cell's max-content share is capped, its min-content is not
+    const cap = head ? Infinity : metric('cellMaxWidth');
     React.useEffect(function () {
       if (typeof report !== 'function' || contentMax === null || contentMin === null) {
         return undefined;
       }
-      report(key, { column: column, fixed: fixed, max: start + end + contentMax, min: start + end + contentMin });
+      report(key, { column: column, fixed: fixed, max: Math.min(start + end + contentMax, cap), min: start + end + contentMin });
       return function () {
         report(key, null);
       };
-    }, [report, key, column, fixed, start, end, contentMax, contentMin]);
+    }, [report, key, column, fixed, start, end, contentMax, contentMin, cap]);
     const sizer = text === null || marker !== null ? null : React.createElement(View, {
       'aria-hidden': true,
       key: 'sizer',

@@ -8,14 +8,18 @@
 // `control.structured_list_padding_condensed`, flush
 // `control.structured_list_flush_padding_end` and no start); a head cell's
 // label in `color.structured_list_head_label`; and a hidden copy of the
-// text, out of the accessibility tree, that measures its column.
+// text, out of the accessibility tree, that measures its column, a body
+// cell's max-content share capped at `control.structured_list_cell_max_width`.
 
 import { afterEach, describe, test } from 'node:test';
 import assert from 'node:assert/strict';
+import { act } from 'react';
 
+import * as factories from 'rnw-components/all';
 import SAMPLE from '../component/composite/structured-list/sample.structured-list-cell.js';
-import { buildNative } from './harness/system.js';
-import { cleanup, cssValue } from './harness/render.js';
+import { createTableContext } from '../component/composite/structured-list/structured-list-context.js';
+import { Lib, buildNative, buildSystem } from './harness/system.js';
+import { React, cleanup, cssValue, render } from './harness/render.js';
 import { TEMPLATE_NAMES, registryFor, renderSample } from './header-shared.js';
 
 afterEach(cleanup);
@@ -51,5 +55,48 @@ describe('StructuredListCell: every sample state under every template', function
       });
     }
   }
+
+});
+
+describe('StructuredListCell: the column measure', function () {
+
+  test('a body cell\'s max-content share is capped at structured_list_cell_max_width; a head cell\'s is not', async function () {
+    for (const template of ['default', 'carbon']) {
+      const t = buildNative(template).tokens;
+      for (const head of [false, true]) {
+        // Record the hidden copy's layouts, then report a text wider than the
+        // cap; `noWrap` makes its min-content its max, so one layout reports
+        const layouts = [];
+        const MeasuringText = React.forwardRef(function (p, ref) {
+          if (typeof p.onLayout === 'function') {
+            layouts.push(p.onLayout);
+          }
+          return React.createElement(Lib.ReactNative.Text, Object.assign({}, p, { ref: ref }));
+        });
+        const Registry = buildSystem(template, factories, {
+          lib: Object.assign({}, Lib, { ReactNative: Object.assign({}, Lib.ReactNative, { Text: MeasuringText }) })
+        });
+        const maxes = [];
+        const table = { condensed: false, flush: false, offset: 0, selection: false, report: function (key, entry) {
+          if (entry !== null) {
+            maxes.push(entry.max);
+          }
+        }, widthOf: function () {
+          return null;
+        } };
+        const TableContext = createTableContext({ React: React });
+        await render(React.createElement(TableContext.Provider, { value: table },
+          React.createElement(Registry.StructuredListCell, { head: head, noWrap: true }, 'A text far wider than its cap')));
+        await act(async function () {
+          for (const onLayout of layouts) {
+            onLayout({ nativeEvent: { layout: { height: 20, width: 2000, x: 0, y: 0 } } });
+          }
+        });
+        const own = 2000 + t['control.structured_list_padding_start'] + t['control.structured_list_padding_inline'];
+        assert.equal(maxes[maxes.length - 1], head ? own : t['control.structured_list_cell_max_width'], template + (head ? ' head' : ' body'));
+        await cleanup();
+      }
+    }
+  });
 
 });

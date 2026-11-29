@@ -23,6 +23,11 @@ theme.
   32, 42, 60, 84; from `xlg` 24, 36, 48, 72. Any bound means the dialog
   sizes to content inside the bounds. The percentages are the reference's
   own rule and stay component constants; the tiers are the theme's.
+- **A caller's height.** `heightRatio`, at most `maxHeight`, makes the
+  container that share of the layer space tall from `md`: a height, not
+  the size's maximum, so a short body keeps the dialog's height. Below
+  `md` the size's rule stands (full height at most, content-sized).
+  TagSet's all-tags dialog passes its cells (`_tag-set.scss:89-94`).
 - **Actions.** `anatomy.dialog_actions` `stretched` rows the buttons edge
   to edge at `dialog_actions_height` (each `Button` gets `fill`), last is
   `primary` and the rest `secondary`. `trailing` rows them right with
@@ -120,6 +125,8 @@ ComposedModal is the framed dialog on its own scrim layer composing ModalHeader,
 | `onClose` | `function` | no | Called on Escape, the close button, and a passive dialog's outside press. Returning `false` vetoes the close. |
 | `size` | `string` | no | One of `xs`, `sm`, `md`, `lg`: the width and height ratio step. Default `md`. |
 | `danger` | `boolean` | no | Draws the footer primary as a danger button and lands initial focus on the secondary. |
+| `heightRatio` | `number` | no | From md, the dialog is this share of the layer space tall (a height, not the size's maximum); below md the size's rule stands. |
+| `maxHeight` | `number` | no | With `heightRatio`, the most that height may be. |
 | `isFullWidth` | `boolean` | no | Spans the layer space instead of the size's width ratio. |
 | `preventCloseOnClickOutside` | `boolean` | no | Default: outside press closes only a passive dialog (no footer). |
 | `returnFocusRef` | `object` | no | Ref of the launcher; focused when the dialog closes. |

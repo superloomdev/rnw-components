@@ -52,9 +52,11 @@ export default Object.freeze({
     // margin, not after the link text it follows: the separator's x is the
     // item's width, which `items` compares
     separators: Object.freeze({ upstream: '.cds--breadcrumb-item', pseudo: '::after', all: true, ours: '[role="listitem"] > [dir="auto"]:last-child', measure: 'box', optional: true, compare: ['y', 'width', 'height', 'cssWidth', 'color', 'marginLeft'], except: ['x'] }),
-    // Ours is the link's pressable, held at the form class's 24 target
-    // floor and centred on the line; upstream's is the 18 inline link
-    links: Object.freeze({ upstream: '.cds--breadcrumb-item .cds--link', all: true, ours: '[role="link"], [role="listitem"] [dir="auto"]', measure: 'box', compare: ['x', 'width', 'color', 'minWidth', 'fontSize'], except: ['y', 'height'], optional: true }),
+    // Ours is the link's face, the element that draws its ring and holds
+    // its minimum width as upstream's 18 inline link does; the pressable
+    // after it is held at the form class's 24 target floor, centred on the
+    // line, so its box reads its paint from the pressed ring's row
+    links: Object.freeze({ upstream: '.cds--breadcrumb-item .cds--link', all: true, ours: 'div:has(+ [role="link"]), [role="listitem"] [dir="auto"]', measure: 'box', compare: ['x', 'y', 'width', 'height', 'color', 'minWidth', 'fontSize'], optional: true }),
     current: Object.freeze({ upstream: '.cds--breadcrumb-item--current .cds--link, [aria-current="page"]', ours: '[aria-current="page"]', measure: 'box', optional: true, compare: ['x', 'y', 'width', 'height', 'color'] }),
     overflow: Object.freeze({ upstream: '.cds--breadcrumb-item .cds--overflow-menu', ours: '[role="listitem"] [data-testid="icon-button-face"]', measure: 'box', optional: true, compare: ['x', 'y', 'width', 'height', 'backgroundColor'] }),
     overflowIcon: Object.freeze({ upstream: '.cds--breadcrumb-item .cds--overflow-menu__icon', ours: '[role="listitem"] [data-testid="icon-button-face"] svg', measure: 'box', optional: true, compare: ['x', 'y', 'width', 'height', 'fill', 'cssTop'] }),

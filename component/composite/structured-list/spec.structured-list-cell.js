@@ -3,6 +3,7 @@
 export default Object.freeze({
   cellPaddingBottom: 'control.structured_list_cell_padding_bottom',
   cellPaddingTop: 'control.structured_list_cell_padding_top',
+  cellMaxWidth: 'control.structured_list_cell_max_width',
   flushPaddingEnd: 'control.structured_list_flush_padding_end',
   headHeight: 'control.structured_list_head_height',
   headPaddingBottom: 'control.structured_list_head_padding_bottom',

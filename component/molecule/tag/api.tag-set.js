@@ -19,7 +19,7 @@ export default Object.freeze({
   kinds: Object.freeze([]),
   variants: Object.freeze([]),
   tokens: Object.freeze([
-    'control.tag_set_gap', 'color.tooltip_label',
+    'control.tag_set_gap', 'control.tag_set_dialog_height_ratio', 'control.tag_set_dialog_max_height', 'color.tooltip_label',
     'color.link_label_inverse', 'color.link_label_inverse_hover', 'color.focus_ring_inverse',
     'spacing.spacing_05', 'type.body_compact_01', 'stacking.floating'
   ]),

@@ -17,9 +17,9 @@ column widths):
 - a marker column is fixed at `control.structured_list_marker_column` (`selection`, `radio`).
 
 A cell's `max-inline-size: 36rem` caps the max-content width the cell hands in, not its column (`twoColumns`:
-127.922 x 800 / (127.922 + 576) = 145.375, the long column drawn 654.625). Its value is a cell the contract does not
-have yet (`control.structured_list_cell_max_width`, queued for the next wave): until it lands ours applies no cap, and
-`wrapsAll` and `twoColumns` draw their columns too narrow (`_test/fixtures/expected-gaps.json`). A cell
+127.922 x 800 / (127.922 + 576) = 145.375, the long column drawn 654.625). A body cell reports its max-content width
+at most `control.structured_list_cell_max_width` (576, contract v11 amendment 4) and its min-content width uncapped; a
+head cell is not capped (the rule is the `td`'s). A cell
 whose content is not text hands in no width of its own: its column is what its text cells and the room give it.
 The copy never moves: it sits out of flow in a box of no size, so a column width it causes does not change it.
 
@@ -29,7 +29,7 @@ The copy never moves: it sits out of flow in a box of no size, so a column width
 |---|---|---|
 | Width shared out (`_structured-list.scss:31-38`) | room to spare / a column wraps / a marker column fixed | `default`; `wraps`, `wrapsAll`; `selection`, `radio` |
 | `noWrap` (`:183-185`) | held at its line / free to wrap | `wraps` / `wrapsAll` |
-| Cell max width (`:178`) | under it / past it, the cell's share capped (queued cell) | `default` / `twoColumns`, `wrapsAll` |
+| Cell max width (`:178`) | under it / past it, the cell's share capped | `default` / `twoColumns`, `wrapsAll` |
 | Paddings (`_mixins.scss:25-51`, `:22-69`) | plain / condensed / flush / selection / selection condensed / flush under selection (ignored) | `default`, `condensed`, `flush`, `selection`, `selectionCondensed`, `selectionFlush` |
 | Head row floor 40 (`:157-169`) | content taller (16 + 18 + 8) / floor wins (condensed 8 + 18 + 8) | `default` / `condensed` |
 | Marker (`StructuredList.js` Row, `:189-214`, `:270-281`) | none / trailing checkmark / leading radio | `default` / `selection` / `radio` |

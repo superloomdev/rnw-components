@@ -184,9 +184,13 @@ export default function TagSet (ctx) {
     overflowTag),
     // The all-tags dialog, upstream's TagSetModal (`TagSet/TagSetModal.tsx`):
     // a passive small dialog, the search under the heading, the tags in a
-    // scrolling form body
+    // scrolling form body; from md its height is the layer's
+    // `tag_set_dialog_height_ratio`, at most `tag_set_dialog_max_height`
+    // (`_tag-set.scss:89-94`)
     modalOpen === true ? React.createElement(ctx.Registry.ComposedModal, {
       body: { hasForm: true, hasScrollingContent: true },
+      heightRatio: ctx.metric('TagSet', 'dialogHeightRatio'),
+      maxHeight: ctx.metric('TagSet', 'dialogMaxHeight'),
       header: {
         children: React.createElement(View, { style: { marginTop: ctx.token('spacing.spacing_05') } },
           React.createElement(ctx.Registry.Search, {

@@ -19,6 +19,11 @@ theme.
   32, 42, 60, 84; from `xlg` 24, 36, 48, 72. Any bound means the dialog
   sizes to content inside the bounds. The percentages are the reference's
   own rule and stay component constants; the tiers are the theme's.
+- **A caller's height.** `heightRatio`, at most `maxHeight`, makes the
+  container that share of the layer space tall from `md`: a height, not
+  the size's maximum, so a short body keeps the dialog's height. Below
+  `md` the size's rule stands (full height at most, content-sized).
+  TagSet's all-tags dialog passes its cells (`_tag-set.scss:89-94`).
 - **Actions.** `anatomy.dialog_actions` `stretched` rows the buttons edge
   to edge at `dialog_actions_height` (each `Button` gets `fill`), last is
   `primary` and the rest `secondary`. `trailing` rows them right with

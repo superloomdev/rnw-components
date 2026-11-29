@@ -143,3 +143,21 @@ describe('TagSet: fit and overflow', function () {
   });
 
 });
+
+describe('TagSet: the all-tags dialog', function () {
+
+  test('from md the dialog is the layer\'s tag_set_dialog_height_ratio tall, at most tag_set_dialog_max_height', async function () {
+    for (const template of ['default', 'carbon']) {
+      const t = buildNative(template).tokens;
+      const tags = Array.from({ length: 4 }, function (_, i) {
+        return { label: 'Tag ' + (i + 1) };
+      });
+      const parts = await renderSet(template, { defaultAllTagsOpen: true, maxVisible: 2, tags: tags });
+      const dialog = parts.container.querySelector('[role="dialog"]');
+      const expected = Math.min(window.innerHeight * t['control.tag_set_dialog_height_ratio'], t['control.tag_set_dialog_max_height']);
+      assert.equal(dialog.style.height, expected + 'px', template + ': a height, not a maximum');
+      await cleanup();
+    }
+  });
+
+});

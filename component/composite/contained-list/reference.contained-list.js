@@ -23,6 +23,11 @@ export default Object.freeze({
     items: Object.freeze({ upstream: '.cds--contained-list-item', all: true, ours: '[data-part="item"]', measure: 'box', compare: ['x', 'y', 'width', 'height', 'minHeight'] }),
     contents: Object.freeze({ upstream: '.cds--contained-list-item__content', all: true, ours: '[data-part="content"]', measure: 'box', compare: ['x', 'y', 'width', 'height', 'minHeight', 'paddingLeft', 'paddingRight', 'backgroundColor', 'color', 'fontSize', 'lineHeight', 'letterSpacing', 'fontWeight'] }),
     rulers: Object.freeze({ upstream: '.cds--contained-list-item', pseudo: '::before', all: true, ours: '[data-part="ruler"]', measure: 'box', optional: true, compare: ['x', 'y', 'width', 'height', 'cssLeft', 'cssHeight', 'backgroundColor'] }),
+    // The item's label beside its icon, `column-gap: $spacing-04` after the
+    // 16 icon column (`_contained-list.scss:290-295`). Ours is the text's
+    // own box; upstream's is the grid's `1fr` track the text starts in, so
+    // its width is the row's rest and not the text's
+    itemLabels: Object.freeze({ upstream: '.cds--contained-list-item__content > div:last-child', all: true, ours: '[data-part="itemLabel"]', measure: 'box', compare: ['x', 'y', 'height'], except: ['width'] }),
     icons: Object.freeze({ upstream: '.cds--contained-list-item__icon', all: true, ours: '[data-part="icon"]', measure: 'box', optional: true, compare: ['x', 'y', 'width', 'height', 'paddingTop', 'marginRight'] }),
     actions: Object.freeze({ upstream: '.cds--contained-list-item__action', all: true, ours: '[data-part="action"]', measure: 'box', optional: true, compare: ['x', 'y', 'width', 'height'] }),
     actionButton: Object.freeze({ upstream: '.cds--contained-list-item__action .cds--btn', ours: '[data-part="action"] [role="button"]', measure: 'box', optional: true, compare: ['x', 'y', 'width', 'height'] }),

@@ -1,6 +1,7 @@
 // Info: Reference page entry, bundled by esbuild for the measurement gates.
 // Renders, for every component with a `reference.js`, each sample state
-// through `reference.mount(React, upstream, props)`: `render-web` rows mount
+// through `reference.mount(React, upstream, props, frame)` (`frame` the
+// state's stage over the reference's `body`): `render-web` rows mount
 // the upstream web component under its stylesheet; `parse-rn` rows mount the
 // upstream React Native component through react-native-web, so its style
 // objects are what the page draws. `&scheme=dark` mounts the dark scheme:
@@ -28,6 +29,7 @@ import themer from 'helper-themer';
 import carbonProfile from 'helper-themer-template-carbon';
 
 import { references, rows, samples } from './manifest.js';
+import { stateFrame } from './sample.js';
 import ICONS from '../../data/icons.json';
 
 /********************************************************************
@@ -134,7 +136,9 @@ function Cell (props) {
   const mountProps = props.state.referenceProps === undefined
     ? props.state.props
     : Object.assign({}, props.state.props, props.state.referenceProps);
-  let element = reference.mount(React, UPSTREAM[reference.kind], mountProps);
+  // A state's own stage (`frame` on the sample state) over the body
+  const declared = stateFrame(reference.body, props.state) || {};
+  let element = reference.mount(React, UPSTREAM[reference.kind], mountProps, declared);
   // A state's `wrappers` ask for the same composition the showcase gives
   // the component, mounted through the upstream's own factories so the
   // element sits at the same depth, first entry outermost
@@ -168,7 +172,6 @@ function Cell (props) {
   // pitch must not squeeze the stage the layer covers. A `hang` reserves
   // the room an upstream part paints outside the box, as a host must. A
   // narrow set draws a body at its width where the reference declares none
-  const declared = reference.body || {};
   const body = reference.body || bodyWidth !== null ? (function () {
     // Upstream's reset makes the body border-box and its parts inherit
     // that, so a hang's padding is added to the declared width: the
@@ -197,8 +200,8 @@ function Cell (props) {
   // The rows a staged cell spans: its declared height plus its own chrome
   // (label line, gap and padding) over the 160 px row pitch and the 24 px
   // grid gap, so every cell still starts on a whole pixel
-  const span = reference.body !== null && reference.body !== undefined && reference.body.stage === true && typeof reference.body.height === 'number'
-    ? 'span ' + Math.ceil((reference.body.height + 16 + 8 + 24 + 24) / (160 + 24))
+  const span = declared.stage === true && typeof declared.height === 'number'
+    ? 'span ' + Math.ceil((declared.height + 16 + 8 + 24 + 24) / (160 + 24))
     : undefined;
 
   return React.createElement('div', {

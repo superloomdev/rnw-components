@@ -9,6 +9,8 @@ export default Object.freeze({
     onClose: { type: 'function', required: false, description: 'Called on Escape, the close button, and a passive dialog\'s outside press. Returning `false` vetoes the close.' },
     size: { type: 'string', required: false, description: 'One of `xs`, `sm`, `md`, `lg`: the width and height ratio step. Default `md`.' },
     danger: { type: 'boolean', required: false, description: 'Draws the footer primary as a danger button and lands initial focus on the secondary.' },
+    heightRatio: { type: 'number', required: false, description: 'From md, the dialog is this share of the layer space tall (a height, not the size\'s maximum); below md the size\'s rule stands.' },
+    maxHeight: { type: 'number', required: false, description: 'With `heightRatio`, the most that height may be.' },
     isFullWidth: { type: 'boolean', required: false, description: 'Spans the layer space instead of the size\'s width ratio.' },
     preventCloseOnClickOutside: { type: 'boolean', required: false, description: 'Default: outside press closes only a passive dialog (no footer).' },
     returnFocusRef: { type: 'object', required: false, description: 'Ref of the launcher; focused when the dialog closes.' },

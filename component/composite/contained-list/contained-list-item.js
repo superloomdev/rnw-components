@@ -70,7 +70,7 @@ export default function ContainedListItem (ctx) {
     // its inline-flex icon (`:290-300`)
     Utils.isString(props.icon) ? React.createElement(View, { dataSet: { part: 'icon' }, style: { alignSelf: 'stretch', marginEnd: metrics.iconGap, paddingTop: metrics.iconTop, width: metrics.iconSize } },
       React.createElement(ctx.Registry.Icon, { name: props.icon, size: metrics.iconSize })) : null,
-    React.createElement(Text, { style: [labelType, { color: ctx.color(labelLeaf), flexShrink: 1 }] }, props.label));
+    React.createElement(Text, { dataSet: { part: 'itemLabel' }, style: [labelType, { color: ctx.color(labelLeaf), flexShrink: 1 }] }, props.label));
 
     // Draw the action at the end over the reserved space, the tag at least
     // the layout's small size, as upstream's action constraint floors it

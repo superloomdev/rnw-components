@@ -5204,6 +5204,46 @@
       "test": "modal-footer.test.js",
       "testName": "a stretched action is never narrower than its min-content width",
       "why": "the floor reads the runs' fractional box"
+    },
+    {
+      "id": "sample-state-frame-dropped",
+      "file": "_test/harness/sample.js",
+      "find": "  return Object.assign({}, frame, state.frame);",
+      "replace": "  return frame;",
+      "runner": "node",
+      "test": "sample-frame.test.js",
+      "testName": "a state's height stages its own cell and keeps the row's width and stage",
+      "why": "a state's own stage reaches its cell on both pages"
+    },
+    {
+      "id": "composed-modal-caller-height-dropped",
+      "file": "component/composite/modal/composed-modal.js",
+      "find": "        height: fixedHeight && !bounded ? dialogHeight : undefined,",
+      "replace": "        height: undefined,",
+      "runner": "node",
+      "test": "composed-modal.test.js",
+      "testName": "a caller's heightRatio is a height from md, at most its maxHeight; below md the size's rule stands",
+      "why": "a caller's ratio draws a height, not a maximum"
+    },
+    {
+      "id": "tag-set-dialog-height-dropped",
+      "file": "component/molecule/tag/tag-set.js",
+      "find": "      heightRatio: ctx.metric('TagSet', 'dialogHeightRatio'),",
+      "replace": "",
+      "runner": "node",
+      "test": "tag-set.test.js",
+      "testName": "from md the dialog is the layer's tag_set_dialog_height_ratio tall, at most tag_set_dialog_max_height",
+      "why": "TagSet hands its dialog height to ComposedModal"
+    },
+    {
+      "id": "structured-list-cell-cap-dropped",
+      "file": "component/composite/structured-list/structured-list-cell.js",
+      "find": "max: Math.min(start + end + contentMax, cap),",
+      "replace": "max: start + end + contentMax,",
+      "runner": "node",
+      "test": "structured-list-cell.test.js",
+      "testName": "a body cell's max-content share is capped at structured_list_cell_max_width; a head cell's is not",
+      "why": "a body cell's share of its column is capped"
     }
   ]
 }

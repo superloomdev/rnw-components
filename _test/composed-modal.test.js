@@ -248,6 +248,31 @@ describe('ComposedModal: behavior through the DOM', function () {
     assert.equal(parts.scrim.style.justifyContent, 'flex-start');
   });
 
+  test('a caller\'s heightRatio is a height from md, at most its maxHeight; below md the size\'s rule stands', async function () {
+    const t = buildNative('carbon').tokens;
+    const props = { header: { title: 'T' }, heightRatio: 0.9, open: true, size: 'sm' };
+    const capped = await renderComposed(registryFor('carbon'), Object.assign({}, props, { maxHeight: 450 }));
+    assert.equal(capped.dialog.style.height, Math.min(window.innerHeight * 0.9, 450) + 'px', 'the cap');
+    assert.equal(capped.dialog.style.maxHeight, Math.min(window.innerHeight * 0.9, 450) + 'px');
+    await cleanup();
+    const ratio = await renderComposed(registryFor('carbon'), Object.assign({}, props, { maxHeight: 100000 }));
+    assert.equal(ratio.dialog.style.height, (window.innerHeight * 0.9) + 'px', 'the ratio under the cap');
+    await cleanup();
+    const plain = await renderComposed(registryFor('carbon'), { header: { title: 'T' }, open: true, size: 'sm' });
+    assert.equal(plain.dialog.style.height, '', 'no caller ratio: a maximum only');
+    assert.equal(plain.dialog.style.maxHeight, (window.innerHeight * t['control.dialog_height_ratio_sm']) + 'px');
+    await cleanup();
+    const width = window.innerWidth;
+    Object.defineProperty(window, 'innerWidth', { configurable: true, value: t['breakpoint.md'] - 1, writable: true });
+    try {
+      const narrow = await renderComposed(registryFor('carbon'), Object.assign({}, props, { maxHeight: 450 }));
+      assert.equal(narrow.dialog.style.height, '', 'below md the content sets the height');
+      assert.equal(narrow.dialog.style.maxHeight, window.innerHeight + 'px', 'up to all of the layer');
+    } finally {
+      Object.defineProperty(window, 'innerWidth', { configurable: true, value: width, writable: true });
+    }
+  });
+
   test('Escape asks for the close', async function () {
     let calls = 0;
     await renderComposed(registryFor('carbon'), {

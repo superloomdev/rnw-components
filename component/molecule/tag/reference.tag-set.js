@@ -5,12 +5,15 @@
 // mounts the package's own all-tags dialog open (it opens on a press
 // upstream): a fixed layer the injected rule pins to the staged cell, as
 // ComposedModal's reference does; ours renders hosted in the same cell.
+// The stage is the state's frame (`allTagsLow` stages 400). The narrow set
+// draws the dialog below md, where `_tag-set.scss:89-94` sets nothing.
 
 export default Object.freeze({
   kind: 'render-web',
   body: Object.freeze({ width: 320, height: 560, stage: true }),
   oursHosted: true,
-  mount: function (React, upstream, props) {
+  narrow: Object.freeze({ window: 375, width: 320 }),
+  mount: function (React, upstream, props, frame) {
     const set = React.createElement(upstream.TagSet, {
       allTagsModalSearchLabel: props.allTagsModalSearchLabel,
       allTagsModalTitle: props.allTagsModalTitle,
@@ -39,7 +42,7 @@ export default Object.freeze({
         title: props.allTagsModalTitle || 'All tags'
       }));
     };
-    return React.createElement('div', { style: { height: 560, position: 'relative', transform: 'scale(1)', width: 320 } },
+    return React.createElement('div', { style: { height: frame.height, position: 'relative', transform: 'scale(1)', width: frame.width } },
       React.createElement('style', null, '.cds--modal { position: absolute !important; inset: 0 !important; inline-size: 100% !important; block-size: 100% !important; width: 100% !important; height: 100% !important; }'),
       set,
       React.createElement(Holder));
