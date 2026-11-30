@@ -188,3 +188,15 @@ export { default as StructuredListRow } from './component/composite/structured-l
 export { default as StructuredListCell } from './component/composite/structured-list/structured-list-cell.js';
 export { default as StructuredListInput } from './component/composite/structured-list/structured-list-input.js';
 export { default as StructuredListSkeleton } from './component/composite/structured-list/structured-list-skeleton.js';
+export { default as DataTable } from './component/composite/data-table/data-table.js';
+export { default as DataTableSkeleton } from './component/composite/data-table/data-table-skeleton.js';
+export { default as Table } from './component/composite/data-table/table.js';
+export { default as TableContainer } from './component/composite/data-table/table-container.js';
+export { default as TableHead } from './component/composite/data-table/table-head.js';
+export { default as TableHeader } from './component/composite/data-table/table-header.js';
+export { default as TableBody } from './component/composite/data-table/table-body.js';
+export { default as TableRow } from './component/composite/data-table/table-row.js';
+export { default as TableCell } from './component/composite/data-table/table-cell.js';
+export { default as TableExpandHeader } from './component/composite/data-table/table-expand-header.js';
+export { default as TableExpandRow } from './component/composite/data-table/table-expand-row.js';
+export { default as TableExpandedRow } from './component/composite/data-table/table-expanded-row.js';

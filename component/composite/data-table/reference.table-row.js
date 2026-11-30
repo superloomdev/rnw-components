@@ -1,0 +1,17 @@
+// Info: TableRow measurement reference. Upstream draws a row alone in a table's body
+// (`referenceProps.table`, the table's columns come from every row): the
+// member is compared in its table. Parts and targets are the table's,
+// those its states draw (`reference.table.js`).
+
+import { mountTable, partsOf, target } from './reference.table.js';
+
+export default Object.freeze({
+  kind: 'render-web',
+  interactions: Object.freeze([]),
+  additionalTargets: Object.freeze([target('firstRow', ['default', 'selected'])]),
+  body: Object.freeze({ width: 800, height: 140 }),
+  mount: function (React, upstream, props) {
+    return mountTable(React, upstream, props.table);
+  },
+  parts: partsOf(['table', 'rows', 'cells', 'labels'])
+});

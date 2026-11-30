@@ -48,8 +48,13 @@ American spelling, no em dashes (the tracked-content gates grep the whole repo).
 - react-native-web's layout event reports `offsetWidth`, a whole pixel: a layout that shares room by measured content widths reads the copy's fractional box (`measureRect`) and keeps the event's width only where no box exists (StructuredListRow 136.39 vs 137.03, U8).
 - A text model for the device walks reads every template's type: the default template's body has no letter spacing and carbon's 0.16, and the font's pair kerning counts; a line's own shortness counts on the last line too (StructuredList `wrapsAll` 385 vs 365 on iOS, U8).
 - A host test that reads a page right after mount reads the first pass of a component that fits by measuring (PageHeader's trail, TagSet's hosted dialog): the demo's `waitForFamily` waits until the cells' text and control boxes hold still (U8).
+- A wave tests each theme package only after the packages before it are published: a template's `npm test` installs the engine and default from the registry, so the three tested together before any commit read the old contract (U9, recipe R-WAVE corrected). Each template's `template.js` `contract_version` is hand-kept and moves with the contract.
+- Upstream's collapsed table rows are boxes that leave out the first row's rule above: at sm its row holds 1 + 7 + 18 + 6 = 32 and the next row starts a pixel lower; ours holds both rules in the cell. Compare the rows' `y` and the table's height and leave a row's and a cell's height out with the reason (DataTable, U9).
 
 ## Component patterns
+
+- A member that holds children is drawn from data as well: a sample state is plain data, so Table, TableHead, TableBody and the rows take `columns` / `rows` / `cells`, and a wrapper draws its data around the member it wraps (a body's data rows before a child row, so the child row has its parent) (U9).
+- A small expand or icon face in a dense row takes its target from `ctx.pressTarget`: a 32 face centred in a 48 row meets the 48 floor without crowding the next row; a face sized to the cell crowds every neighbour (TableExpandRow, U9).
 
 - `createSystem` refuses an adapter that is not a component (`components.js:106-117`): a host service adapter such as `FilePicker` is a function, not an object with a method (Plan 0162 U3).
 - A grid of empty upstream containers measures nothing: an undrawn part (FileUploader's empty list) is an unexplained gap; compare the root box that carries its margin instead (Plan 0162 U3).

@@ -5254,6 +5254,66 @@
       "test": "structured-list-cell.test.js",
       "testName": "a body cell's max-content share is capped at structured_list_cell_max_width; a head cell's is not",
       "why": "a body cell's share of its column is capped"
+    },
+    {
+      "id": "data-table-sort-cycle",
+      "file": "component/composite/data-table/data-table.js",
+      "find": "const NEXT = Object.freeze({ ASC: 'DESC', DESC: 'NONE', NONE: 'ASC' });",
+      "replace": "const NEXT = Object.freeze({ ASC: 'NONE', DESC: 'NONE', NONE: 'ASC' });",
+      "runner": "node",
+      "test": "data-table.test.js",
+      "testName": "carbon / sortable: ascending, descending, none",
+      "why": "the same column cycles ascending, descending, none (state/sorting.js getNextSortDirection)"
+    },
+    {
+      "id": "data-table-row-border-selected",
+      "file": "component/composite/data-table/data-table-rows.js",
+      "find": "bottom = options.last === true ? 'data_table_row_container_selected' : 'data_table_row_border_selected';",
+      "replace": "bottom = 'data_table_row_container_selected';",
+      "runner": "node",
+      "test": "table-body.test.js",
+      "testName": "carbon / selected: the body comes from the theme",
+      "why": "a selected row that is not last draws its rule in $layer-active (_data-table.scss:539-548)"
+    },
+    {
+      "id": "data-table-expand-column-width",
+      "file": "component/composite/data-table/data-table-layout.js",
+      "find": "const width = start + metric('expandButtonPadding') * 2 + metric('expandIconSize');",
+      "replace": "const width = start + metric('expandButtonPadding') + metric('expandIconSize');",
+      "runner": "node",
+      "test": "table-expand-header.test.js",
+      "testName": "carbon / default: the expand head cell comes from the theme",
+      "why": "the expand column is as wide as its button: padding either side of the glyph (expandable/_data-table-expandable.scss:259-270)"
+    },
+    {
+      "id": "data-table-cell-top-xl",
+      "file": "component/composite/data-table/data-table-layout.js",
+      "find": "return { atTop: true, bottom: metric(prefix + 'BlockXl'), top: metric(prefix + 'BlockXl') };",
+      "replace": "return { atTop: false, bottom: metric(prefix + 'BlockXl'), top: metric(prefix + 'BlockXl') };",
+      "runner": "node",
+      "test": "table-cell.test.js",
+      "testName": "carbon / xl: the cell comes from the theme",
+      "why": "at xl the cells draw their text at the top (_data-table.scss:754-757)"
+    },
+    {
+      "id": "data-table-description-cap-md",
+      "file": "component/composite/data-table/table-container.js",
+      "find": "cap = metric('descriptionMaxWidthMd');",
+      "replace": "cap = metric('descriptionMaxWidth');",
+      "runner": "node",
+      "test": "table-container.test.js",
+      "testName": "carbon: none below md, the md cap from md, the lg cap from lg",
+      "why": "from md the description is capped at 50ch, from lg at 80ch (_data-table.scss:109-121)"
+    },
+    {
+      "id": "data-table-sort-descending-turn",
+      "file": "component/composite/data-table/table-header.js",
+      "find": "transform: direction === 'DESC' ? [{ rotate: '180deg' }] : undefined",
+      "replace": "transform: undefined",
+      "runner": "node",
+      "test": "table-header.test.js",
+      "testName": "carbon / sortDescending: the head cell comes from the theme",
+      "why": "the descending arrow is the up arrow turned (sort/_data-table-sort.scss:196-198)"
     }
   ]
 }

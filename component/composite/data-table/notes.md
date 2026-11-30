@@ -1,0 +1,76 @@
+# DataTable notes
+
+## The table
+
+The upstream table is a CSS table as wide as its container inside a horizontal scroller
+(`_data-table.scss:38-41,126-130`): every column takes its width from every row's cells by the browser's automatic
+table layout, the one the structured list draws. Each text cell, head or body, measures its text through a hidden
+copy beside it and hands the Table its min-content and max-content widths, padding included; the expand column hands
+in its fixed width. The Table measures its room and shares it out as the browser does
+(`structured-list-layout.js` `distributeColumns`); past the columns' min-content widths it keeps them and its
+content scrolls sideways, as the upstream's `overflow-x: auto` does. A sortable head cell's widths hold its arrow
+(16 + label + 8 + 20 + 8).
+
+The members draw from data as well as from children, since a state of one member is drawn as data
+(`sample.*.js`): a Table draws a head from `columns` before its children and a body from `rows` after them, a
+TableHead one row of `columns`, a TableBody its `rows` (`isExpanded` makes a parent row and `expansion` its child
+row), a TableRow and a TableExpandRow a cell per text of `cells` after their children. DataTable takes the upstream's
+data shape (`headers` `{ key, header }`, `rows` `{ id, <key>: value }`) and keeps the sort.
+
+## Rows, sizes and rules
+
+A row is at least the `size.*` step of the table's size (xs 24, sm 32, md 40, lg 48, xl 64; probe MATCH at every
+size). The cell and head label paddings follow the size: none at lg with the text in the middle, xs 2 / 2, sm and md
+7 / 6 (labels 7 / 7), xl 16 / 16 with the text at the top (`:627-757`). A sortable label's line is as tall as its
+type (`sort/_data-table-sort.scss:39-56` `line-height: 1`).
+
+Upstream collapses the rules: each cell's box holds half of the rule on either side and the upper cell's rule wins.
+Ours draws each rule inside its cell: the rule below in `color.data_table_border`, and on the first row only a rule
+above in the body's fill (the upstream's `border-block-start: 1px solid $layer`, which every other row's upper
+neighbour covers). A row and a cell agree with the upstream within half a pixel; the last rule's outer half is the
+perceptual gate's.
+
+## Rules with more than one outcome (plan 0162 E17)
+
+| Rule | Outcomes | Sample states |
+|---|---|---|
+| Width shared out (`:126-130`) | room to spare / a sortable head holding its arrow / one fixed column | Table `default`; `sortable`; TableExpandHeader `default` |
+| Row size (`:627-757`) | xs / sm / md / lg / xl | Table `xs`, `sm`, `md`, `default`, `xl` |
+| Text in the middle or at the top (`:754-757`) | lg and below / xl | TableCell `default` / `xl` |
+| Hover (`:157-168`) | a plain row / a selected row (the hover fill, the selected-hover rule) | TableRow `default` hover / TableBody `selected` hover |
+| Selected (`:539-615`) | first (the selected top rule) / middle / last (its rule in its fill) | TableBody `selectedFirst`, `selected`, `selectedLast` |
+| Zebra (`:406-445`) | every second row filled, the others' rule in the body's fill | Table `zebra`, TableBody `zebra` |
+| Sort (`sort/_data-table-sort.scss`) | not sortable / unsorted (arrow under the pointer or focus) / ascending / descending | TableHeader `default` / `sortable` hover / `sortAscending` / `sortDescending` |
+| Sort arrow at xl (`:240-243`) | in the middle / 13 below the top | TableHeader `sortAscending` / `sortableXl` |
+| Expand toggle (`TableExpandHeader.js`) | blank head cell / the expand-all button collapsed / expanded | TableExpandHeader `default` / `toggle` / `toggleExpanded` |
+| Expand cell paddings (`:491-517`, `expandable:242-246`) | lg 8 / xs and sm 0 / md 4 / xl 10 and 22 | TableExpandRow `default`, `xs`, `md`, `xl` |
+| Expanded (`expandable:41-123`) | collapsed (no child row) / expanded (the child row, no rule under the expand cell) | TableExpandRow `default` / `expanded`, TableBody `expanded` |
+| Child row under a selected parent (`expandable:438-446`) | plain / the hover fill and the selected rule above | TableExpandedRow `default` / `selected` |
+| Description cap, read from the window (`:109-121`) | none below md / 50ch from md / 80ch from lg | TableContainer `longDescription` in the narrow set / not drawn / `longDescription` |
+| Container header (`TableContainer.js`) | none / title / description / both | DataTable `default` / TableContainer `titleOnly` / `descriptionOnly` / `titled` |
+| Skeleton (`DataTableSkeleton.js`) | header and toolbar / bare / head labels / zebra / one row / small | DataTableSkeleton `default` / `bare` / `headers` / `zebra` / `one` / `sm` |
+
+The description's 50ch cap holds only in a window from md to below lg, which no gate opens (the fidelity window is
+1280, the narrow set 375): the cap is read from the window through `breakpoint.md` and `breakpoint.lg` and its value
+is the probe's at the 800 window (420).
+
+## Expansion
+
+An expand column is as wide as its button: `control.data_table_expand_padding_start`, the button's
+`control.data_table_expand_button_padding_inline` either side and the 16 glyph (40 at every size: the declared 24 to
+40 widths are narrower than the button's content). The chevron turns down while its row is collapsed and up while it
+is expanded. A TableExpandedRow draws only while the row before it is expanded and shares its hover, as upstream's
+child row toggles its parent's hover class (`TableExpandedRow.js`). The first row of an expandable table and an
+expanded row draw their rules in `color.data_table_expand_border` (`expandable:26-28,113-117`).
+
+## Sorting
+
+DataTable sorts as the upstream's DataTable does (`state/sorting.js`): a press on the column that sorts cycles
+ascending, descending, none; another column starts ascending; numbers compare by value and text by the locale with
+numeric runs. `sortKey` and `sortDirection` give the first sort; `onSort` is told each.
+
+## Members
+
+TableContainer, Table, TableHead, TableHeader, TableBody, TableRow, TableCell, TableExpandHeader, TableExpandRow and
+TableExpandedRow carry `requires_parent`: each is drawn in a DataTable. TableContainer draws its header alone in its
+states (it holds no table of its own).

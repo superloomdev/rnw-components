@@ -5437,7 +5437,7 @@
         "version": "1.120.0",
         "export": "DataTable"
       },
-      "description": "DataTable is a component in the DataTable family.",
+      "description": "DataTable is a table drawn from data in its container, with a title and description, sizes, zebra rows and sorting by column.",
       "platform": {
         "support": "both",
         "fallback": "none"
@@ -5455,7 +5455,7 @@
       "carbon_twin": "DataTable",
       "diff_budget": 2,
       "flags": [],
-      "status": "pending"
+      "status": "built"
     },
     {
       "name": "DataTableSkeleton",
@@ -5466,7 +5466,7 @@
         "version": "1.120.0",
         "export": "DataTableSkeleton"
       },
-      "description": "DataTableSkeleton is a component in the DataTable family.",
+      "description": "DataTableSkeleton is the data table's loading placeholder: header and toolbar bars over a table of bars.",
       "platform": {
         "support": "both",
         "fallback": "none"
@@ -5484,7 +5484,7 @@
       "carbon_twin": "DataTableSkeleton",
       "diff_budget": 2,
       "flags": [],
-      "status": "pending"
+      "status": "built"
     },
     {
       "name": "Table",
@@ -5495,7 +5495,7 @@
         "version": "1.120.0",
         "export": "Table"
       },
-      "description": "Table is a component in the DataTable family; it must be composed inside DataTable.",
+      "description": "Table is the data table's table, its columns sized from every row's cells, with its row size, zebra rows and sortable head; it must be composed inside DataTable.",
       "platform": {
         "support": "both",
         "fallback": "none"
@@ -5515,7 +5515,7 @@
       "flags": [
         "requires_parent"
       ],
-      "status": "pending"
+      "status": "built"
     },
     {
       "name": "TableActionList",
@@ -5619,7 +5619,7 @@
         "version": "1.120.0",
         "export": "TableBody"
       },
-      "description": "TableBody is a component in the DataTable family; it must be composed inside DataTable.",
+      "description": "TableBody is the data table's body row group, telling each row its place and sharing the pointer between a parent row and its child row; it must be composed inside DataTable.",
       "platform": {
         "support": "both",
         "fallback": "none"
@@ -5639,7 +5639,7 @@
       "flags": [
         "requires_parent"
       ],
-      "status": "pending"
+      "status": "built"
     },
     {
       "name": "TableCell",
@@ -5650,7 +5650,7 @@
         "version": "1.120.0",
         "export": "TableCell"
       },
-      "description": "TableCell is a component in the DataTable family; it must be composed inside DataTable.",
+      "description": "TableCell is one body cell with its text at the paddings of the table's size; it must be composed inside DataTable.",
       "platform": {
         "support": "both",
         "fallback": "none"
@@ -5670,7 +5670,7 @@
       "flags": [
         "requires_parent"
       ],
-      "status": "pending"
+      "status": "built"
     },
     {
       "name": "TableContainer",
@@ -5681,7 +5681,7 @@
         "version": "1.120.0",
         "export": "TableContainer"
       },
-      "description": "TableContainer is a component in the DataTable family; it must be composed inside DataTable.",
+      "description": "TableContainer is the data table's container with its title and a description capped by the window; it must be composed inside DataTable.",
       "platform": {
         "support": "both",
         "fallback": "none"
@@ -5701,7 +5701,7 @@
       "flags": [
         "requires_parent"
       ],
-      "status": "pending"
+      "status": "built"
     },
     {
       "name": "TableExpandedRow",
@@ -5712,7 +5712,7 @@
         "version": "1.120.0",
         "export": "TableExpandedRow"
       },
-      "description": "TableExpandedRow is a component in the DataTable family; it must be composed inside DataTable.",
+      "description": "TableExpandedRow is the child row drawn under an expanded parent row across the table; it must be composed inside DataTable.",
       "platform": {
         "support": "both",
         "fallback": "none"
@@ -5732,7 +5732,7 @@
       "flags": [
         "requires_parent"
       ],
-      "status": "pending"
+      "status": "built"
     },
     {
       "name": "TableExpandHeader",
@@ -5743,7 +5743,7 @@
         "version": "1.120.0",
         "export": "TableExpandHeader"
       },
-      "description": "TableExpandHeader is a component in the DataTable family; it must be composed inside DataTable.",
+      "description": "TableExpandHeader is the expand column's head cell, blank or with the expand-all button; it must be composed inside DataTable.",
       "platform": {
         "support": "both",
         "fallback": "none"
@@ -5763,7 +5763,7 @@
       "flags": [
         "requires_parent"
       ],
-      "status": "pending"
+      "status": "built"
     },
     {
       "name": "TableExpandRow",
@@ -5774,7 +5774,7 @@
         "version": "1.120.0",
         "export": "TableExpandRow"
       },
-      "description": "TableExpandRow is a component in the DataTable family; it must be composed inside DataTable.",
+      "description": "TableExpandRow is a parent row with its expand button before its cells; it must be composed inside DataTable.",
       "platform": {
         "support": "both",
         "fallback": "none"
@@ -5794,7 +5794,7 @@
       "flags": [
         "requires_parent"
       ],
-      "status": "pending"
+      "status": "built"
     },
     {
       "name": "TableHead",
@@ -5805,7 +5805,7 @@
         "version": "1.120.0",
         "export": "TableHead"
       },
-      "description": "TableHead is a component in the DataTable family; it must be composed inside DataTable.",
+      "description": "TableHead is the data table's head row group on the head fill; it must be composed inside DataTable.",
       "platform": {
         "support": "both",
         "fallback": "none"
@@ -5825,7 +5825,7 @@
       "flags": [
         "requires_parent"
       ],
-      "status": "pending"
+      "status": "built"
     },
     {
       "name": "TableHeader",
@@ -5836,7 +5836,7 @@
         "version": "1.120.0",
         "export": "TableHeader"
       },
-      "description": "TableHeader is a component in the DataTable family; it must be composed inside DataTable.",
+      "description": "TableHeader is one head cell, or a sort button with its arrow while it sorts the rows; it must be composed inside DataTable.",
       "platform": {
         "support": "both",
         "fallback": "none"
@@ -5856,7 +5856,7 @@
       "flags": [
         "requires_parent"
       ],
-      "status": "pending"
+      "status": "built"
     },
     {
       "name": "TableRow",
@@ -5867,7 +5867,7 @@
         "version": "1.120.0",
         "export": "TableRow"
       },
-      "description": "TableRow is a component in the DataTable family; it must be composed inside DataTable.",
+      "description": "TableRow is one row of the data table, hovered, selected or zebra; it must be composed inside DataTable.",
       "platform": {
         "support": "both",
         "fallback": "none"
@@ -5887,7 +5887,7 @@
       "flags": [
         "requires_parent"
       ],
-      "status": "pending"
+      "status": "built"
     },
     {
       "name": "TableSelectAll",

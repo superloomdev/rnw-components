@@ -1,0 +1,289 @@
+// Info: The data table's layout. Upstream draws a CSS table as wide as its
+// container (`data-table/_data-table.scss:126-130` `inline-size: 100%`,
+// `border-collapse: collapse`, automatic layout) inside a horizontal
+// scroller (`:38-41`), so every column takes its width from every row's
+// cells by the browser's automatic table width algorithm, the one the
+// structured list already draws (`structured-list-layout.js`): each text
+// cell hands its table its min-content and max-content widths, padding
+// included, through a hidden copy; a column of a fixed width (the expand
+// column, a selection column) hands in that width. The rows' heights are
+// the `size.*` steps (`:145-149,627-757`: xs 24, sm 32, md 40, lg 48,
+// xl 64); a cell's block paddings follow its size: none at lg, where the
+// text sits in the middle (`:185-189`), xs 2 / 2, sm and md 7 / 6, xl
+// 16 / 16 with the text at the top (`:754-757`); a head label's xs 2,
+// sm and md 7, xl 16.
+
+import { distributeColumns } from '../structured-list/structured-list-layout.js';
+import { breakRuns } from '../../line-breaks.js';
+
+export { distributeColumns };
+
+export const SIZES = Object.freeze(['xs', 'sm', 'md', 'lg', 'xl']);
+
+// The spec entries every member that draws a row or a cell reads
+export const SIZE_SPEC = Object.freeze({
+  heightXs: 'size.size_xsmall',
+  heightSm: 'size.size_small',
+  heightMd: 'size.size_medium',
+  heightLg: 'size.size_large',
+  heightXl: 'size.size_xlarge'
+});
+export const BLOCK_SPEC = Object.freeze({
+  cellPaddingBlockXs: 'control.data_table_cell_padding_block_xs',
+  cellPaddingTopSm: 'control.data_table_cell_padding_top_sm',
+  cellPaddingBottomSm: 'control.data_table_cell_padding_bottom_sm',
+  cellPaddingBlockXl: 'control.data_table_cell_padding_block_xl',
+  headPaddingBlockXs: 'control.data_table_head_padding_block_xs',
+  headPaddingBlockSm: 'control.data_table_head_padding_block_sm',
+  headPaddingBlockXl: 'control.data_table_head_padding_block_xl'
+});
+export const SIZE_TOKENS = Object.freeze(['size.size_xsmall', 'size.size_small', 'size.size_medium', 'size.size_large', 'size.size_xlarge']);
+export const BLOCK_TOKENS = Object.freeze(Object.keys(BLOCK_SPEC).map(function (key) {
+  return BLOCK_SPEC[key];
+}));
+
+
+/********************************************************************
+The table size a prop names, `lg` by default.
+
+@param {*} value - The prop
+
+@return {String} - One of SIZES
+*********************************************************************/
+export function sizeOf (value) {
+
+  return SIZES.includes(value) ? value : 'lg';
+
+}
+
+
+/********************************************************************
+A row's height for a size.
+
+@param {Function} metric - The member's metric reader
+@param {String}   size   - One of SIZES
+
+@return {Number} - The height
+*********************************************************************/
+export function rowHeight (metric, size) {
+
+  return metric('height' + size.charAt(0).toUpperCase() + size.slice(1));
+
+}
+
+
+/********************************************************************
+A cell's or a head label's block paddings for a size, and whether its
+content sits at the top (xl) or in the middle.
+
+@param {Function} metric - The member's metric reader (BLOCK_SPEC)
+@param {String}   size   - One of SIZES
+@param {Boolean}  head   - A head label
+
+@return {Object} - { top, bottom, atTop }
+*********************************************************************/
+export function blockPaddings (metric, size, head) {
+
+  const prefix = head ? 'headPadding' : 'cellPadding';
+  if (size === 'xs') {
+    return { atTop: false, bottom: metric(prefix + 'BlockXs'), top: metric(prefix + 'BlockXs') };
+  }
+  if (size === 'sm' || size === 'md') {
+    return head
+      ? { atTop: false, bottom: metric('headPaddingBlockSm'), top: metric('headPaddingBlockSm') }
+      : { atTop: false, bottom: metric('cellPaddingBottomSm'), top: metric('cellPaddingTopSm') };
+  }
+  if (size === 'xl') {
+    return { atTop: true, bottom: metric(prefix + 'BlockXl'), top: metric(prefix + 'BlockXl') };
+  }
+  return { atTop: false, bottom: 0, top: 0 };
+
+}
+
+
+/********************************************************************
+A cell's share of its column. A text cell measures its text through a
+hidden copy (the whole text on one line is its max-content width, the
+widest run between break opportunities its min-content width) and hands
+the table both plus its inline space; a fixed cell hands in its width; any
+other cell hands in nothing. Returns the copy to draw beside the content.
+
+@param {Object} ctx     - Component context
+@param {Object} options - { report, column, text, type, inline, fixed }
+
+@return {Object} - The hidden copy, or null
+*********************************************************************/
+export function useColumnReport (ctx, options) {
+
+  const React = ctx.React;
+  const Utils = ctx.Utils;
+  const { Text, View } = ctx.ReactNative;
+  const { measureRect } = ctx.behaviors;
+  const [sizes, setSizes] = React.useState({ max: null, min: null });
+  const maxRef = React.useRef(null);
+  const minRef = React.useRef(null);
+  const key = React.useId();
+  const report = options.report;
+  const column = options.column;
+  const fixed = Utils.isNumber(options.fixed) ? options.fixed : null;
+  const text = options.text;
+  const inline = options.inline;
+  // The layout event's width arrives rounded on the web: a copy is read
+  // from its fractional box, and a host without one keeps the event's
+  const measure = function (which, ref) {
+    return function (event) {
+      const box = measureRect(ref.current);
+      const width = box !== null && box.width > 0 ? box.width : event.nativeEvent.layout.width;
+      setSizes(function (previous) {
+        return previous[which] === width ? previous : Object.assign({}, previous, { [which]: width });
+      });
+    };
+  };
+  const max = fixed !== null ? fixed : text === null || sizes.max === null ? null : inline + sizes.max;
+  const min = fixed !== null ? fixed : text === null || sizes.min === null ? null : inline + sizes.min;
+  React.useEffect(function () {
+    if (typeof report !== 'function' || !Utils.isNumber(column) || max === null || min === null) {
+      return undefined;
+    }
+    report(key, { column: column, fixed: fixed, max: max, min: min });
+    return function () {
+      report(key, null);
+    };
+  }, [report, key, column, fixed, max, min]);
+  if (fixed !== null || text === null) {
+    return null;
+  }
+  return React.createElement(View, {
+    'aria-hidden': true,
+    key: 'sizer',
+    pointerEvents: 'none',
+    style: { height: 0, opacity: 0, overflow: 'hidden', position: 'absolute', start: 0, top: 0, width: 0 }
+  }, React.createElement(View, { style: { flexDirection: 'row', overflow: 'scroll' } },
+    React.createElement(Text, { onLayout: measure('max', maxRef), ref: maxRef, style: [options.type, { flexShrink: 0 }] }, text),
+    React.createElement(View, { onLayout: measure('min', minRef), ref: minRef, style: { alignItems: 'flex-start', flexShrink: 0 } },
+      breakRuns(Utils, text).map(function (run, index) {
+        return React.createElement(Text, { key: index, style: options.type }, run);
+      }))));
+
+}
+
+export const EXPAND_SPEC = Object.freeze({
+  expandButtonPadding: 'control.data_table_expand_button_padding_inline',
+  expandIconSize: 'size.icon_01',
+  expandPaddingBlock: 'control.data_table_expand_padding_block',
+  expandPaddingBlockMd: 'control.data_table_expand_padding_block_md',
+  expandPaddingBlockSm: 'control.data_table_expand_padding_block_sm',
+  expandPaddingBottomXl: 'control.data_table_expand_padding_bottom_xl',
+  expandPaddingStart: 'control.data_table_expand_padding_start',
+  expandPaddingTopXl: 'control.data_table_expand_padding_top_xl',
+  focusWidth: 'border.width_02'
+});
+
+
+/********************************************************************
+The expand column's cell (`expandable/_data-table-expandable.scss:242-270`,
+`data-table/_data-table.scss:471-517`): `control.data_table_expand_padding_start`
+from the start and none at the end; its block paddings by size (lg
+`control.data_table_expand_padding_block`, xs and sm
+`control.data_table_expand_padding_block_sm`, md
+`control.data_table_expand_padding_block_md`, xl
+`control.data_table_expand_padding_top_xl` over
+`control.data_table_expand_padding_bottom_xl`); its button
+`control.data_table_expand_button_padding_inline` either side of the
+glyph, so the column is as wide as the three and the glyph at every size
+(the declared 24 to 40 widths are narrower than the button's content).
+
+@param {Function} metric - The member's metric reader (EXPAND_SPEC)
+@param {String}   size   - One of SIZES
+
+@return {Object} - { width, start, top, bottom }
+*********************************************************************/
+export function expandCell (metric, size) {
+
+  const start = metric('expandPaddingStart');
+  const width = start + metric('expandButtonPadding') * 2 + metric('expandIconSize');
+  if (size === 'xs' || size === 'sm') {
+    return { bottom: metric('expandPaddingBlockSm'), start: start, top: metric('expandPaddingBlockSm'), width: width };
+  }
+  if (size === 'md') {
+    return { bottom: metric('expandPaddingBlockMd'), start: start, top: metric('expandPaddingBlockMd'), width: width };
+  }
+  if (size === 'xl') {
+    return { bottom: metric('expandPaddingBottomXl'), start: start, top: metric('expandPaddingTopXl'), width: width };
+  }
+  return { bottom: metric('expandPaddingBlock'), start: start, top: metric('expandPaddingBlock'), width: width };
+
+}
+
+
+/********************************************************************
+The expand button (`expandable/_data-table-expandable.scss:259-312`): a
+face that fills its cell and holds the chevron in
+`color.data_table_expand_icon`, turned down while its row is collapsed
+and up while it is expanded, the `border.width_02` ring in `color.focus`
+inside it while focused (`:303-306` an inset shadow); its press target
+is the face, no smaller than `control.target_min` (`ctx.pressTarget`).
+
+@param {Object} ctx - Component context
+
+@return {Function} - The component: props { metric, expanded, onPress,
+                     accessibilityLabel }
+*********************************************************************/
+export function createExpandButton (ctx) {
+
+  const React = ctx.React;
+  const { Pressable, View } = ctx.ReactNative;
+  const { useInteractionState } = ctx.behaviors;
+
+
+  /********************************************************************
+  The expand button.
+
+  @param {Object} props - { metric, expanded, onPress, accessibilityLabel }
+
+  @return {Object} - React element
+  *********************************************************************/
+  function ExpandButton (props) {
+
+    // Init the face and its target
+    const interaction = useInteractionState({ onPress: props.onPress });
+    const [faceSize, onLayout] = ctx.useFaceSize();
+    const focused = interaction.state.focused === true;
+    const metric = props.metric;
+
+    // The face: the chevron and the ring, reaching over the cell's rule
+    // (`expandable/_data-table-expandable.scss:259-270` `block-size:
+    // calc(100% + 1px)`); the target over it
+    return React.createElement(View, { key: 'button', style: { flexGrow: 1, marginBottom: -metric('ruleWidth'), position: 'relative' } },
+      React.createElement(View, {
+        dataSet: { part: 'expandFace' },
+        onLayout: onLayout,
+        style: { alignItems: 'center', flexGrow: 1, justifyContent: 'center', paddingEnd: metric('expandButtonPadding'), paddingStart: metric('expandButtonPadding') }
+      }, React.createElement(View, {
+        'aria-hidden': true,
+        dataSet: { part: 'expandIcon' },
+        key: 'icon',
+        style: { transform: [{ rotate: props.expanded ? '270deg' : '90deg' }] }
+      }, React.createElement(ctx.Registry.Icon, { color: 'data_table_expand_icon', name: 'chevron_right', size: metric('expandIconSize') })),
+      focused ? React.createElement(View, {
+        'aria-hidden': true,
+        dataSet: { part: 'ring' },
+        key: 'ring',
+        pointerEvents: 'none',
+        style: { borderColor: ctx.color('focus'), borderWidth: metric('focusWidth'), bottom: 0, end: 0, position: 'absolute', start: 0, top: 0 }
+      }) : null),
+      React.createElement(Pressable, Object.assign({}, interaction.rootProps, {
+        'aria-expanded': props.expanded,
+        'aria-label': props.accessibilityLabel,
+        dataSet: { part: 'expandButton' },
+        key: 'target',
+        role: 'button',
+        style: ctx.pressTarget(faceSize)
+      })));
+
+  }
+
+  ExpandButton.displayName = 'ExpandButton';
+  return ExpandButton;
+
+}

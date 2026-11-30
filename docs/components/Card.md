@@ -86,8 +86,6 @@ Card is a productive card with a header, a body and actions in its header or foo
 | `dividerWidth` | `control.card_divider_width` |
 | `focusWidth` | `control.card_focus_width` |
 | `headerPaddingBottomLabel` | `control.card_header_padding_bottom_label` |
-| `iconGap` | `control.card_icon_gap` |
-| `iconPadding` | `control.card_icon_padding` |
 | `padding` | `control.card_padding` |
 | `paddingBodyTop` | `control.card_body_padding_top` |
 | `textGap` | `control.card_text_gap` |
