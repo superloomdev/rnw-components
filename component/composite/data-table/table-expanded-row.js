@@ -1,8 +1,9 @@
 // Info: TableExpandedRow member. The child row under an expanded
 // TableExpandRow (`TableExpandedRow.js`,
 // `expandable/_data-table-expandable.scss:41-123`): one cell across the
-// table, `control.data_table_expanded_padding_start` from the start, its
-// content `control.data_table_expanded_padding_top` over
+// table, `control.data_table_expanded_padding_start` from the start
+// (`control.data_table_expanded_padding_start_selection` in a table with a
+// selection column, `:81-92`), its content `control.data_table_expanded_padding_top` over
 // `control.data_table_expanded_padding_bottom` (a text in
 // `type.data_table_cell` and `color.data_table_cell_label`), its rule
 // below in `color.data_table_expand_border`. It draws only while the row
@@ -92,7 +93,7 @@ export default function TableExpandedRow (ctx) {
       pointerEvents: 'none',
       style: { backgroundColor: ctx.color('data_table_row_border_selected'), end: 0, height: ruleWidth, position: 'absolute', start: 0, top: 0 }
     }) : null;
-    const cell = React.createElement(CellContext.Provider, { value: { column: 0, span: true } },
+    const cell = React.createElement(CellContext.Provider, { value: { afterExpand: false, column: 0, followsSelection: false, span: true } },
       React.createElement(View, {
         dataSet: { part: 'childCell' },
         role: 'cell',
@@ -105,7 +106,7 @@ export default function TableExpandedRow (ctx) {
           // of its own (`expandable/_data-table-expandable.scss:448-453`)
           paddingBottom: block.bottom + (selected && place.last === true ? metric('paddingBottom') : 0),
           paddingEnd: metric('paddingInline'),
-          paddingStart: metric('paddingStart'),
+          paddingStart: metric(table !== null && table.selection ? 'paddingStartSelection' : 'paddingStart'),
           paddingTop: block.top,
           position: 'relative'
         }
@@ -113,7 +114,7 @@ export default function TableExpandedRow (ctx) {
         dataSet: { part: 'childContent' },
         style: { paddingBottom: metric('paddingBottom'), paddingTop: metric('paddingTop') }
       }, content), above));
-    return React.createElement(RowContext.Provider, { value: { active: active, bottom: 'data_table_expand_border', head: false, top: null } },
+    return React.createElement(RowContext.Provider, { value: { active: active, bottom: 'data_table_expand_border', expanded: false, head: false, top: null } },
       React.createElement(View, Object.assign({
         dataSet: { part: 'childRow' },
         role: 'row',

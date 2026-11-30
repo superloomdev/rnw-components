@@ -5,14 +5,17 @@
 // table shares out); the section context whether a row stands in the head
 // or the body; the body context the row under the pointer (a parent row
 // and its child row share it); the row context what a row's cells draw
-// (its fill's labels, its rules, its place); the cell context a cell's
-// column.
+// (its fill's labels, its rules, whether it is expanded); the cell
+// context a cell's column and its neighbours (after the expand cell, after
+// the expand and selection cells); the toolbar context the toolbar's size
+// and whether its batch bar shows.
 
 let tableContext = null;
 let sectionContext = null;
 let bodyContext = null;
 let rowContext = null;
 let cellContext = null;
+let toolbarContext = null;
 
 
 export function createTableContext (ctx) {
@@ -48,7 +51,7 @@ export function createBodyContext (ctx) {
 export function createRowContext (ctx) {
 
   if (rowContext === null) {
-    rowContext = ctx.React.createContext(Object.freeze({ active: false, bottom: null, head: false, top: null }));
+    rowContext = ctx.React.createContext(Object.freeze({ active: false, bottom: null, expanded: false, head: false, top: null }));
   }
   return rowContext;
 
@@ -58,8 +61,18 @@ export function createRowContext (ctx) {
 export function createCellContext (ctx) {
 
   if (cellContext === null) {
-    cellContext = ctx.React.createContext(Object.freeze({ column: 0, span: false }));
+    cellContext = ctx.React.createContext(Object.freeze({ afterExpand: false, column: 0, followsSelection: false, span: false }));
   }
   return cellContext;
+
+}
+
+
+export function createToolbarContext (ctx) {
+
+  if (toolbarContext === null) {
+    toolbarContext = ctx.React.createContext(Object.freeze({ batch: false, size: 'lg' }));
+  }
+  return toolbarContext;
 
 }

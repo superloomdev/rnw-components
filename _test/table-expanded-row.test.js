@@ -25,7 +25,8 @@ describe('TableExpandedRow: every sample state under every template', function (
         const rows = container.querySelectorAll('[data-part="childRow"]');
         assert.equal(rows.length, 1);
         const cell = rows[0].querySelector('[data-part="childCell"]');
-        assert.equal(cell.style.paddingLeft, px('control.data_table_expanded_padding_start'));
+        const selection = tableOf(state).selection !== undefined;
+        assert.equal(cell.style.paddingLeft, px(selection ? 'control.data_table_expanded_padding_start_selection' : 'control.data_table_expanded_padding_start'), 'the start under a selection column');
         assert.equal(paint(cell.style.borderBottomColor), color('borderBottomColor', 'data_table_expand_border'));
         const content = cell.querySelector('[data-part="childContent"]');
         assert.equal(content.style.paddingTop, px('control.data_table_expanded_padding_top'));

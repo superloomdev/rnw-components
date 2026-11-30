@@ -8,6 +8,8 @@ export default Object.freeze({
     columns: { type: 'array', required: false, description: 'The head\'s labels, drawn as one TableHead row before the children.' },
     rows: { type: 'array', required: false, description: 'The body\'s rows `{ id, cells, isSelected, isExpanded, expansion }`, drawn as one TableBody after the children.' },
     expandable: { type: 'boolean', required: false, description: 'With `columns`: an expand column first in the head row.' },
+    selection: { type: 'string', required: false, description: '`checkbox` or `radio`: a selection column after the expand column, its control checked as each row is selected (`isSelected`).' },
+    selectAll: { type: 'object', required: false, description: 'With `selection` `checkbox` and rows as children: the head checkbox\'s `{ checked, indeterminate }`. Default: read from `rows`.' },
     size: { type: 'string', required: false, description: 'The row size: `xs`, `sm`, `md`, `lg` (the default) or `xl`.' },
     useZebraStyles: { type: 'boolean', required: false, description: 'Every second body row in the zebra fill.' },
     isSortable: { type: 'boolean', required: false, description: 'Every head cell is a sort button.' },

@@ -4,12 +4,14 @@
 // (`size.*`). In the head it draws its TableHeader cells on the head's
 // fill; in the body it is hovered, selected (`isSelected`) and zebra as
 // `data-table-rows.js` says. Its children come first, then a TableCell
-// per text of `cells` (a TableHeader in the head). It must be composed
-// inside DataTable.
+// per text of `cells` (a TableHeader in the head); in the head
+// `expandable` draws the expand column's TableExpandHeader before them.
+// Each cell is told its column and its neighbours (`cellPlaces`). It must
+// be composed inside DataTable.
 
 import SPEC from './spec.table-row.js';
 import { createBodyContext, createCellContext, createRowContext, createSectionContext, createTableContext } from './data-table-context.js';
-import { rowHeight, sizeOf } from './data-table-layout.js';
+import { cellPlaces, rowHeight, sizeOf } from './data-table-layout.js';
 import { rowLook } from './data-table-rows.js';
 
 
@@ -67,15 +69,21 @@ export default function TableRow (ctx) {
       }
     };
 
-    // The cells, each told its column
-    const cells = React.Children.toArray(props.children).concat(Utils.isArray(props.cells) ? props.cells.map(function (text, index) {
+    // The cells, each told its column and its neighbours
+    const expandHeader = head && props.expandable === true ? [React.createElement(ctx.Registry.TableExpandHeader, { key: 'expand' })] : [];
+    const elements = expandHeader.concat(React.Children.toArray(props.children), Utils.isArray(props.cells) ? props.cells.map(function (text, index) {
       return React.createElement(head ? ctx.Registry.TableHeader : ctx.Registry.TableCell, { key: 'data-' + index }, text);
     }) : []).filter(function (element) {
       return React.isValidElement(element);
-    }).map(function (element, index) {
-      return React.createElement(CellContext.Provider, { key: element.key === null ? 'cell-' + index : element.key, value: { column: index, span: false } }, element);
     });
-    return React.createElement(RowContext.Provider, { value: { active: look.active, bottom: look.bottom, head: head, top: look.top } },
+    const places = cellPlaces(ctx.Registry, elements, false);
+    const cells = elements.map(function (element, index) {
+      return React.createElement(CellContext.Provider, {
+        key: element.key === null ? 'cell-' + index : element.key,
+        value: { afterExpand: places[index].afterExpand, column: index, followsSelection: places[index].followsSelection, span: false }
+      }, element);
+    });
+    return React.createElement(RowContext.Provider, { value: { active: look.active, bottom: look.bottom, expanded: false, head: head, top: look.top } },
       React.createElement(View, Object.assign({
         dataSet: { part: head ? 'headRow' : 'row' },
         role: 'row',

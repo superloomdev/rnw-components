@@ -16,7 +16,8 @@ export default Object.freeze({
   composition: Object.freeze({
     rootRef: { type: 'object', required: false, description: 'Composition prop: a ref the group attaches to the pressable root so arrow navigation can move DOM focus to the member.' },
     onGroupFocus: { type: 'function', required: false, description: 'Composition prop: called on focus; the group records which member holds the focus for keyboard movement.' },
-    groupVertical: { type: 'boolean', required: false, description: 'Composition prop: the row takes the vertical group geometry - top padding on the row instead of the ring\'s top and bottom insets - so the member is the group\'s vertical row height.' }
+    groupVertical: { type: 'boolean', required: false, description: 'Composition prop: the row takes the vertical group geometry - top padding on the row instead of the ring\'s top and bottom insets - so the member is the group\'s vertical row height.' },
+    hideLabel: { type: 'boolean', required: false, description: 'Composition prop: draws the ring alone, with no label and no gap after it; `label` names the radio as its accessible name (the data table\'s selection cells, upstream `hideLabel`). Default `false`.' }
   }),
   kinds: Object.freeze([]),
   variants: Object.freeze([]),

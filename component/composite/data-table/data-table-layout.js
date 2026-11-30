@@ -109,7 +109,9 @@ the table both plus its inline space; a fixed cell hands in its width; any
 other cell hands in nothing. Returns the copy to draw beside the content.
 
 @param {Object} ctx     - Component context
-@param {Object} options - { report, column, text, type, inline, fixed }
+@param {Object} options - { report, column, text, type, inline, fixed,
+                          selection }: `selection` marks a body selection
+                          cell, so the table knows it has a selection column
 
 @return {Object} - The hidden copy, or null
 *********************************************************************/
@@ -128,6 +130,7 @@ export function useColumnReport (ctx, options) {
   const fixed = Utils.isNumber(options.fixed) ? options.fixed : null;
   const text = options.text;
   const inline = options.inline;
+  const selection = options.selection === true;
   // The layout event's width arrives rounded on the web: a copy is read
   // from its fractional box, and a host without one keeps the event's
   const measure = function (which, ref) {
@@ -145,11 +148,11 @@ export function useColumnReport (ctx, options) {
     if (typeof report !== 'function' || !Utils.isNumber(column) || max === null || min === null) {
       return undefined;
     }
-    report(key, { column: column, fixed: fixed, max: max, min: min });
+    report(key, { column: column, fixed: fixed, max: max, min: min, selection: selection });
     return function () {
       report(key, null);
     };
-  }, [report, key, column, fixed, max, min]);
+  }, [report, key, column, fixed, max, min, selection]);
   if (fixed !== null || text === null) {
     return null;
   }
@@ -285,5 +288,103 @@ export function createExpandButton (ctx) {
 
   ExpandButton.displayName = 'ExpandButton';
   return ExpandButton;
+
+}
+
+
+/********************************************************************
+Each cell's neighbours in its row, as the upstream's sibling rules read
+them: a cell right after the expand cell
+(`expandable/_data-table-expandable.scss:214-221`, a selection cell's
+6 / 6) and a cell right after an expand cell and a selection cell
+(`:232-240`, its start 8).
+
+@param {Object}  Registry - The component registry
+@param {Array}   elements - The row's cells, in order
+@param {Boolean} expand   - The row's expand cell stands before them
+
+@return {Array} - { afterExpand, followsSelection } per cell
+*********************************************************************/
+export function cellPlaces (Registry, elements, expand) {
+
+  const EXPAND = 'expand';
+  const typeAt = function (index) {
+    if (index >= 0) {
+      return elements[index].type;
+    }
+    return index === -1 && expand ? EXPAND : null;
+  };
+  const isExpand = function (type) {
+    return type === EXPAND || type === Registry.TableExpandHeader;
+  };
+  const isSelection = function (type) {
+    return type === Registry.TableSelectAll || type === Registry.TableSelectRow;
+  };
+  return elements.map(function (element, index) {
+    return { afterExpand: isExpand(typeAt(index - 1)), followsSelection: isSelection(typeAt(index - 1)) && isExpand(typeAt(index - 2)) };
+  });
+
+}
+
+// The spec entries of a selection cell (TableSelectAll, TableSelectRow)
+export const SELECTION_SPEC = Object.freeze({
+  checkboxColumn: 'control.data_table_checkbox_column',
+  radioColumn: 'control.data_table_radio_column',
+  selectionPaddingStart: 'control.data_table_checkbox_padding_start',
+  selectionPaddingEnd: 'control.data_table_checkbox_padding_end',
+  selectionPaddingExpand: 'control.data_table_checkbox_padding_inline_expand',
+  selectionPaddingBlock: 'control.data_table_checkbox_padding_block',
+  selectionPaddingTopXl: 'control.data_table_checkbox_padding_top_xl',
+  radioPaddingTopXl: 'control.data_table_radio_padding_top_xl',
+  labelHeight: 'control.data_table_checkbox_label_height',
+  // The table's box margin (2) in place of the checkbox's own (1)
+  boxTop: { tokens: ['control.data_table_checkbox_box_top', 'border.width_01'], operation: 'subtract' },
+  ruleWidth: 'border.width_01'
+});
+
+
+/********************************************************************
+A selection cell's geometry (`data-table/_data-table.scss:450-532,650-730`):
+`control.data_table_checkbox_column` wide (`control.data_table_radio_column`
+for a radio), `control.data_table_checkbox_padding_start` over
+`control.data_table_checkbox_padding_end` (6 / 6 after the expand cell);
+its block paddings by size: none at lg and xs, `control.data_table_checkbox_padding_block`
+either side at sm and md, all in the middle; at xl
+`control.data_table_checkbox_padding_top_xl` from the top
+(`control.data_table_radio_padding_top_xl` for a radio) with the control
+at the top. A checkbox stands in a label `control.data_table_checkbox_label_height`
+tall (the xs row less its rule at xs, `:658-664`).
+
+@param {Function} metric  - The member's metric reader (SELECTION_SPEC, SIZE_SPEC)
+@param {String}   size    - One of SIZES
+@param {Object}   options - { radio, afterExpand }
+
+@return {Object} - { width, start, end, top, bottom, atTop, labelHeight }
+*********************************************************************/
+export function selectionCell (metric, size, options) {
+
+  const radio = options.radio === true;
+  const inset = options.afterExpand === true;
+  const cell = {
+    atTop: false,
+    bottom: 0,
+    end: metric(inset ? 'selectionPaddingExpand' : 'selectionPaddingEnd'),
+    labelHeight: radio ? 0 : metric('labelHeight'),
+    start: metric(inset ? 'selectionPaddingExpand' : 'selectionPaddingStart'),
+    top: 0,
+    width: metric(radio ? 'radioColumn' : 'checkboxColumn')
+  };
+  if (size === 'xs' && !radio) {
+    cell.labelHeight = metric('heightXs') - metric('ruleWidth');
+  }
+  if (size === 'sm' || size === 'md') {
+    cell.top = metric('selectionPaddingBlock');
+    cell.bottom = metric('selectionPaddingBlock');
+  }
+  if (size === 'xl') {
+    cell.atTop = true;
+    cell.top = metric(radio ? 'radioPaddingTopXl' : 'selectionPaddingTopXl');
+  }
+  return cell;
 
 }

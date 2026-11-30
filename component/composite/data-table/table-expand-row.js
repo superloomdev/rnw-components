@@ -13,7 +13,7 @@
 
 import SPEC from './spec.table-expand-row.js';
 import { createBodyContext, createCellContext, createRowContext, createTableContext } from './data-table-context.js';
-import { createExpandButton, expandCell, rowHeight, sizeOf, useColumnReport } from './data-table-layout.js';
+import { cellPlaces, createExpandButton, expandCell, rowHeight, sizeOf, useColumnReport } from './data-table-layout.js';
 import { rowLook } from './data-table-rows.js';
 
 
@@ -91,15 +91,20 @@ export default function TableExpandRow (ctx) {
       }
     }, React.createElement(ExpandButton, { accessibilityLabel: props.accessibilityLabel, expanded: expanded, key: 'button', metric: metric, onPress: props.onExpand }), sizer);
 
-    // The cells after it, each told its column
-    const cells = React.Children.toArray(props.children).concat(Utils.isArray(props.cells) ? props.cells.map(function (text, index) {
+    // The cells after it, each told its column and its neighbours
+    const elements = React.Children.toArray(props.children).concat(Utils.isArray(props.cells) ? props.cells.map(function (text, index) {
       return React.createElement(ctx.Registry.TableCell, { key: 'data-' + index }, text);
     }) : []).filter(function (element) {
       return React.isValidElement(element);
-    }).map(function (element, index) {
-      return React.createElement(CellContext.Provider, { key: element.key === null ? 'cell-' + index : element.key, value: { column: index + 1, span: false } }, element);
     });
-    return React.createElement(RowContext.Provider, { value: { active: look.active, bottom: look.bottom, head: false, top: look.top } },
+    const places = cellPlaces(ctx.Registry, elements, true);
+    const cells = elements.map(function (element, index) {
+      return React.createElement(CellContext.Provider, {
+        key: element.key === null ? 'cell-' + index : element.key,
+        value: { afterExpand: places[index].afterExpand, column: index + 1, followsSelection: places[index].followsSelection, span: false }
+      }, element);
+    });
+    return React.createElement(RowContext.Provider, { value: { active: look.active, bottom: look.bottom, expanded: expanded, head: false, top: look.top } },
       React.createElement(View, Object.assign({
         dataSet: { part: 'row' },
         role: 'row',

@@ -20,6 +20,7 @@ export default Object.freeze({
     'control.data_table_head_padding_block_sm',
     'control.data_table_head_padding_block_xl',
     'control.data_table_cell_padding_inline',
+    'control.data_table_expand_padding_start',
     'border.width_01',
     'color.data_table_cell_label',
     'color.data_table_cell_label_hover',

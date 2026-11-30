@@ -5526,7 +5526,7 @@
         "version": "1.120.0",
         "export": "TableActionList"
       },
-      "description": "TableActionList is a component in the DataTable family; it must be composed inside DataTable.",
+      "description": "TableActionList is the batch bar's row of actions ending in its cancel button; it must be composed inside DataTable.",
       "platform": {
         "support": "both",
         "fallback": "none"
@@ -5546,7 +5546,7 @@
       "flags": [
         "requires_parent"
       ],
-      "status": "pending"
+      "status": "built"
     },
     {
       "name": "TableBatchAction",
@@ -5557,7 +5557,7 @@
         "version": "1.120.0",
         "export": "TableBatchAction"
       },
-      "description": "TableBatchAction is a component in the DataTable family; it must be composed inside DataTable.",
+      "description": "TableBatchAction is one action of the batch bar, a label and its glyph on the brand fill at the toolbar's height; it must be composed inside DataTable.",
       "platform": {
         "support": "both",
         "fallback": "none"
@@ -5577,7 +5577,7 @@
       "flags": [
         "requires_parent"
       ],
-      "status": "pending"
+      "status": "built"
     },
     {
       "name": "TableBatchActions",
@@ -5588,7 +5588,7 @@
         "version": "1.120.0",
         "export": "TableBatchActions"
       },
-      "description": "TableBatchActions is a component in the DataTable family; it must be composed inside DataTable.",
+      "description": "TableBatchActions is the batch bar over the toolbar while rows are selected: the count, an optional select-all button, the actions and a cancel button; it must be composed inside DataTable.",
       "platform": {
         "support": "both",
         "fallback": "none"
@@ -5608,7 +5608,7 @@
       "flags": [
         "requires_parent"
       ],
-      "status": "pending"
+      "status": "built"
     },
     {
       "name": "TableBody",
@@ -5898,7 +5898,7 @@
         "version": "1.120.0",
         "export": "TableSelectAll"
       },
-      "description": "TableSelectAll is a component in the DataTable family; it must be composed inside DataTable.",
+      "description": "TableSelectAll is the selection column's head cell: a checkbox with its label hidden, checked when every row is and mixed when some are; it must be composed inside DataTable.",
       "platform": {
         "support": "both",
         "fallback": "none"
@@ -5918,7 +5918,7 @@
       "flags": [
         "requires_parent"
       ],
-      "status": "pending"
+      "status": "built"
     },
     {
       "name": "TableSelectRow",
@@ -5929,7 +5929,7 @@
         "version": "1.120.0",
         "export": "TableSelectRow"
       },
-      "description": "TableSelectRow is a component in the DataTable family; it must be composed inside DataTable.",
+      "description": "TableSelectRow is a body row's selection cell: a checkbox or a radio button with its label hidden, checked as its row is selected; it must be composed inside DataTable.",
       "platform": {
         "support": "both",
         "fallback": "none"
@@ -5949,7 +5949,7 @@
       "flags": [
         "requires_parent"
       ],
-      "status": "pending"
+      "status": "built"
     },
     {
       "name": "TableToolbar",
@@ -5960,7 +5960,7 @@
         "version": "1.120.0",
         "export": "TableToolbar"
       },
-      "description": "TableToolbar is a component in the DataTable family; it must be composed inside DataTable.",
+      "description": "TableToolbar is the bar above the table at one of three heights, holding the batch bar and the toolbar's content; it must be composed inside DataTable.",
       "platform": {
         "support": "both",
         "fallback": "none"
@@ -5980,7 +5980,7 @@
       "flags": [
         "requires_parent"
       ],
-      "status": "pending"
+      "status": "built"
     },
     {
       "name": "TableToolbarAction",
@@ -5991,7 +5991,7 @@
         "version": "1.120.0",
         "export": "TableToolbarAction"
       },
-      "description": "TableToolbarAction is a component in the DataTable family; it must be composed inside DataTable.",
+      "description": "TableToolbarAction is one option of the toolbar's settings menu; it must be composed inside DataTable.",
       "platform": {
         "support": "both",
         "fallback": "none"
@@ -6011,7 +6011,7 @@
       "flags": [
         "requires_parent"
       ],
-      "status": "pending"
+      "status": "built"
     },
     {
       "name": "TableToolbarContent",
@@ -6022,7 +6022,7 @@
         "version": "1.120.0",
         "export": "TableToolbarContent"
       },
-      "description": "TableToolbarContent is a component in the DataTable family; it must be composed inside DataTable.",
+      "description": "TableToolbarContent holds the toolbar's search, menu and button at the toolbar's end, hidden while the batch bar shows; it must be composed inside DataTable.",
       "platform": {
         "support": "both",
         "fallback": "none"
@@ -6042,7 +6042,7 @@
       "flags": [
         "requires_parent"
       ],
-      "status": "pending"
+      "status": "built"
     },
     {
       "name": "TableToolbarMenu",
@@ -6053,7 +6053,7 @@
         "version": "1.120.0",
         "export": "TableToolbarMenu"
       },
-      "description": "TableToolbarMenu is a component in the DataTable family; it must be composed inside DataTable.",
+      "description": "TableToolbarMenu is the toolbar's settings menu, an overflow menu at the toolbar's height whose options are its actions; it must be composed inside DataTable.",
       "platform": {
         "support": "both",
         "fallback": "none"
@@ -6073,7 +6073,7 @@
       "flags": [
         "requires_parent"
       ],
-      "status": "pending"
+      "status": "built"
     },
     {
       "name": "TableToolbarSearch",
@@ -6084,7 +6084,7 @@
         "version": "1.120.0",
         "export": "TableToolbarSearch"
       },
-      "description": "TableToolbarSearch is a component in the DataTable family; it must be composed inside DataTable.",
+      "description": "TableToolbarSearch is the toolbar's search field, always open across the free width or opened from its magnifier; it must be composed inside DataTable.",
       "platform": {
         "support": "both",
         "fallback": "none"
@@ -6104,7 +6104,7 @@
       "flags": [
         "requires_parent"
       ],
-      "status": "pending"
+      "status": "built"
     }
   ],
   "excluded": [

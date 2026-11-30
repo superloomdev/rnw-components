@@ -200,3 +200,13 @@ export { default as TableCell } from './component/composite/data-table/table-cel
 export { default as TableExpandHeader } from './component/composite/data-table/table-expand-header.js';
 export { default as TableExpandRow } from './component/composite/data-table/table-expand-row.js';
 export { default as TableExpandedRow } from './component/composite/data-table/table-expanded-row.js';
+export { default as TableSelectAll } from './component/composite/data-table/table-select-all.js';
+export { default as TableSelectRow } from './component/composite/data-table/table-select-row.js';
+export { default as TableBatchActions } from './component/composite/data-table/table-batch-actions.js';
+export { default as TableBatchAction } from './component/composite/data-table/table-batch-action.js';
+export { default as TableActionList } from './component/composite/data-table/table-action-list.js';
+export { default as TableToolbar } from './component/composite/data-table/table-toolbar.js';
+export { default as TableToolbarContent } from './component/composite/data-table/table-toolbar-content.js';
+export { default as TableToolbarSearch } from './component/composite/data-table/table-toolbar-search.js';
+export { default as TableToolbarAction } from './component/composite/data-table/table-toolbar-action.js';
+export { default as TableToolbarMenu } from './component/composite/data-table/table-toolbar-menu.js';

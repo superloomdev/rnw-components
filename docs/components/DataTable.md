@@ -52,6 +52,17 @@ perceptual gate's.
 | Child row under a selected parent (`expandable:438-446`) | plain / the hover fill and the selected rule above | TableExpandedRow `default` / `selected` |
 | Description cap, read from the window (`:109-121`) | none below md / 50ch from md / 80ch from lg | TableContainer `longDescription` in the narrow set / not drawn / `longDescription` |
 | Container header (`TableContainer.js`) | none / title / description / both | DataTable `default` / TableContainer `titleOnly` / `descriptionOnly` / `titled` |
+| Selection column (`:450-532`) | checkbox 40 / radio 48 / after the expand cell (6 / 6, the next cell's start 8) | TableSelectRow `default` / `radio` / `expand`; TableSelectAll `expand` |
+| Selection paddings by size (`:650-730`) | lg and xs none / sm and md 3 / 3 / xl at the top (13, a radio 16) | TableSelectAll `default`, `xs`, `sm`, `md`, `xl`; TableSelectRow `radioXl` |
+| Head checkbox (`TableSelectAll.js`) | none / some (mixed) / every row | TableSelectAll `default` / `some` / `all` |
+| Selection cell's rule (`expandable:223-228`) | the row's / none while its row is expanded | TableSelectRow `expand` / `expanded` |
+| Child row's start (`expandable:81-92`) | 56 / 88 with a selection column | TableExpandedRow `default` / `selection` |
+| Toolbar size (`action:16-27`) | lg 48 / sm 32 / xs 24 | TableToolbar `default` / `sm` / `xs` |
+| Toolbar content (`action:322-330`) | shown / hidden under the batch bar | TableToolbarContent `default` / `batch` |
+| Toolbar search (`action:52-325`) | persistent / expandable closed (hover) / open | TableToolbarSearch `default` / `expandable` / `expanded` |
+| Toolbar menu (`action:160-290`) | closed (hover, focus) / open | TableToolbarMenu `default` / `open` |
+| Batch summary (`TableBatchActions.js`) | one item / n items / with select all | TableBatchActions `one` / `default` / `selectAll` |
+| Cancel rule (`action:421-449`) | shown / hidden under the pointer on the cancel or the action before it | TableBatchAction `default` / its `cancel` and `lastAction` hover |
 | Skeleton (`DataTableSkeleton.js`) | header and toolbar / bare / head labels / zebra / one row / small | DataTableSkeleton `default` / `bare` / `headers` / `zebra` / `one` / `sm` |
 
 The description's 50ch cap holds only in a window from md to below lg, which no gate opens (the fidelity window is
@@ -73,10 +84,41 @@ DataTable sorts as the upstream's DataTable does (`state/sorting.js`): a press o
 ascending, descending, none; another column starts ascending; numbers compare by value and text by the locale with
 numeric runs. `sortKey` and `sortDirection` give the first sort; `onSort` is told each.
 
+### Selection
+
+TableSelectAll and TableSelectRow draw the library's Checkbox and RadioButton with their labels hidden: the label
+names the control (Checkbox's and RadioButton's `hideLabel` composition prop, as upstream's InlineCheckbox and
+RadioButton `hideLabel`). The column is fixed at its width; a checkbox stands in its 24 label with its box 2 below
+(`:450-457`), the label 23 at xs (`:658-664`). A selection cell reports itself to the Table, so a child row under a
+table with a selection column starts at 88 (upstream `tbody:has(td.cds--table-column-checkbox)`). Upstream's head
+radio column is a blank head cell, and ours too. A checked row is a selected row only when the row says so
+(`isSelected`): as upstream, the selection's owner sets both. The Table and its body draw a selection column from
+data (`selection`, `checkbox` or `radio`).
+
+### Toolbar
+
+The toolbar is as tall as its size (xs 24, sm 32, lg 48; upstream's md and xl draw 48). Its content holds the
+search, the menu and a primary button at its end; while the batch bar shows, the content is hidden (upstream moves it
+below the toolbar's clip, so nothing of it draws). The search is the library's Search with no border: persistent,
+it takes the content's free width; expandable, a square magnifier opens it (`xs` draws the field's `sm`, Search's
+smallest). The menu is the library's OverflowMenu (its `fillOpenLeaf` and `panelLeaf` composition props carry the
+toolbar's open fill and panel fill); its options are its TableToolbarAction children. The reference wraps the
+table in a floating-menu container, so upstream's panel mounts in the cell, as ours does.
+
+### Batch actions
+
+The batch bar lies over the toolbar while it shows: the count (`1 item selected`, `n items selected`), with
+`onSelectAll` a divider and `Select all (n)`, then the actions and `Cancel`. Its buttons are upstream's primary
+buttons restyled (`action:360-420`), drawn by one part: 16 either side inside a 1 clear edge, the glyph 8 after the
+label, the ring 2 inside the box. The cancel's rule hides while the cancel or the action before it is under the
+pointer or focused; upstream names the third child (`nth-child(3)`), which is the action before the cancel with
+three actions, as every state draws.
+
 ### Members
 
-TableContainer, Table, TableHead, TableHeader, TableBody, TableRow, TableCell, TableExpandHeader, TableExpandRow and
-TableExpandedRow carry `requires_parent`: each is drawn in a DataTable. TableContainer draws its header alone in its
+TableContainer, Table, TableHead, TableHeader, TableBody, TableRow, TableCell, TableExpandHeader, TableExpandRow,
+TableExpandedRow, TableSelectAll, TableSelectRow, TableToolbar, TableToolbarContent, TableToolbarSearch,
+TableToolbarMenu, TableToolbarAction, TableBatchActions, TableBatchAction and TableActionList carry `requires_parent`: each is drawn in a DataTable. TableContainer draws its header alone in its
 states (it holds no table of its own).
 
 ## DataTable
@@ -107,7 +149,7 @@ DataTable is a table drawn from data in its container, with a title and descript
 | `title` | `string` | no | The container's heading. |
 | `description` | `string` | no | The container's description under its heading. |
 | `accessibilityLabel` | `string` | no | The table's label; the title by default. |
-| `children` | `node` | no | Further content after the table: a toolbar, another Table. |
+| `children` | `node` | no | Content before the table, as upstream's container holds its toolbar before its table: a TableToolbar. |
 | `testID` | `string` | no | Test identifier forwarded to the container. |
 
 ### Metrics
@@ -215,6 +257,8 @@ Table is the data table's table, its columns sized from every row's cells, with 
 | `columns` | `array` | no | The head's labels, drawn as one TableHead row before the children. |
 | `rows` | `array` | no | The body's rows `{ id, cells, isSelected, isExpanded, expansion }`, drawn as one TableBody after the children. |
 | `expandable` | `boolean` | no | With `columns`: an expand column first in the head row. |
+| `selection` | `string` | no | `checkbox` or `radio`: a selection column after the expand column, its control checked as each row is selected (`isSelected`). |
+| `selectAll` | `object` | no | With `selection` `checkbox` and rows as children: the head checkbox's `{ checked, indeterminate }`. Default: read from `rows`. |
 | `size` | `string` | no | The row size: `xs`, `sm`, `md`, `lg` (the default) or `xl`. |
 | `useZebraStyles` | `boolean` | no | Every second body row in the zebra fill. |
 | `isSortable` | `boolean` | no | Every head cell is a sort button. |
@@ -252,6 +296,152 @@ None: every value this component draws is a token named in its props or listed u
 
 `sortable` mounts inside DataTable wrapper (sample composition, not a prop).
 
+## TableActionList
+
+TableActionList is the batch bar's row of actions ending in its cancel button; it must be composed inside DataTable.
+
+| | |
+|---|---|
+| Tier | `composite` |
+| Platform | `both` |
+| Reference | `render-web` (`@carbon/react`) |
+| Enums | none |
+| Behaviors | `compound-context`, `keyboard` |
+| Flags | `requires_parent` - renders only inside its parent |
+
+### Props
+
+| Prop | Type | Required | Description |
+|---|---|---|---|
+| `actions` | `array` | no | Data: `{ label, icon, onPress }` per action after the children. |
+| `children` | `node` | no | The actions (TableBatchAction). |
+| `testID` | `string` | no | Test identifier forwarded to the list. |
+
+### Metrics
+
+| Metric | Rule |
+|---|---|
+| `toolbarHeightXs` | `size.size_xsmall` |
+| `toolbarHeightSm` | `size.size_small` |
+| `toolbarHeightLg` | `size.size_large` |
+
+### States (sample.js)
+
+| State | Props |
+|---|---|
+| default | `{"actions":[{"icon":"trash","label":"Delete"},{"icon":"save","label":"Save"},{"icon":"download","label":"Download"}]}` |
+| sm | `{"actions":[{"icon":"trash","label":"Delete"},{"icon":"save","label":"Save"},{"icon":"download","label":"Download"}]}` |
+
+`default` mounts inside DataTable > TableToolbar > TableBatchActions wrappers (sample composition, not a prop).
+
+`sm` mounts inside DataTable > TableToolbar > TableBatchActions wrappers (sample composition, not a prop).
+
+## TableBatchAction
+
+TableBatchAction is one action of the batch bar, a label and its glyph on the brand fill at the toolbar's height; it must be composed inside DataTable.
+
+| | |
+|---|---|
+| Tier | `composite` |
+| Platform | `both` |
+| Reference | `render-web` (`@carbon/react`) |
+| Enums | none |
+| Behaviors | `compound-context`, `keyboard` |
+| Flags | `requires_parent` - renders only inside its parent |
+
+### Props
+
+| Prop | Type | Required | Description |
+|---|---|---|---|
+| `children` | `string` | no | The action's label; it names the button. |
+| `icon` | `string` | no | Semantic icon name drawn after the label. Default `add_filled`. |
+| `onPress` | `function` | no | Called on activation. |
+| `testID` | `string` | no | Test identifier forwarded to the button. |
+
+### Metrics
+
+| Metric | Rule |
+|---|---|
+| `batchPaddingInline` | `control.data_table_batch_action_padding_inline` |
+| `batchIconGap` | `control.data_table_batch_icon_gap` |
+| `batchIconSize` | `size.icon_01` |
+| `batchEdge` | `border.width_01` |
+| `batchFocusWidth` | `border.width_02` |
+| `batchRuleHeight` | `control.data_table_batch_cancel_rule_height` |
+| `toolbarHeightXs` | `size.size_xsmall` |
+| `toolbarHeightSm` | `size.size_small` |
+| `toolbarHeightLg` | `size.size_large` |
+
+### States (sample.js)
+
+| State | Props |
+|---|---|
+| default | `{"children":"Delete","icon":"trash"}` |
+| sm | `{"children":"Delete","icon":"trash"}` |
+
+`default` mounts inside DataTable > TableToolbar > TableBatchActions wrappers (sample composition, not a prop).
+
+`sm` mounts inside DataTable > TableToolbar > TableBatchActions wrappers (sample composition, not a prop).
+
+## TableBatchActions
+
+TableBatchActions is the batch bar over the toolbar while rows are selected: the count, an optional select-all button, the actions and a cancel button; it must be composed inside DataTable.
+
+| | |
+|---|---|
+| Tier | `composite` |
+| Platform | `both` |
+| Reference | `render-web` (`@carbon/react`) |
+| Enums | none |
+| Behaviors | `compound-context`, `keyboard` |
+| Flags | `requires_parent` - renders only inside its parent |
+
+### Props
+
+| Prop | Type | Required | Description |
+|---|---|---|---|
+| `shouldShowBatchActions` | `boolean` | no | The bar shows over the toolbar. |
+| `totalSelected` | `number` | no | How many rows are selected; the summary says so. |
+| `totalCount` | `number` | no | How many rows the table has; the select-all button says so. |
+| `onSelectAll` | `function` | no | Draws the select-all button and is called when it is pressed. |
+| `onCancel` | `function` | no | Called when the cancel button is pressed. |
+| `actions` | `array` | no | Data: `{ label, icon, onPress }` per action after the children. |
+| `children` | `node` | no | The actions (TableBatchAction), or one TableActionList. |
+| `testID` | `string` | no | Test identifier forwarded to the bar. |
+
+### Metrics
+
+| Metric | Rule |
+|---|---|
+| `dividerGap` | `control.data_table_batch_divider_gap` |
+| `summaryPaddingInline` | `control.data_table_batch_padding_inline` |
+| `batchPaddingInline` | `control.data_table_batch_action_padding_inline` |
+| `batchIconGap` | `control.data_table_batch_icon_gap` |
+| `batchIconSize` | `size.icon_01` |
+| `batchEdge` | `border.width_01` |
+| `batchFocusWidth` | `border.width_02` |
+| `batchRuleHeight` | `control.data_table_batch_cancel_rule_height` |
+| `toolbarHeightXs` | `size.size_xsmall` |
+| `toolbarHeightSm` | `size.size_small` |
+| `toolbarHeightLg` | `size.size_large` |
+
+### States (sample.js)
+
+| State | Props |
+|---|---|
+| default | `{"actions":[{"icon":"trash","label":"Delete"},{"icon":"save","label":"Save"},{"icon":"download","label":"Download"}],"shouldShowBatchActions":true,"totalCount":3,"totalSelected":2}` |
+| one | `{"actions":[{"icon":"trash","label":"Delete"},{"icon":"save","label":"Save"},{"icon":"download","label":"Download"}],"shouldShowBatchActions":true,"totalCount":3,"totalSelected":1}` |
+| selectAll | `{"actions":[{"icon":"trash","label":"Delete"},{"icon":"save","label":"Save"},{"icon":"download","label":"Download"}],"shouldShowBatchActions":true,"totalCount":3,"totalSelected":2}` |
+| sm | `{"actions":[{"icon":"trash","label":"Delete"},{"icon":"save","label":"Save"},{"icon":"download","label":"Download"}],"shouldShowBatchActions":true,"totalCount":3,"totalSelected":2}` |
+
+`default` mounts inside DataTable > TableToolbar wrappers (sample composition, not a prop).
+
+`one` mounts inside DataTable > TableToolbar wrappers (sample composition, not a prop).
+
+`selectAll` mounts inside DataTable > TableToolbar wrappers (sample composition, not a prop).
+
+`sm` mounts inside DataTable > TableToolbar wrappers (sample composition, not a prop).
+
 ## TableBody
 
 TableBody is the data table's body row group, telling each row its place and sharing the pointer between a parent row and its child row; it must be composed inside DataTable.
@@ -270,6 +460,7 @@ TableBody is the data table's body row group, telling each row its place and sha
 | Prop | Type | Required | Description |
 |---|---|---|---|
 | `rows` | `array` | no | The rows `{ id, cells, isSelected, isExpanded, expansion }` drawn before the children: a TableRow, or with `isExpanded` a TableExpandRow and the TableExpandedRow of its `expansion` text. |
+| `selection` | `string` | no | `checkbox` or `radio`: each data row starts with a TableSelectRow, checked as the row is selected. |
 | `children` | `node` | no | The body's rows: TableRow, TableExpandRow, TableExpandedRow. |
 | `testID` | `string` | no | Test identifier forwarded to the row group. |
 
@@ -325,6 +516,7 @@ TableCell is one body cell with its text at the paddings of the table's size; it
 
 | Metric | Rule |
 |---|---|
+| `expandPaddingStart` | `control.data_table_expand_padding_start` |
 | `paddingInline` | `control.data_table_cell_padding_inline` |
 | `ruleWidth` | `border.width_01` |
 | `cellPaddingBlockXs` | `control.data_table_cell_padding_block_xs` |
@@ -558,6 +750,7 @@ TableExpandedRow is the child row drawn under an expanded parent row across the 
 | `paddingBottom` | `control.data_table_expanded_padding_bottom` |
 | `paddingInline` | `control.data_table_cell_padding_inline` |
 | `paddingStart` | `control.data_table_expanded_padding_start` |
+| `paddingStartSelection` | `control.data_table_expanded_padding_start_selection` |
 | `paddingTop` | `control.data_table_expanded_padding_top` |
 | `ruleWidth` | `border.width_01` |
 | `cellPaddingBlockXs` | `control.data_table_cell_padding_block_xs` |
@@ -576,6 +769,7 @@ TableExpandedRow is the child row drawn under an expanded parent row across the 
 | selected | `{"children":"Routes traffic to three servers"}` |
 | xs | `{"children":"Routes traffic to three servers"}` |
 | xl | `{"children":"Routes traffic to three servers"}` |
+| selection | `{"children":"Routes traffic to three servers"}` |
 
 `default` mounts inside DataTable > Table > TableBody wrappers (sample composition, not a prop).
 
@@ -584,6 +778,8 @@ TableExpandedRow is the child row drawn under an expanded parent row across the 
 `xs` mounts inside DataTable > Table > TableBody wrappers (sample composition, not a prop).
 
 `xl` mounts inside DataTable > Table > TableBody wrappers (sample composition, not a prop).
+
+`selection` mounts inside DataTable > Table > TableBody wrappers (sample composition, not a prop).
 
 ## TableHead
 
@@ -604,6 +800,8 @@ TableHead is the data table's head row group on the head fill; it must be compos
 |---|---|---|---|
 | `columns` | `array` | no | The labels of one head row drawn before the children. |
 | `expandable` | `boolean` | no | With `columns`: an expand column first. |
+| `selection` | `string` | no | With `columns`: the selection column's head after the expand column, a TableSelectAll for `checkbox`, a blank TableHeader for `radio`. |
+| `selectAll` | `object` | no | The TableSelectAll's `{ checked, indeterminate }`. |
 | `children` | `node` | no | The head's rows (TableRow). |
 | `testID` | `string` | no | Test identifier forwarded to the row group. |
 
@@ -660,6 +858,7 @@ TableHeader is one head cell, or a sort button with its arrow while it sorts the
 | `iconGap` | `control.data_table_sort_icon_gap` |
 | `iconSize` | `control.data_table_sort_icon_size` |
 | `iconTopXl` | `control.data_table_sort_icon_top_xl` |
+| `expandPaddingStart` | `control.data_table_expand_padding_start` |
 | `paddingInline` | `control.data_table_cell_padding_inline` |
 | `ruleWidth` | `border.width_01` |
 | `cellPaddingBlockXs` | `control.data_table_cell_padding_block_xs` |
@@ -726,6 +925,7 @@ TableRow is one row of the data table, hovered, selected or zebra; it must be co
 |---|---|---|---|
 | `cells` | `array` | no | The texts of the cells drawn after the children (head cells in the head). |
 | `isSelected` | `boolean` | no | The selected fill and rules. |
+| `expandable` | `boolean` | no | In the head: the expand column's TableExpandHeader before the children. |
 | `children` | `node` | no | The row's cells: TableCell, or TableHeader in the head. |
 | `place` | `object` | no | Composition prop: the row's place in its body `{ first, index, last, rowKey }` (TableBody passes it). |
 | `testID` | `string` | no | Test identifier forwarded to the row. |
@@ -756,3 +956,386 @@ TableRow is one row of the data table, hovered, selected or zebra; it must be co
 `xs` mounts inside DataTable > Table > TableBody wrappers (sample composition, not a prop).
 
 `xl` mounts inside DataTable > Table > TableBody wrappers (sample composition, not a prop).
+
+## TableSelectAll
+
+TableSelectAll is the selection column's head cell: a checkbox with its label hidden, checked when every row is and mixed when some are; it must be composed inside DataTable.
+
+| | |
+|---|---|
+| Tier | `composite` |
+| Platform | `both` |
+| Reference | `render-web` (`@carbon/react`) |
+| Enums | none |
+| Behaviors | `compound-context`, `keyboard` |
+| Flags | `requires_parent` - renders only inside its parent |
+
+### Props
+
+| Prop | Type | Required | Description |
+|---|---|---|---|
+| `checked` | `boolean` | no | Every row is selected: the checkbox is checked. |
+| `indeterminate` | `boolean` | no | Some rows are selected: the checkbox draws the mixed mark. |
+| `disabled` | `boolean` | no | Disables the checkbox. |
+| `onSelect` | `function` | no | Called with the next checked value when the checkbox is pressed. |
+| `accessibilityLabel` | `string` | no | Names the checkbox. Default `Select all rows in the table`. |
+| `testID` | `string` | no | Test identifier forwarded to the checkbox. |
+
+### Metrics
+
+| Metric | Rule |
+|---|---|
+| `checkboxColumn` | `control.data_table_checkbox_column` |
+| `radioColumn` | `control.data_table_radio_column` |
+| `selectionPaddingStart` | `control.data_table_checkbox_padding_start` |
+| `selectionPaddingEnd` | `control.data_table_checkbox_padding_end` |
+| `selectionPaddingExpand` | `control.data_table_checkbox_padding_inline_expand` |
+| `selectionPaddingBlock` | `control.data_table_checkbox_padding_block` |
+| `selectionPaddingTopXl` | `control.data_table_checkbox_padding_top_xl` |
+| `radioPaddingTopXl` | `control.data_table_radio_padding_top_xl` |
+| `labelHeight` | `control.data_table_checkbox_label_height` |
+| `boxTop` | subtract of `control.data_table_checkbox_box_top`, `border.width_01` |
+| `ruleWidth` | `border.width_01` |
+| `heightXs` | `size.size_xsmall` |
+| `heightSm` | `size.size_small` |
+| `heightMd` | `size.size_medium` |
+| `heightLg` | `size.size_large` |
+| `heightXl` | `size.size_xlarge` |
+
+### States (sample.js)
+
+| State | Props |
+|---|---|
+| default | `{"checked":false,"indeterminate":false}` |
+| some | `{"checked":false,"indeterminate":true}` |
+| all | `{"checked":true,"indeterminate":false}` |
+| xs | `{"checked":false,"indeterminate":true}` |
+| sm | `{"checked":false,"indeterminate":true}` |
+| md | `{"checked":false,"indeterminate":true}` |
+| xl | `{"checked":false,"indeterminate":true}` |
+| expand | `{"checked":false,"indeterminate":true}` |
+
+`default` mounts inside DataTable > Table > TableHead > TableRow wrappers (sample composition, not a prop).
+
+`some` mounts inside DataTable > Table > TableHead > TableRow wrappers (sample composition, not a prop).
+
+`all` mounts inside DataTable > Table > TableHead > TableRow wrappers (sample composition, not a prop).
+
+`xs` mounts inside DataTable > Table > TableHead > TableRow wrappers (sample composition, not a prop).
+
+`sm` mounts inside DataTable > Table > TableHead > TableRow wrappers (sample composition, not a prop).
+
+`md` mounts inside DataTable > Table > TableHead > TableRow wrappers (sample composition, not a prop).
+
+`xl` mounts inside DataTable > Table > TableHead > TableRow wrappers (sample composition, not a prop).
+
+`expand` mounts inside DataTable > Table > TableHead > TableRow wrappers (sample composition, not a prop).
+
+## TableSelectRow
+
+TableSelectRow is a body row's selection cell: a checkbox or a radio button with its label hidden, checked as its row is selected; it must be composed inside DataTable.
+
+| | |
+|---|---|
+| Tier | `composite` |
+| Platform | `both` |
+| Reference | `render-web` (`@carbon/react`) |
+| Enums | none |
+| Behaviors | `compound-context`, `keyboard` |
+| Flags | `requires_parent` - renders only inside its parent |
+
+### Props
+
+| Prop | Type | Required | Description |
+|---|---|---|---|
+| `checked` | `boolean` | no | The row is selected: the control is checked. |
+| `radio` | `boolean` | no | A radio button in the radio column instead of a checkbox. |
+| `disabled` | `boolean` | no | Disables the control. |
+| `onSelect` | `function` | no | Called with the next checked value when the control is pressed. |
+| `accessibilityLabel` | `string` | no | Names the control. Default `Select row`. |
+| `testID` | `string` | no | Test identifier forwarded to the control. |
+
+### Metrics
+
+| Metric | Rule |
+|---|---|
+| `checkboxColumn` | `control.data_table_checkbox_column` |
+| `radioColumn` | `control.data_table_radio_column` |
+| `selectionPaddingStart` | `control.data_table_checkbox_padding_start` |
+| `selectionPaddingEnd` | `control.data_table_checkbox_padding_end` |
+| `selectionPaddingExpand` | `control.data_table_checkbox_padding_inline_expand` |
+| `selectionPaddingBlock` | `control.data_table_checkbox_padding_block` |
+| `selectionPaddingTopXl` | `control.data_table_checkbox_padding_top_xl` |
+| `radioPaddingTopXl` | `control.data_table_radio_padding_top_xl` |
+| `labelHeight` | `control.data_table_checkbox_label_height` |
+| `boxTop` | subtract of `control.data_table_checkbox_box_top`, `border.width_01` |
+| `ruleWidth` | `border.width_01` |
+| `heightXs` | `size.size_xsmall` |
+| `heightSm` | `size.size_small` |
+| `heightMd` | `size.size_medium` |
+| `heightLg` | `size.size_large` |
+| `heightXl` | `size.size_xlarge` |
+
+### States (sample.js)
+
+| State | Props |
+|---|---|
+| default | `{"accessibilityLabel":"Select row"}` |
+| checked | `{"accessibilityLabel":"Select row","checked":true}` |
+| sm | `{"accessibilityLabel":"Select row"}` |
+| xl | `{"accessibilityLabel":"Select row","checked":true}` |
+| radio | `{"accessibilityLabel":"Select row","radio":true}` |
+| radioChecked | `{"accessibilityLabel":"Select row","checked":true,"radio":true}` |
+| radioXl | `{"accessibilityLabel":"Select row","checked":true,"radio":true}` |
+| expand | `{"accessibilityLabel":"Select row"}` |
+| expanded | `{"accessibilityLabel":"Select row","checked":true}` |
+
+`default` mounts inside DataTable > Table > TableBody > TableRow wrappers (sample composition, not a prop).
+
+`checked` mounts inside DataTable > Table > TableBody > TableRow wrappers (sample composition, not a prop).
+
+`sm` mounts inside DataTable > Table > TableBody > TableRow wrappers (sample composition, not a prop).
+
+`xl` mounts inside DataTable > Table > TableBody > TableRow wrappers (sample composition, not a prop).
+
+`radio` mounts inside DataTable > Table > TableBody > TableRow wrappers (sample composition, not a prop).
+
+`radioChecked` mounts inside DataTable > Table > TableBody > TableRow wrappers (sample composition, not a prop).
+
+`radioXl` mounts inside DataTable > Table > TableBody > TableRow wrappers (sample composition, not a prop).
+
+`expand` mounts inside DataTable > Table > TableBody > TableExpandRow wrappers (sample composition, not a prop).
+
+`expanded` mounts inside DataTable > Table > TableBody > TableExpandRow wrappers (sample composition, not a prop).
+
+## TableToolbar
+
+TableToolbar is the bar above the table at one of three heights, holding the batch bar and the toolbar's content; it must be composed inside DataTable.
+
+| | |
+|---|---|
+| Tier | `composite` |
+| Platform | `both` |
+| Reference | `render-web` (`@carbon/react`) |
+| Enums | none |
+| Behaviors | `compound-context`, `keyboard` |
+| Flags | `requires_parent` - renders only inside its parent |
+
+### Props
+
+| Prop | Type | Required | Description |
+|---|---|---|---|
+| `size` | `string` | no | One of `xs`, `sm`, `lg`: the toolbar's height and its parts' size. Default `lg`. |
+| `batch` | `object` | no | Data: the props of a TableBatchActions drawn before the children. |
+| `content` | `object` | no | Data: the props of a TableToolbarContent drawn after the children. |
+| `children` | `node` | no | The batch bar and the content (TableBatchActions, TableToolbarContent). |
+| `accessibilityLabel` | `string` | no | Names the toolbar's group. Default `data table toolbar`. |
+| `testID` | `string` | no | Test identifier forwarded to the toolbar. |
+
+### Metrics
+
+| Metric | Rule |
+|---|---|
+| `toolbarHeightXs` | `size.size_xsmall` |
+| `toolbarHeightSm` | `size.size_small` |
+| `toolbarHeightLg` | `size.size_large` |
+
+### States (sample.js)
+
+| State | Props |
+|---|---|
+| default | `{"content":{"button":"Add new","menu":["Export","Archive","Refresh"],"search":"persistent"}}` |
+| sm | `{"content":{"button":"Add new","menu":["Export","Archive","Refresh"],"search":"persistent"},"size":"sm"}` |
+| xs | `{"content":{"button":"Add new","menu":["Export","Archive","Refresh"]},"size":"xs"}` |
+| batch | `{"batch":{"actions":[{"icon":"trash","label":"Delete"},{"icon":"save","label":"Save"},{"icon":"download","label":"Download"}],"shouldShowBatchActions":true,"totalCount":3,"totalSelected":2},"content":{"button":"Add new","menu":["Export","Archive","Refresh"],"search":"persistent"}}` |
+
+`default` mounts inside DataTable wrapper (sample composition, not a prop).
+
+`sm` mounts inside DataTable wrapper (sample composition, not a prop).
+
+`xs` mounts inside DataTable wrapper (sample composition, not a prop).
+
+`batch` mounts inside DataTable wrapper (sample composition, not a prop).
+
+## TableToolbarAction
+
+TableToolbarAction is one option of the toolbar's settings menu; it must be composed inside DataTable.
+
+| | |
+|---|---|
+| Tier | `composite` |
+| Platform | `both` |
+| Reference | `render-web` (`@carbon/react`) |
+| Enums | none |
+| Behaviors | `compound-context`, `keyboard` |
+| Flags | `requires_parent` - renders only inside its parent |
+
+### Props
+
+| Prop | Type | Required | Description |
+|---|---|---|---|
+| `children` | `string` | no | The option's label. |
+| `onPress` | `function` | no | Called on activation. |
+| `disabled` | `boolean` | no | Draws the option disabled and skips it. |
+| `testID` | `string` | no | Test identifier forwarded to the option. |
+
+### Metrics
+
+None: every value this component draws is a token named in its props or listed under `tokens`.
+
+### States (sample.js)
+
+| State | Props |
+|---|---|
+| default | `{"children":"Export"}` |
+| sm | `{"children":"Export"}` |
+
+`default` mounts inside DataTable > TableToolbar > TableToolbarContent > TableToolbarMenu wrappers (sample composition, not a prop).
+
+`sm` mounts inside DataTable > TableToolbar > TableToolbarContent > TableToolbarMenu wrappers (sample composition, not a prop).
+
+## TableToolbarContent
+
+TableToolbarContent holds the toolbar's search, menu and button at the toolbar's end, hidden while the batch bar shows; it must be composed inside DataTable.
+
+| | |
+|---|---|
+| Tier | `composite` |
+| Platform | `both` |
+| Reference | `render-web` (`@carbon/react`) |
+| Enums | none |
+| Behaviors | `compound-context`, `keyboard` |
+| Flags | `requires_parent` - renders only inside its parent |
+
+### Props
+
+| Prop | Type | Required | Description |
+|---|---|---|---|
+| `search` | `string` | no | Data: `persistent` or `expandable`, a TableToolbarSearch before the children. |
+| `searchExpanded` | `boolean` | no | Data: the expandable search is open from the start. |
+| `menu` | `array` | no | Data: the option labels of a TableToolbarMenu after the children. |
+| `menuOpen` | `boolean` | no | Data: the menu's panel shows from the start. |
+| `button` | `string` | no | Data: the label of a primary Button at the toolbar's size, last. |
+| `children` | `node` | no | The toolbar's parts (TableToolbarSearch, TableToolbarMenu, a Button). |
+| `testID` | `string` | no | Test identifier forwarded to the content. |
+
+### Metrics
+
+| Metric | Rule |
+|---|---|
+| `toolbarHeightXs` | `size.size_xsmall` |
+| `toolbarHeightSm` | `size.size_small` |
+| `toolbarHeightLg` | `size.size_large` |
+
+### States (sample.js)
+
+| State | Props |
+|---|---|
+| default | `{"button":"Add new","menu":["Export","Archive","Refresh"],"search":"persistent"}` |
+| sm | `{"button":"Add new","menu":["Export","Archive","Refresh"],"search":"persistent"}` |
+| expandable | `{"button":"Add new","menu":["Export","Archive","Refresh"],"search":"expandable"}` |
+| batch | `{"button":"Add new","menu":["Export","Archive","Refresh"],"search":"persistent"}` |
+
+`default` mounts inside DataTable > TableToolbar wrappers (sample composition, not a prop).
+
+`sm` mounts inside DataTable > TableToolbar wrappers (sample composition, not a prop).
+
+`expandable` mounts inside DataTable > TableToolbar wrappers (sample composition, not a prop).
+
+`batch` mounts inside DataTable > TableToolbar wrappers (sample composition, not a prop).
+
+## TableToolbarMenu
+
+TableToolbarMenu is the toolbar's settings menu, an overflow menu at the toolbar's height whose options are its actions; it must be composed inside DataTable.
+
+| | |
+|---|---|
+| Tier | `composite` |
+| Platform | `both` |
+| Reference | `render-web` (`@carbon/react`) |
+| Enums | none |
+| Behaviors | `compound-context`, `keyboard` |
+| Flags | `requires_parent` - renders only inside its parent |
+
+### Props
+
+| Prop | Type | Required | Description |
+|---|---|---|---|
+| `actions` | `array` | no | Data: option labels after the TableToolbarAction children. |
+| `children` | `node` | no | The options (TableToolbarAction). |
+| `iconDescription` | `string` | no | Names the trigger. Default `Settings`. |
+| `open` | `boolean` | no | The panel shows from the start. |
+| `size` | `string` | no | One of `xs`, `sm`, `lg`: the trigger's square. Default the toolbar's size. |
+| `testID` | `string` | no | Test identifier forwarded to the menu. |
+
+### Metrics
+
+None: every value this component draws is a token named in its props or listed under `tokens`.
+
+### States (sample.js)
+
+| State | Props |
+|---|---|
+| default | `{"actions":["Export","Archive","Refresh"]}` |
+| sm | `{"actions":["Export","Archive","Refresh"]}` |
+| open | `{"actions":["Export","Archive","Refresh"],"open":true}` |
+
+`default` mounts inside DataTable > TableToolbar > TableToolbarContent wrappers (sample composition, not a prop).
+
+`sm` mounts inside DataTable > TableToolbar > TableToolbarContent wrappers (sample composition, not a prop).
+
+`open` mounts inside DataTable > TableToolbar > TableToolbarContent wrappers (sample composition, not a prop).
+
+## TableToolbarSearch
+
+TableToolbarSearch is the toolbar's search field, always open across the free width or opened from its magnifier; it must be composed inside DataTable.
+
+| | |
+|---|---|
+| Tier | `composite` |
+| Platform | `both` |
+| Reference | `render-web` (`@carbon/react`) |
+| Enums | none |
+| Behaviors | `compound-context`, `keyboard` |
+| Flags | `requires_parent` - renders only inside its parent |
+
+### Props
+
+| Prop | Type | Required | Description |
+|---|---|---|---|
+| `persistent` | `boolean` | no | Always open across the free width; otherwise the search opens from its magnifier. |
+| `defaultExpanded` | `boolean` | no | The expandable search is open from the start. |
+| `onExpand` | `function` | no | Called with the next open state when the expandable search opens or closes. |
+| `label` | `string` | no | Names the field. Default `Filter table`. |
+| `placeholder` | `string` | no | The empty field's hint. Default `Filter table`. |
+| `defaultValue` | `string` | no | The field's first text. |
+| `onChangeText` | `function` | no | Called with the next text on every change. |
+| `onClear` | `function` | no | Called when the field is cleared. |
+| `testID` | `string` | no | Test identifier forwarded to the field or the magnifier. |
+
+### Metrics
+
+| Metric | Rule |
+|---|---|
+| `focusWidth` | `border.width_02` |
+| `iconSize` | `size.icon_01` |
+| `toolbarHeightXs` | `size.size_xsmall` |
+| `toolbarHeightSm` | `size.size_small` |
+| `toolbarHeightLg` | `size.size_large` |
+
+### States (sample.js)
+
+| State | Props |
+|---|---|
+| default | `{"persistent":true}` |
+| sm | `{"persistent":true}` |
+| expandable | `{}` |
+| expanded | `{"defaultExpanded":true}` |
+
+`default` mounts inside DataTable > TableToolbar > TableToolbarContent wrappers (sample composition, not a prop).
+
+`sm` mounts inside DataTable > TableToolbar > TableToolbarContent wrappers (sample composition, not a prop).
+
+`expandable` mounts inside DataTable > TableToolbar > TableToolbarContent wrappers (sample composition, not a prop).
+
+`expanded` mounts inside DataTable > TableToolbar > TableToolbarContent wrappers (sample composition, not a prop).

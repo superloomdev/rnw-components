@@ -247,7 +247,7 @@ export default function Search (ctx) {
       presentation: presentation,
       frameStyle: Object.assign({ paddingEnd: reserve, paddingStart: reserve }, state.disabled !== true ? {
         backgroundColor: Utils.isString(props.fillLeaf) ? ctx.color(props.fillLeaf) : undefined,
-        borderColor: Utils.isString(props.borderLeaf) ? ctx.color(props.borderLeaf) : undefined
+        borderColor: props.borderLeaf === null ? 'transparent' : Utils.isString(props.borderLeaf) ? ctx.color(props.borderLeaf) : undefined
       } : {}),
       // The labelless field reserves no floating-label room; the parent
       // owns the landmark's zero top padding

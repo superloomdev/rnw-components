@@ -1,9 +1,10 @@
 // Info: DataTable composite. The data table from data (`DataTable.js`, its
-// Default story): a TableContainer (`title`, `description`) holding a
-// Table (`size`, `useZebraStyles`, `isSortable`) with one head row of
-// TableHeader cells from `headers` (`{ key, header }`) and a body row of
-// TableCell cells per entry of `rows` (`{ id, <key>: value }`), then its
-// children. Sortable, a press on a head cell sorts the rows by its column
+// Default story): a TableContainer (`title`, `description`) holding its
+// children (a TableToolbar, as the story's container holds it before the
+// table) and a Table (`size`, `useZebraStyles`, `isSortable`) with one
+// head row of TableHeader cells from `headers` (`{ key, header }`) and a
+// body row of TableCell cells per entry of `rows` (`{ id, <key>: value }`).
+// Sortable, a press on a head cell sorts the rows by its column
 // (`state/sorting.js`: the same column cycles none, ascending,
 // descending, none; another column starts ascending; numbers compare as
 // numbers, strings by the locale with numeric runs), starting from
@@ -103,7 +104,7 @@ export default function DataTable (ctx) {
       size: props.size,
       useZebraStyles: props.useZebraStyles === true
     }, head, body);
-    return React.createElement(R.TableContainer, { description: props.description, testID: props.testID, title: props.title }, table, props.children);
+    return React.createElement(R.TableContainer, { description: props.description, testID: props.testID, title: props.title }, props.children, table);
 
   }
 

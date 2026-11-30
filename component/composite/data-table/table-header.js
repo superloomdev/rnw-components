@@ -1,7 +1,9 @@
 // Info: TableHeader member. One head cell (`TableHeader.js`,
 // `data-table/_data-table.scss:239-253`): its label in
 // `type.data_table_head` and `color.data_table_head_label`,
-// `control.data_table_cell_padding_inline` in from each side, the head
+// `control.data_table_cell_padding_inline` in from each side
+// (`control.data_table_expand_padding_start` from the start after an expand
+// cell and a selection cell), the head
 // label's block paddings of the table's size, in the middle of the row (at
 // the top at xl). Sortable (the table's `isSortable`, or its own) the cell
 // is one sort button (`sort/_data-table-sort.scss`): the label at
@@ -62,6 +64,9 @@ export default function TableHeader (ctx) {
     const sorted = sortable && direction !== 'NONE';
     const block = blockPaddings(metric, size, true);
     const inline = metric('paddingInline');
+    // After an expand cell and a selection cell the start is the expand
+    // column's (`expandable/_data-table-expandable.scss:232-240`)
+    const start = place.followsSelection === true ? metric('expandPaddingStart') : inline;
     const iconSize = metric('iconSize');
     const iconGap = metric('iconGap');
     const interaction = useInteractionState({ disabled: !sortable, onPress: sortable ? props.onPress : undefined });
@@ -72,7 +77,7 @@ export default function TableHeader (ctx) {
     const type = ctx.textPresentation(sortable ? Object.assign({}, base, { lineHeight: base.fontSize }) : base);
     const sizer = useColumnReport(ctx, {
       column: place.column,
-      inline: sortable ? inline + iconGap * 2 + iconSize : inline * 2,
+      inline: sortable ? inline + iconGap * 2 + iconSize : start + inline,
       report: table === null ? null : table.report,
       text: text,
       type: type
@@ -101,7 +106,7 @@ export default function TableHeader (ctx) {
         dataSet: { part: 'headCell' },
         role: 'columnheader',
         testID: props.testID,
-        style: Object.assign(cellStyle, { justifyContent: block.atTop ? 'flex-start' : 'center', paddingEnd: inline, paddingStart: inline })
+        style: Object.assign(cellStyle, { justifyContent: block.atTop ? 'flex-start' : 'center', paddingEnd: inline, paddingStart: start })
       }, React.createElement(View, { dataSet: { part: 'headerLabel' }, key: 'label', style: { paddingBottom: block.bottom, paddingTop: block.top } }, label), sizer);
     }
 

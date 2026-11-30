@@ -27,6 +27,7 @@ export default Object.freeze({
     'control.data_table_sort_icon_size',
     'control.data_table_sort_icon_top_xl',
     'control.data_table_cell_padding_inline',
+    'control.data_table_expand_padding_start',
     'color.data_table_head_label',
     'color.data_table_head_container',
     'color.data_table_sort_container_hover',

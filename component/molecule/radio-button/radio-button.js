@@ -83,6 +83,8 @@ export default function RadioButton (ctx) {
     // Render the row: the ring box with its layer and dot, the label, and
     // the press layer over the painted row
     const labelId = useA11yId('radio');
+    // A hidden label names the ring itself (upstream `hideLabel`)
+    const hidden = props.hideLabel === true;
     return React.createElement(View, {
       onLayout: onLayout,
       // The focus ring is drawn on the ring, so the row itself shows none
@@ -95,13 +97,14 @@ export default function RadioButton (ctx) {
         flexShrink: 0,
         height: ringSize,
         marginBottom: groupVertical ? 0 : ctx.metric('RadioButton', 'ringInsetBottom'),
-        marginEnd: ctx.metric('RadioButton', 'labelGap'),
+        marginEnd: hidden ? 0 : ctx.metric('RadioButton', 'labelGap'),
         marginStart: ctx.metric('RadioButton', 'ringInsetStart'),
         marginTop: groupVertical ? 0 : ctx.metric('RadioButton', 'ringInsetTop'),
         width: ringSize
       }
     },
     React.createElement(View, Object.assign({
+      dataSet: { part: 'radioRing' },
       style: [{
         borderColor: ctx.color(edge),
         borderRadius: radius,
@@ -135,7 +138,7 @@ export default function RadioButton (ctx) {
         width: dotSize
       }
     })),
-    React.createElement(Text, {
+    hidden ? null : React.createElement(Text, {
       nativeID: labelId,
       style: [ctx.typeStyle('selection_label'), {
         alignSelf: 'flex-start',
@@ -149,7 +152,7 @@ export default function RadioButton (ctx) {
         minWidth: 0
       }]
     }, props.label),
-    React.createElement(Pressable, Object.assign({}, interaction.rootProps, getA11yState({ checked: selected, disabled: disabled || undefined, invalid: invalid || undefined }), getA11yRelation({ labelledby: labelId }), {
+    React.createElement(Pressable, Object.assign({}, interaction.rootProps, getA11yState({ checked: selected, disabled: disabled || undefined, invalid: invalid || undefined }), hidden ? { 'aria-label': props.label } : getA11yRelation({ labelledby: labelId }), {
       accessibilityRole: 'radio',
       disabled: disabled,
       // A group receives the member's root to move DOM focus on arrows

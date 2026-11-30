@@ -7,6 +7,7 @@ export default Object.freeze({
   props: Object.freeze({
     cells: { type: 'array', required: false, description: 'The texts of the cells drawn after the children (head cells in the head).' },
     isSelected: { type: 'boolean', required: false, description: 'The selected fill and rules.' },
+    expandable: { type: 'boolean', required: false, description: 'In the head: the expand column\'s TableExpandHeader before the children.' },
     children: { type: 'node', required: false, description: 'The row\'s cells: TableCell, or TableHeader in the head.' },
     place: { type: 'object', required: false, description: 'Composition prop: the row\'s place in its body `{ first, index, last, rowKey }` (TableBody passes it).' },
     testID: { type: 'string', required: false, description: 'Test identifier forwarded to the row.' }

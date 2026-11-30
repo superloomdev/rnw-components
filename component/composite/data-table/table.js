@@ -8,9 +8,10 @@
 // paddings), `useZebraStyles` (every second body row in
 // `color.data_table_zebra_container`) and `isSortable` (every head cell a
 // sort button). From data it draws a head row from `columns` (with an
-// expand column first under `expandable`) before its children and a body
-// from `rows` after them (TableHead and TableBody's data). It must be
-// composed inside DataTable.
+// expand column first under `expandable`, then a selection column under
+// `selection`, `checkbox` or `radio`) before its children and a body from
+// `rows` after them (TableHead and TableBody's data; a selected row's
+// selection control is checked). It must be composed inside DataTable.
 
 import SPEC from './spec.table.js';
 import { createTableContext } from './data-table-context.js';
@@ -57,7 +58,7 @@ export default function Table (ctx) {
           delete next[key];
           return next;
         }
-        if (before !== undefined && before.column === entry.column && before.fixed === entry.fixed && before.min === entry.min && before.max === entry.max) {
+        if (before !== undefined && before.column === entry.column && before.fixed === entry.fixed && before.min === entry.min && before.max === entry.max && before.selection === entry.selection) {
           return previous;
         }
         return Object.assign({}, previous, { [key]: entry });
@@ -90,9 +91,14 @@ export default function Table (ctx) {
     const room = width === null ? null : Math.max(width, minimum);
     const widths = room === null || count === 0 ? null : distributeColumns(columns, room);
 
-    // The context every member reads
+    // The context every member reads: a body selection cell gives the
+    // table its selection column (`expandable/_data-table-expandable.scss:81-92`
+    // `tbody:has(td.cds--table-column-checkbox)`)
     const table = {
       report: report,
+      selection: entries.some(function (entry) {
+        return entry.selection === true;
+      }),
       size: sizeOf(props.size),
       sortable: props.isSortable === true,
       spanWidth: widths === null ? null : widths.reduce(function (total, value) {
@@ -104,9 +110,22 @@ export default function Table (ctx) {
       zebra: props.useZebraStyles === true
     };
 
-    // The head and the body from data, around the children
-    const head = Utils.isArray(props.columns) ? React.createElement(ctx.Registry.TableHead, { columns: props.columns, expandable: props.expandable === true, key: 'head' }) : null;
-    const body = Utils.isArray(props.rows) ? React.createElement(ctx.Registry.TableBody, { key: 'body', rows: props.rows }) : null;
+    // The head and the body from data, around the children; a selection
+    // column's head checkbox is checked when every row is, mixed when some
+    // are
+    const selection = props.selection === 'checkbox' || props.selection === 'radio' ? props.selection : null;
+    const dataRows = Utils.isArray(props.rows) ? props.rows.filter(Utils.isObject) : [];
+    const checked = dataRows.filter(function (row) {
+      return row.isSelected === true;
+    }).length;
+    const head = Utils.isArray(props.columns) ? React.createElement(ctx.Registry.TableHead, {
+      columns: props.columns,
+      expandable: props.expandable === true,
+      key: 'head',
+      selectAll: Utils.isObject(props.selectAll) ? props.selectAll : { checked: checked > 0 && checked === dataRows.length, indeterminate: checked > 0 && checked < dataRows.length },
+      selection: selection
+    }) : null;
+    const body = Utils.isArray(props.rows) ? React.createElement(ctx.Registry.TableBody, { key: 'body', rows: props.rows, selection: selection }) : null;
 
     // Measure the room: the columns share it
     const onLayout = function (event) {

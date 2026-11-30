@@ -7,8 +7,10 @@
 // `toggleParentHoverClass`), and the child row draws only while its parent
 // row is expanded (`expandable/_data-table-expandable.scss:41-64`). From
 // data it draws `rows` (`{ id, cells, isSelected }`, with `isExpanded` a
-// TableExpandRow and its `expansion` text the TableExpandedRow under it)
-// before its children. It must be composed inside DataTable.
+// TableExpandRow and its `expansion` text the TableExpandedRow under it;
+// under `selection`, `checkbox` or `radio`, each row starts with a
+// TableSelectRow checked as the row is selected) before its children. It
+// must be composed inside DataTable.
 
 import SPEC from './spec.table-body.js';
 import { createBodyContext, createSectionContext } from './data-table-context.js';
@@ -47,11 +49,14 @@ export default function TableBody (ctx) {
     if (ctx.Utils.isArray(props.rows)) {
       props.rows.filter(ctx.Utils.isObject).forEach(function (row, at) {
         const key = ctx.Utils.isString(row.id) ? row.id : 'row-' + at;
+        const select = props.selection === 'checkbox' || props.selection === 'radio'
+          ? React.createElement(R.TableSelectRow, { accessibilityLabel: 'Select row', checked: row.isSelected === true, key: 'select', radio: props.selection === 'radio' })
+          : null;
         if (typeof row.isExpanded !== 'boolean') {
-          data.push(React.createElement(R.TableRow, { cells: row.cells, isSelected: row.isSelected === true, key: key }));
+          data.push(React.createElement(R.TableRow, { cells: row.cells, isSelected: row.isSelected === true, key: key }, select));
           return;
         }
-        data.push(React.createElement(R.TableExpandRow, { accessibilityLabel: 'Expand row', cells: row.cells, isExpanded: row.isExpanded, isSelected: row.isSelected === true, key: key }));
+        data.push(React.createElement(R.TableExpandRow, { accessibilityLabel: 'Expand row', cells: row.cells, isExpanded: row.isExpanded, isSelected: row.isSelected === true, key: key }, select));
         if (row.isExpanded && ctx.Utils.isString(row.expansion)) {
           data.push(React.createElement(R.TableExpandedRow, { key: key + '-expanded' }, row.expansion));
         }

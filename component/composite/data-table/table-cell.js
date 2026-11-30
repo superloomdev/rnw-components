@@ -2,7 +2,9 @@
 // `data-table/_data-table.scss:185-189,255-265`): its text in
 // `type.data_table_cell` and `color.data_table_cell_label`
 // (`color.data_table_cell_label_hover` in a hovered or selected row),
-// `control.data_table_cell_padding_inline` in from each side, the block
+// `control.data_table_cell_padding_inline` in from each side
+// (`control.data_table_expand_padding_start` from the start after an expand
+// cell and a selection cell), the block
 // paddings of the table's size with its text in the middle (at the top at
 // xl), and the row's rules in `border.width_01`. Its width is its
 // column's: a text cell hands the table its min-content and max-content
@@ -50,6 +52,9 @@ export default function TableCell (ctx) {
     const size = table === null ? 'lg' : table.size;
     const block = blockPaddings(metric, size, false);
     const inline = metric('paddingInline');
+    // After an expand cell and a selection cell the start is the expand
+    // column's (`expandable/_data-table-expandable.scss:232-240`)
+    const start = place.followsSelection === true ? metric('expandPaddingStart') : inline;
     const ruleWidth = metric('ruleWidth');
     const span = props.colSpan !== undefined || place.span === true;
 
@@ -58,7 +63,7 @@ export default function TableCell (ctx) {
     const type = ctx.textPresentation(ctx.typeStyle('data_table_cell'));
     const sizer = useColumnReport(ctx, {
       column: span ? null : place.column,
-      inline: inline * 2,
+      inline: start + inline,
       report: table === null ? null : table.report,
       text: text,
       type: type
@@ -88,7 +93,7 @@ export default function TableCell (ctx) {
         justifyContent: block.atTop ? 'flex-start' : 'center',
         paddingBottom: block.bottom,
         paddingEnd: inline,
-        paddingStart: inline,
+        paddingStart: start,
         paddingTop: block.top,
         position: 'relative',
         width: width === null ? undefined : width

@@ -296,6 +296,26 @@ import tableExpandRowApi from './composite/data-table/api.table-expand-row.js';
 import tableExpandRowSpec from './composite/data-table/spec.table-expand-row.js';
 import tableExpandedRowApi from './composite/data-table/api.table-expanded-row.js';
 import tableExpandedRowSpec from './composite/data-table/spec.table-expanded-row.js';
+import tableSelectAllApi from './composite/data-table/api.table-select-all.js';
+import tableSelectAllSpec from './composite/data-table/spec.table-select-all.js';
+import tableSelectRowApi from './composite/data-table/api.table-select-row.js';
+import tableSelectRowSpec from './composite/data-table/spec.table-select-row.js';
+import tableBatchActionsApi from './composite/data-table/api.table-batch-actions.js';
+import tableBatchActionsSpec from './composite/data-table/spec.table-batch-actions.js';
+import tableBatchActionApi from './composite/data-table/api.table-batch-action.js';
+import tableBatchActionSpec from './composite/data-table/spec.table-batch-action.js';
+import tableActionListApi from './composite/data-table/api.table-action-list.js';
+import tableActionListSpec from './composite/data-table/spec.table-action-list.js';
+import tableToolbarApi from './composite/data-table/api.table-toolbar.js';
+import tableToolbarSpec from './composite/data-table/spec.table-toolbar.js';
+import tableToolbarContentApi from './composite/data-table/api.table-toolbar-content.js';
+import tableToolbarContentSpec from './composite/data-table/spec.table-toolbar-content.js';
+import tableToolbarSearchApi from './composite/data-table/api.table-toolbar-search.js';
+import tableToolbarSearchSpec from './composite/data-table/spec.table-toolbar-search.js';
+import tableToolbarActionApi from './composite/data-table/api.table-toolbar-action.js';
+import tableToolbarActionSpec from './composite/data-table/spec.table-toolbar-action.js';
+import tableToolbarMenuApi from './composite/data-table/api.table-toolbar-menu.js';
+import tableToolbarMenuSpec from './composite/data-table/spec.table-toolbar-menu.js';
 import notificationActionButtonApi from './molecule/notification/api.notification-action-button.js';
 import notificationActionButtonSpec from './molecule/notification/spec.notification-action-button.js';
 import aspectRatioApi from './molecule/aspect-ratio/api.js';
@@ -600,7 +620,7 @@ const STRUCTURED_LIST_ROW_REQUIRED = [].concat(structuredListRowApi.tokens, spec
 const STRUCTURED_LIST_CELL_REQUIRED = [].concat(structuredListCellApi.tokens, specTokens(structuredListCellSpec));
 const STRUCTURED_LIST_INPUT_REQUIRED = [].concat(structuredListInputApi.tokens, specTokens(structuredListInputSpec));
 const STRUCTURED_LIST_SKELETON_REQUIRED = [].concat(structuredListSkeletonApi.tokens, specTokens(structuredListSkeletonSpec));
-const DATA_TABLE_REQUIRED = [].concat(dataTableApi.tokens, specTokens(dataTableSpec), dataTableSkeletonApi.tokens, specTokens(dataTableSkeletonSpec), tableApi.tokens, specTokens(tableSpec), tableContainerApi.tokens, specTokens(tableContainerSpec), tableHeadApi.tokens, specTokens(tableHeadSpec), tableHeaderApi.tokens, specTokens(tableHeaderSpec), tableBodyApi.tokens, specTokens(tableBodySpec), tableRowApi.tokens, specTokens(tableRowSpec), tableCellApi.tokens, specTokens(tableCellSpec), tableExpandHeaderApi.tokens, specTokens(tableExpandHeaderSpec), tableExpandRowApi.tokens, specTokens(tableExpandRowSpec), tableExpandedRowApi.tokens, specTokens(tableExpandedRowSpec));
+const DATA_TABLE_REQUIRED = [].concat(dataTableApi.tokens, specTokens(dataTableSpec), dataTableSkeletonApi.tokens, specTokens(dataTableSkeletonSpec), tableApi.tokens, specTokens(tableSpec), tableContainerApi.tokens, specTokens(tableContainerSpec), tableHeadApi.tokens, specTokens(tableHeadSpec), tableHeaderApi.tokens, specTokens(tableHeaderSpec), tableBodyApi.tokens, specTokens(tableBodySpec), tableRowApi.tokens, specTokens(tableRowSpec), tableCellApi.tokens, specTokens(tableCellSpec), tableExpandHeaderApi.tokens, specTokens(tableExpandHeaderSpec), tableExpandRowApi.tokens, specTokens(tableExpandRowSpec), tableExpandedRowApi.tokens, specTokens(tableExpandedRowSpec), tableSelectAllApi.tokens, specTokens(tableSelectAllSpec), tableSelectRowApi.tokens, specTokens(tableSelectRowSpec), tableBatchActionsApi.tokens, specTokens(tableBatchActionsSpec), tableBatchActionApi.tokens, specTokens(tableBatchActionSpec), tableActionListApi.tokens, specTokens(tableActionListSpec), tableToolbarApi.tokens, specTokens(tableToolbarSpec), tableToolbarContentApi.tokens, specTokens(tableToolbarContentSpec), tableToolbarSearchApi.tokens, specTokens(tableToolbarSearchSpec), tableToolbarActionApi.tokens, specTokens(tableToolbarActionSpec), tableToolbarMenuApi.tokens, specTokens(tableToolbarMenuSpec));
 
 // The hue cells a Tag `type` reads on demand - the variants' hover, border
 // and glyph cells ride the same on-demand rule
@@ -628,4 +648,4 @@ export const REQUIRED_TOKENS = join(CONTEXT_TOKENS, ICON_REQUIRED, TEXT_REQUIRED
 
 export const SUPPORTED_TOKENS = join(REQUIRED_TOKENS, ICON_SUPPORTED, TEXT_SUPPORTED, VIEW_SUPPORTED, FIELD_SURFACES, TAG_SUPPORTED);
 
-export const REQUIRED_ICONS = Object.freeze(['checked_indicator', 'mixed_indicator', 'invalid', 'dropdown_indicator', 'checkmark_filled', 'error_filled', 'switch_checked_indicator', 'selected_indicator', 'close', 'information_filled', 'info', 'warning_filled', 'chevron_down', 'warning', 'incomplete', 'checkmark_outline', 'circle_dash', 'checkbox', 'checkbox_unchecked', 'search', 'subtract', 'add', 'visibility_on', 'visibility_off', 'menu', 'chevron_right', 'radio_button', 'radio_button_checked', 'arrow_up', 'arrows_vertical']);
+export const REQUIRED_ICONS = Object.freeze(['checked_indicator', 'mixed_indicator', 'invalid', 'dropdown_indicator', 'checkmark_filled', 'error_filled', 'switch_checked_indicator', 'selected_indicator', 'close', 'information_filled', 'info', 'warning_filled', 'chevron_down', 'warning', 'incomplete', 'checkmark_outline', 'circle_dash', 'checkbox', 'checkbox_unchecked', 'search', 'subtract', 'add', 'visibility_on', 'visibility_off', 'menu', 'chevron_right', 'radio_button', 'radio_button_checked', 'arrow_up', 'arrows_vertical', 'settings', 'add_filled']);

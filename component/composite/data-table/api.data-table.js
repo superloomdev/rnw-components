@@ -16,7 +16,7 @@ export default Object.freeze({
     title: { type: 'string', required: false, description: 'The container\'s heading.' },
     description: { type: 'string', required: false, description: 'The container\'s description under its heading.' },
     accessibilityLabel: { type: 'string', required: false, description: 'The table\'s label; the title by default.' },
-    children: { type: 'node', required: false, description: 'Further content after the table: a toolbar, another Table.' },
+    children: { type: 'node', required: false, description: 'Content before the table, as upstream\'s container holds its toolbar before its table: a TableToolbar.' },
     testID: { type: 'string', required: false, description: 'Test identifier forwarded to the container.' }
   }),
   kinds: Object.freeze([]),

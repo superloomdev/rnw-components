@@ -23,6 +23,7 @@ export default Object.freeze({
     'control.data_table_expanded_padding_bottom',
     'control.data_table_cell_padding_inline',
     'control.data_table_expanded_padding_start',
+    'control.data_table_expanded_padding_start_selection',
     'control.data_table_expanded_padding_top',
     'border.width_01',
     'color.data_table_expand_border',
