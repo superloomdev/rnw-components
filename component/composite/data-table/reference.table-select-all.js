@@ -13,5 +13,5 @@ export default Object.freeze({
   mount: function (React, upstream, props) {
     return mountTable(React, upstream, props.table);
   },
-  parts: partsOf(['table', 'headRow', 'headers', 'headerLabels', 'selectAll', 'selectCells', 'checkboxes', 'radios', 'rows', 'cells', 'labels', 'expandHeaders', 'expandCells', 'childCells'])
+  parts: partsOf(['table', 'headRow', 'headers', 'headerLabels', 'selectAll', 'selectCells', 'checkboxes', 'rows', 'cells', 'labels', 'expandHeaders', 'expandCells', 'childCells'])
 });

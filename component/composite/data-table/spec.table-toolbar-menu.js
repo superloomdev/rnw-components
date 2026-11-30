@@ -1,4 +1,7 @@
 // Info: TableToolbarMenu spec sheet: metric name to token rule. The
-// trigger's square is the OverflowMenu's at the toolbar's size.
+// trigger is the toolbar's square; the panel's rows are the
+// OverflowMenu's.
 
-export default Object.freeze({});
+import { TOOLBAR_SPEC } from './data-table-toolbar.js';
+
+export default Object.freeze(Object.assign({}, TOOLBAR_SPEC));

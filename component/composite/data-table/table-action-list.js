@@ -75,7 +75,7 @@ export default function TableActionList (ctx) {
       style: {
         alignItems: 'center',
         flexDirection: 'row',
-        height: toolbarHeight(function (name) {
+        minHeight: toolbarHeight(function (name) {
           return ctx.metric('TableActionList', name);
         }, toolbar.size)
       }

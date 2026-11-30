@@ -47,7 +47,7 @@ export default function TableToolbar (ctx) {
     const shown = [batch].concat(children).some(function (element) {
       return React.isValidElement(element) && element.type === R.TableBatchActions && element.props.shouldShowBatchActions === true;
     });
-    return React.createElement(ToolbarContext.Provider, { value: { batch: shown, size: size } },
+    return React.createElement(ToolbarContext.Provider, { value: { batch: shown, given: Utils.isString(props.size) && size === props.size ? size : null, size: size } },
       React.createElement(View, {
         'aria-label': Utils.isString(props.accessibilityLabel) ? props.accessibilityLabel : 'data table toolbar',
         dataSet: { part: 'toolbar' },

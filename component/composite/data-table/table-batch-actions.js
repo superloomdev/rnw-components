@@ -91,8 +91,8 @@ export default function TableBatchActions (ctx) {
         bottom: 0,
         end: 0,
         flexDirection: 'row',
-        height: height,
         justifyContent: 'space-between',
+        minHeight: height,
         position: 'absolute',
         start: 0,
         zIndex: 1

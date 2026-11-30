@@ -71,7 +71,7 @@ export function createCellContext (ctx) {
 export function createToolbarContext (ctx) {
 
   if (toolbarContext === null) {
-    toolbarContext = ctx.React.createContext(Object.freeze({ batch: false, size: 'lg' }));
+    toolbarContext = ctx.React.createContext(Object.freeze({ batch: false, given: null, size: 'lg' }));
   }
   return toolbarContext;
 

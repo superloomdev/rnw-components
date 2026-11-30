@@ -337,6 +337,9 @@ export const SELECTION_SPEC = Object.freeze({
   selectionPaddingTopXl: 'control.data_table_checkbox_padding_top_xl',
   radioPaddingTopXl: 'control.data_table_radio_padding_top_xl',
   labelHeight: 'control.data_table_checkbox_label_height',
+  // A radio's end margin in the table (`data-table/_data-table.scss:534-536`
+  // `margin-inline-end: -2px`): its ring centres over 2 more
+  radioEndOffset: 'spacing.spacing_01',
   // The table's box margin (2) in place of the checkbox's own (1)
   boxTop: { tokens: ['control.data_table_checkbox_box_top', 'border.width_01'], operation: 'subtract' },
   ruleWidth: 'border.width_01'

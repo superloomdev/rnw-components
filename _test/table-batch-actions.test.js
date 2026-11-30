@@ -21,7 +21,7 @@ describe('TableBatchActions: every sample state under every template', function 
         const { color, container, px } = await renderState(template, 'TableBatchActions', state);
         const bar = container.querySelector('[data-part="batch"]');
         assert.equal(bar.style.position, 'absolute');
-        assert.equal(bar.style.height, px(sizeToken(state.wrappers[1].props.size)), 'the toolbar\'s height');
+        assert.equal(bar.style.minHeight, px(sizeToken(state.wrappers[1].props.size)), 'the toolbar\'s height');
         assert.equal(bar.style.backgroundColor, color('backgroundColor', 'data_table_batch_container'));
         const summary = bar.querySelector('[data-part="batchSummary"]');
         assert.equal(summary.style.paddingLeft, px('control.data_table_batch_padding_inline'));

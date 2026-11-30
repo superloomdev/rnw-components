@@ -40,6 +40,8 @@ export default function RadioButton (ctx) {
     // bottom insets and the row picks up the top padding, so the member is
     // the vertical row height with the ring one inset lower
     const groupVertical = props.groupVertical === true;
+    // A hidden label names the ring itself (upstream `hideLabel`)
+    const hidden = props.hideLabel === true;
     const [checked, setChecked] = useControllableState({ value: props.checked, defaultValue: false, onChange: props.onChange });
     const selected = checked === true;
 
@@ -83,14 +85,15 @@ export default function RadioButton (ctx) {
     // Render the row: the ring box with its layer and dot, the label, and
     // the press layer over the painted row
     const labelId = useA11yId('radio');
-    // A hidden label names the ring itself (upstream `hideLabel`)
-    const hidden = props.hideLabel === true;
     return React.createElement(View, {
       onLayout: onLayout,
       // The focus ring is drawn on the ring, so the row itself shows none
+      // A hidden label leaves the ring in the middle of its row
+      // (`radio-button/_radio-button.scss` `.cds--radio-button-wrapper
+      // .cds--radio-button__label` `justify-content: center`)
       style: groupVertical
         ? { alignItems: 'center', flexDirection: 'row', paddingTop: ctx.metric('RadioButton', 'ringInsetBottom'), position: 'relative' }
-        : { alignItems: 'center', flexDirection: 'row', position: 'relative' }
+        : { alignItems: 'center', flexDirection: 'row', justifyContent: hidden ? 'center' : 'flex-start', position: 'relative' }
     },
     React.createElement(View, {
       style: {

@@ -25,7 +25,7 @@ describe('TableBatchAction: every sample state under every template', function (
         }).join(','), 'Delete,Save,Download', 'the child first, then the data');
         const action = actions[0];
         assert.equal(action.getAttribute('role'), 'button');
-        assert.equal(action.style.height, px(sizeToken(state.wrappers[1].props.size)));
+        assert.equal(action.style.minHeight, px(sizeToken(state.wrappers[1].props.size)));
         assert.equal(action.style.paddingLeft, px('control.data_table_batch_action_padding_inline'));
         assert.equal(action.style.paddingRight, px('control.data_table_batch_action_padding_inline'));
         assert.equal(action.style.backgroundColor, color('backgroundColor', 'data_table_batch_container'));

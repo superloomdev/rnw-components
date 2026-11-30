@@ -85,7 +85,7 @@ export function createSelectionCell (ctx) {
     }, React.createElement(View, {
       dataSet: { part: 'selectLabel' },
       key: 'label',
-      style: { minHeight: cell.labelHeight, paddingTop: radio ? 0 : metric('boxTop') }
+      style: radio ? { marginEnd: -metric('radioEndOffset') } : { minHeight: cell.labelHeight, paddingTop: metric('boxTop') }
     }, control), sizer);
 
   }

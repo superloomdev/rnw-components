@@ -994,6 +994,7 @@ TableSelectAll is the selection column's head cell: a checkbox with its label hi
 | `selectionPaddingTopXl` | `control.data_table_checkbox_padding_top_xl` |
 | `radioPaddingTopXl` | `control.data_table_radio_padding_top_xl` |
 | `labelHeight` | `control.data_table_checkbox_label_height` |
+| `radioEndOffset` | `spacing.spacing_01` |
 | `boxTop` | subtract of `control.data_table_checkbox_box_top`, `border.width_01` |
 | `ruleWidth` | `border.width_01` |
 | `heightXs` | `size.size_xsmall` |
@@ -1068,6 +1069,7 @@ TableSelectRow is a body row's selection cell: a checkbox or a radio button with
 | `selectionPaddingTopXl` | `control.data_table_checkbox_padding_top_xl` |
 | `radioPaddingTopXl` | `control.data_table_radio_padding_top_xl` |
 | `labelHeight` | `control.data_table_checkbox_label_height` |
+| `radioEndOffset` | `spacing.spacing_01` |
 | `boxTop` | subtract of `control.data_table_checkbox_box_top`, `border.width_01` |
 | `ruleWidth` | `border.width_01` |
 | `heightXs` | `size.size_xsmall` |
@@ -1265,12 +1267,16 @@ TableToolbarMenu is the toolbar's settings menu, an overflow menu at the toolbar
 | `children` | `node` | no | The options (TableToolbarAction). |
 | `iconDescription` | `string` | no | Names the trigger. Default `Settings`. |
 | `open` | `boolean` | no | The panel shows from the start. |
-| `size` | `string` | no | One of `xs`, `sm`, `lg`: the trigger's square. Default the toolbar's size. |
+| `size` | `string` | no | One of `xs`, `sm`, `lg`: the panel's rows. Default the toolbar's given size, else `md`; the trigger is the toolbar's square. |
 | `testID` | `string` | no | Test identifier forwarded to the menu. |
 
 ### Metrics
 
-None: every value this component draws is a token named in its props or listed under `tokens`.
+| Metric | Rule |
+|---|---|
+| `toolbarHeightXs` | `size.size_xsmall` |
+| `toolbarHeightSm` | `size.size_small` |
+| `toolbarHeightLg` | `size.size_large` |
 
 ### States (sample.js)
 

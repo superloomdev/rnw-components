@@ -20,7 +20,7 @@ describe('TableActionList: every sample state under every template', function ()
         const lists = container.querySelectorAll('[data-part="actionList"]');
         assert.equal(lists.length, 1, 'the bar uses the child list');
         const list = lists[0];
-        assert.equal(list.style.height, px(sizeToken(state.wrappers[1].props.size)));
+        assert.equal(list.style.minHeight, px(sizeToken(state.wrappers[1].props.size)));
         assert.equal(list.querySelectorAll('[data-part="action"]').length, 3);
         const rule = list.querySelector('[data-part="cancel"] [data-part="cancelRule"]');
         assert.equal(rule.style.height, px('control.data_table_batch_cancel_rule_height'));

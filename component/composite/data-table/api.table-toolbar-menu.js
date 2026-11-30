@@ -9,12 +9,15 @@ export default Object.freeze({
     children: { type: 'node', required: false, description: 'The options (TableToolbarAction).' },
     iconDescription: { type: 'string', required: false, description: 'Names the trigger. Default `Settings`.' },
     open: { type: 'boolean', required: false, description: 'The panel shows from the start.' },
-    size: { type: 'string', required: false, description: 'One of `xs`, `sm`, `lg`: the trigger\'s square. Default the toolbar\'s size.' },
+    size: { type: 'string', required: false, description: 'One of `xs`, `sm`, `lg`: the panel\'s rows. Default the toolbar\'s given size, else `md`; the trigger is the toolbar\'s square.' },
     testID: { type: 'string', required: false, description: 'Test identifier forwarded to the menu.' }
   }),
   kinds: Object.freeze([]),
   variants: Object.freeze([]),
   tokens: Object.freeze([
+    'size.size_xsmall',
+    'size.size_small',
+    'size.size_large',
     'color.data_table_toolbar_icon',
     'color.data_table_toolbar_action_hover',
     'color.data_table_toolbar_action_open',

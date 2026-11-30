@@ -145,7 +145,7 @@ export function createBatchButton (ctx) {
         borderWidth: edge,
         flexDirection: 'row',
         flexShrink: 0,
-        height: height,
+        minHeight: height,
         paddingEnd: metric('batchPaddingInline'),
         paddingStart: metric('batchPaddingInline'),
         position: 'relative'

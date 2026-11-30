@@ -13,5 +13,5 @@ export default Object.freeze({
   mount: function (React, upstream, props) {
     return mountTable(React, upstream, props.table);
   },
-  parts: partsOf(['container', 'toolbar', 'batch', 'batchSummary', 'batchLabel', 'batchSelectAll', 'actionList', 'actions', 'actionIcons', 'cancel', 'cancelRule'])
+  parts: partsOf(['container', 'toolbar', 'batch', 'batchSummary', 'batchLabel', 'actionList', 'actions', 'actionIcons', 'cancel', 'cancelRule'])
 });

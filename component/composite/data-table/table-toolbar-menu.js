@@ -8,11 +8,12 @@
 // and its connector in `color.data_table_toolbar_menu_container`, end
 // aligned to the trigger (upstream `flipped`). Its options are its
 // TableToolbarAction children, then the `actions` labels (`open` shows
-// the panel from the start). It must be composed inside DataTable.
+// the panel from the start), its rows at the size the menu or its toolbar
+// is given (`md` when none is). It must be composed inside DataTable.
 
 import SPEC from './spec.table-toolbar-menu.js';
 import { createToolbarContext } from './data-table-context.js';
-import { toolbarSizeOf } from './data-table-toolbar.js';
+import { TOOLBAR_SIZES, toolbarHeight } from './data-table-toolbar.js';
 
 
 /********************************************************************
@@ -40,6 +41,19 @@ export default function TableToolbarMenu (ctx) {
 
     // The options: each TableToolbarAction child, then the data's labels
     const toolbar = React.useContext(ToolbarContext);
+    // The panel takes the size given to the menu or its toolbar, `md` when
+    // none is (`TableToolbarMenu.js` `sizeProp ?? toolbarContext.size`);
+    // the trigger is the toolbar's square whatever it is
+    // (`action/_data-table-action.scss:497-501`)
+    let size = 'md';
+    if (TOOLBAR_SIZES.includes(props.size)) {
+      size = props.size;
+    } else if (toolbar.given !== null) {
+      size = toolbar.given;
+    }
+    const square = toolbarHeight(function (name) {
+      return ctx.metric('TableToolbarMenu', name);
+    }, toolbar.size);
     const children = React.Children.toArray(props.children).filter(function (element) {
       return React.isValidElement(element) && element.type === ctx.Registry.TableToolbarAction;
     }).map(function (element) {
@@ -60,8 +74,10 @@ export default function TableToolbarMenu (ctx) {
       items: children.concat(data),
       open: props.open === true ? true : undefined,
       panelLeaf: 'data_table_toolbar_menu_container',
-      size: toolbarSizeOf(Utils.isString(props.size) ? props.size : toolbar.size),
-      testID: props.testID
+      size: size,
+      testID: props.testID,
+      triggerHeight: square,
+      triggerWidth: square
     });
 
   }

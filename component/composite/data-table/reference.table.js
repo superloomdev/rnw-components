@@ -40,14 +40,14 @@ export const PARTS = Object.freeze({
   toolbar: Object.freeze({ upstream: '.cds--table-toolbar', optional: true, ours: '[data-part="toolbar"]', measure: 'box', compare: ['x', 'y', 'width', 'height', 'backgroundColor'] }),
   toolbarContent: Object.freeze({ upstream: '.cds--table-toolbar:not(:has(.cds--batch-actions--active)) .cds--toolbar-content', optional: true, ours: '[data-part="toolbarContent"]:not([aria-hidden="true"])', measure: 'box', compare: ['x', 'y', 'width', 'height'] }),
   toolbarSearch: Object.freeze({ upstream: '.cds--table-toolbar:not(:has(.cds--batch-actions--active)) .cds--search', optional: true, ours: '[data-part="toolbarSearch"]', measure: 'box', compare: ['x', 'y', 'width', 'height'] }),
-  toolbarMenu: Object.freeze({ upstream: '.cds--table-toolbar:not(:has(.cds--batch-actions--active)) .cds--toolbar-action.cds--overflow-menu', optional: true, ours: '[data-part="toolbarContent"] [data-testid="icon-button-face"]', measure: 'box', compare: ['x', 'y', 'width', 'height', 'backgroundColor'] }),
-  toolbarMenuIcon: Object.freeze({ upstream: '.cds--table-toolbar:not(:has(.cds--batch-actions--active)) .cds--toolbar-action.cds--overflow-menu svg', optional: true, ours: '[data-part="toolbarContent"] [data-testid="icon-button-face"] svg', measure: 'box', compare: ['x', 'y', 'width', 'height', 'fill'] }),
+  toolbarMenu: Object.freeze({ upstream: '.cds--table-toolbar:not(:has(.cds--batch-actions--active)) button.cds--toolbar-action', optional: true, ours: '[data-part="toolbarContent"] [data-testid="icon-button-face"]', measure: 'box', compare: ['x', 'y', 'width', 'height', 'backgroundColor'] }),
+  toolbarMenuIcon: Object.freeze({ upstream: '.cds--table-toolbar:not(:has(.cds--batch-actions--active)) button.cds--toolbar-action svg', optional: true, ours: '[data-part="toolbarContent"] [data-testid="icon-button-face"] svg', measure: 'box', compare: ['x', 'y', 'width', 'height', 'fill'] }),
   toolbarMenuPanel: Object.freeze({ upstream: '.cds--toolbar-action__menu', optional: true, ours: '[role="menu"]', measure: 'box', compare: ['x', 'y', 'width', 'height', 'backgroundColor'] }),
   toolbarMenuItems: Object.freeze({ upstream: '.cds--toolbar-action__menu .cds--overflow-menu-options__btn', all: true, optional: true, ours: '[role="menu"] [role="menuitem"]', measure: 'box', compare: ['x', 'y', 'width', 'height'] }),
   toolbarButton: Object.freeze({ upstream: '.cds--table-toolbar:not(:has(.cds--batch-actions--active)) .cds--toolbar-content > .cds--btn', optional: true, ours: '[data-part="toolbarContent"] > :last-child', measure: 'box', compare: ['x', 'y', 'width', 'height'] }),
   batch: Object.freeze({ upstream: '.cds--batch-actions--active', optional: true, ours: '[data-part="batch"]', measure: 'box', compare: ['x', 'y', 'width', 'height', 'backgroundColor'] }),
   batchSummary: Object.freeze({ upstream: '.cds--batch-actions--active .cds--batch-summary', optional: true, ours: '[data-part="batchSummary"]', measure: 'box', compare: ['x', 'y', 'width', 'height', 'paddingLeft', 'backgroundColor'] }),
-  batchLabel: Object.freeze({ upstream: '.cds--batch-actions--active .cds--batch-summary__para', optional: true, ours: '[data-part="batchLabel"]', measure: 'text' }),
+  batchLabel: Object.freeze({ upstream: '.cds--batch-actions--active .cds--batch-summary__para > span', optional: true, ours: '[data-part="batchLabel"]', measure: 'text' }),
   batchSelectAll: Object.freeze({ upstream: '.cds--batch-actions--active .cds--batch-summary > .cds--btn', optional: true, ours: '[data-part="batchSelectAll"]', measure: 'box', compare: ['x', 'y', 'width', 'height', 'backgroundColor'] }),
   actionList: Object.freeze({ upstream: '.cds--batch-actions--active .cds--action-list', optional: true, ours: '[data-part="actionList"]', measure: 'box', compare: ['x', 'y', 'width', 'height'] }),
   actions: Object.freeze({ upstream: '.cds--batch-actions--active .cds--action-list > .cds--btn:not(.cds--batch-summary__cancel)', all: true, optional: true, ours: '[data-part="actionList"] [data-part="action"]', measure: 'box', compare: ['x', 'y', 'width', 'height', 'backgroundColor', 'paddingLeft', 'paddingRight'] }),
@@ -56,6 +56,31 @@ export const PARTS = Object.freeze({
   cancelRule: Object.freeze({ upstream: '.cds--batch-actions--active .cds--batch-summary__cancel', pseudo: '::before', optional: true, ours: '[data-part="cancelRule"]', measure: 'box', compare: ['x', 'y', 'width', 'height', 'backgroundColor'] }),
   childLabels: Object.freeze({ upstream: '.cds--data-table .cds--child-row-inner-container', all: true, optional: true, ours: '[data-part="childCell"] [data-part="label"]', measure: 'text' })
 });
+
+
+// The open toolbar menu's states re-press the trigger when an interaction
+// or a later cell's open panel closed theirs (the menu closes on focus
+// leaving it), as OverflowMenu's reference does
+export const MENU_TRIGGER = Object.freeze({ upstream: '.cds--table-toolbar button.cds--toolbar-action', ours: '[data-part="toolbarContent"] [role="button"][aria-haspopup="true"]' });
+
+
+/********************************************************************
+The reopen rule of the states that hold the toolbar menu open.
+
+@param {Array} states - The states
+
+@return {Object} - The reopen rule
+*********************************************************************/
+export function menuReopen (states) {
+
+  return Object.freeze({
+    states: Object.freeze(states),
+    when: Object.freeze({ upstream: '.cds--toolbar-action__menu', ours: '[role="menu"]' }),
+    upstream: MENU_TRIGGER.upstream,
+    ours: MENU_TRIGGER.ours
+  });
+
+}
 
 
 /********************************************************************
@@ -83,7 +108,7 @@ export const TARGETS = Object.freeze({
   firstAction: Object.freeze({ interactions: Object.freeze(['hover', 'focus']), name: 'firstAction', ours: '[data-part="actionList"] [data-part="action"]', upstream: '.cds--action-list > .cds--btn:first-child' }),
   lastAction: Object.freeze({ interactions: Object.freeze(['hover']), name: 'lastAction', ours: '[data-part="actionList"] > :nth-child(3) [data-part="action"]', upstream: '.cds--action-list > .cds--btn:nth-child(3)' }),
   cancel: Object.freeze({ interactions: Object.freeze(['hover']), name: 'cancel', ours: '[data-part="cancel"]', upstream: '.cds--batch-summary__cancel' }),
-  toolbarMenu: Object.freeze({ interactions: Object.freeze(['hover', 'focus']), name: 'toolbarMenu', ours: '[data-part="toolbarContent"] [role="button"][aria-haspopup="true"]', upstream: '.cds--table-toolbar .cds--toolbar-action.cds--overflow-menu' }),
+  toolbarMenu: Object.freeze({ interactions: Object.freeze(['hover', 'focus']), name: 'toolbarMenu', ours: '[data-part="toolbarContent"] [role="button"][aria-haspopup="true"]', upstream: '.cds--table-toolbar button.cds--toolbar-action' }),
   searchTrigger: Object.freeze({ interactions: Object.freeze(['hover']), name: 'searchTrigger', ours: '[data-part="toolbarSearchTrigger"]', upstream: '.cds--toolbar-search-container-expandable' }),
   childRow: Object.freeze({ interactions: Object.freeze(['hover']), name: 'childRow', ours: '[data-part="childRow"]', upstream: '.cds--data-table tbody > tr[data-child-row]' })
 });

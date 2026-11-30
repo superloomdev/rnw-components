@@ -25,6 +25,7 @@ export default Object.freeze({
     'control.data_table_checkbox_box_top',
     'size.size_xsmall',
     'border.width_01',
+    'spacing.spacing_01',
     'color.data_table_head_container'
   ]),
   colors: Object.freeze([])
