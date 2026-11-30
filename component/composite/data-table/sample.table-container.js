@@ -3,7 +3,8 @@
 // here alone, its header without a table. Mirrors
 // `recipes/probe/TableContainer.mount.js`: a title and a description, a
 // title alone, a description alone, and a description past its window
-// cap (the narrow set draws it below md, where no cap holds).
+// cap: 80ch from lg (the primary set), 50ch from md (the medium set), none
+// below md (the narrow set).
 
 export const FRAME = Object.freeze({ width: 800 });
 

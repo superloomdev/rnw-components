@@ -10,7 +10,7 @@ without names the primary set; a check run with no set (measure) takes
 every entry.
 
 @param {Object} gap   - An expected-gaps.json entry
-@param {String} [set] - The fidelity set ('primary' or 'narrow')
+@param {String} [set] - The fidelity set ('primary', 'narrow' or 'medium')
 
 @return {Boolean} - True when the gap applies
 *********************************************************************/

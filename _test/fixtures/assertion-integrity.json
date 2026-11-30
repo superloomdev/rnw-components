@@ -5414,6 +5414,26 @@
       "test": "table-toolbar-search.test.js",
       "testName": "carbon / expandable: the search comes from the theme",
       "why": "an expandable toolbar search starts as its magnifier square (action/_data-table-action.scss:64-80)"
+    },
+    {
+      "id": "medium-window-fidelity",
+      "file": "component/composite/data-table/table-container.js",
+      "find": "      cap = metric('descriptionMaxWidthMd');",
+      "replace": "      cap = metric('descriptionMaxWidth');",
+      "runner": "pw",
+      "test": "fidelity.spec.js",
+      "testName": "TableContainer / medium / light: matches the reference in every state",
+      "why": "a description that keeps its lg cap from md to below lg draws 80ch where upstream draws 50ch (_data-table.scss:114-116; probe 420 at an 800 window) and must fail the medium set"
+    },
+    {
+      "id": "tag-set-dialog-header-end",
+      "file": "component/molecule/tag/tag-set.js",
+      "find": "        endMargin: ctx.token('spacing.spacing_05'),\n",
+      "replace": "",
+      "runner": "node",
+      "test": "tag-set.test.js",
+      "testName": "the header ends spacing_05 from the container, its close seat given up",
+      "why": "an all-tags dialog header that keeps the close seat draws the search field 32 narrower than upstream's (_tag-set.scss:100-103)"
     }
   ]
 }

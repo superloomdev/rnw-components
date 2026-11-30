@@ -160,4 +160,20 @@ describe('TagSet: the all-tags dialog', function () {
     }
   });
 
+  test('the header ends spacing_05 from the container, its close seat given up', async function () {
+    for (const template of ['default', 'carbon']) {
+      const t = buildNative(template).tokens;
+      const parts = await renderSet(template, { defaultAllTagsOpen: true, maxVisible: 2, tags: [{ label: 'One' }, { label: 'Two' }, { label: 'Three' }] });
+      // The header: the search field's nearest ancestor with the dialog's start padding
+      let header = parts.container.querySelector('[role="dialog"] [role="search"]');
+      while (header !== null && header.style.paddingLeft !== t['control.dialog_padding_inline'] + 'px') {
+        header = header.parentElement;
+      }
+      assert.equal(header !== null, true, template + ': the header holds the search field');
+      assert.equal(header.style.marginRight, t['spacing.spacing_05'] + 'px', template + ': the end margin');
+      assert.equal(header.style.paddingRight, '0px', template + ': no close seat');
+      await cleanup();
+    }
+  });
+
 });

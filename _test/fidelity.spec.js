@@ -7,9 +7,12 @@
 // and shadow pixels at the anchor part), and stay within the row's
 // diff_budget perceptually. A reference with `narrow` ({ window, width })
 // runs the `narrow` set too: both pages in that window, each body at that
-// width, for a rule read from the window; one with `narrowOnly` is drawn
+// width, for a rule read from the window; one with `medium` (the same
+// shape) runs the `medium` set, for a window rule's band between two
+// breakpoints that neither the primary window nor the narrow one opens;
+// one with `narrowOnly` is drawn
 // in that window only, and its primary set asserts that neither side draws
-// those parts. The narrow set opens the showcase
+// those parts. The narrow and medium sets open the showcase
 // with the form variants off (`adaptive=fixed`, decision 62): it compares the
 // window rule alone; the form class's target floor and pitch are the
 // structural gate's. No expected gap is set aside: a difference is a
@@ -44,7 +47,9 @@ const NO_PRIMARY = new Set(getRoster().rows.filter(function (row) {
 test.describe('fidelity', function () {
 
   for (const component of components) {
-    const sets = component.reference.narrow ? ['primary', 'narrow'] : ['primary'];
+    const sets = ['primary'].concat(['narrow', 'medium'].filter(function (name) {
+      return Boolean(component.reference[name]);
+    }));
     for (const set of sets) {
       for (const scheme of SCHEMES) {
         test(component.name + ' / ' + set + ' / ' + scheme + ': matches the reference in every state', async function ({ page }) {

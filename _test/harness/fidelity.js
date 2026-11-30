@@ -28,7 +28,7 @@ import { decode } from './pixels.js';
 
 export const INTERACTIONS = Object.freeze(['hover', 'focus', 'pressed']);
 export const SCHEMES = Object.freeze(['light', 'dark']);
-export const TEMPLATE = Object.freeze({ primary: 'carbon', narrow: 'carbon' });
+export const TEMPLATE = Object.freeze({ primary: 'carbon', narrow: 'carbon', medium: 'carbon' });
 
 // Pixels around each cell body in a screenshot: wide enough for the widest ring (a 44px circle around an 18px box)
 const MARGIN = 20;
@@ -546,7 +546,7 @@ Run one row against one reference under one scheme.
 
 @param {Object} page      - Playwright page
 @param {Object} component - Discovered component with a reference
-@param {String} set       - 'primary' | 'second'
+@param {String} set       - 'primary' | 'narrow' | 'medium'
 @param {String} scheme    - 'light' | 'dark'
 
 @return {Promise<Object>} - { lines, perceptual, states, unmeasured, errors, upstream, ours }
@@ -557,9 +557,10 @@ export async function runFidelity (page, component, set, scheme) {
   const masks = {};
   // The narrow set opens both pages in the reference's narrow window, each
   // body at the narrow width, so a rule read from the window (a breakpoint)
-  // draws on both sides. The showcase opens with the form variants off
-  // (decision 62): the reference has no form class
-  const narrow = set === 'narrow' ? reference.narrow : null;
+  // draws on both sides; the medium set does the same in its own window.
+  // The showcase opens with the form variants off (decision 62): the
+  // reference has no form class
+  const narrow = set === 'narrow' || set === 'medium' ? reference[set] : null;
   if (narrow !== null) {
     await page.setViewportSize({ width: narrow.window, height: 720 });
   }

@@ -49,7 +49,7 @@ perceptual gate's.
 | Expand cell paddings (`:491-517`, `expandable:242-246`) | lg 8 / xs and sm 0 / md 4 / xl 10 and 22 | TableExpandRow `default`, `xs`, `md`, `xl` |
 | Expanded (`expandable:41-123`) | collapsed (no child row) / expanded (the child row, no rule under the expand cell) | TableExpandRow `default` / `expanded`, TableBody `expanded` |
 | Child row under a selected parent (`expandable:438-446`) | plain / the hover fill and the selected rule above | TableExpandedRow `default` / `selected` |
-| Description cap, read from the window (`:109-121`) | none below md / 50ch from md / 80ch from lg | TableContainer `longDescription` in the narrow set / not drawn / `longDescription` |
+| Description cap, read from the window (`:109-121`) | none below md / 50ch from md / 80ch from lg | TableContainer `longDescription` in the narrow set / in the medium set / `longDescription` |
 | Container header (`TableContainer.js`) | none / title / description / both | DataTable `default` / TableContainer `titleOnly` / `descriptionOnly` / `titled` |
 | Selection column (`:450-532`) | checkbox 40 / radio 48 / after the expand cell (6 / 6, the next cell's start 8) | TableSelectRow `default` / `radio` / `expand`; TableSelectAll `expand` |
 | Selection paddings by size (`:650-730`) | lg and xs none / sm and md 3 / 3 / xl at the top (13, a radio 16) | TableSelectAll `default`, `xs`, `sm`, `md`, `xl`; TableSelectRow `radioXl` |
@@ -64,9 +64,10 @@ perceptual gate's.
 | Cancel rule (`action:421-449`) | shown / hidden under the pointer on the cancel or the action before it | TableBatchAction `default` / its `cancel` and `lastAction` hover |
 | Skeleton (`DataTableSkeleton.js`) | header and toolbar / bare / head labels / zebra / one row / small | DataTableSkeleton `default` / `bare` / `headers` / `zebra` / `one` / `sm` |
 
-The description's 50ch cap holds only in a window from md to below lg, which no gate opens (the fidelity window is
-1280, the narrow set 375): the cap is read from the window through `breakpoint.md` and `breakpoint.lg` and its value
-is the probe's at the 800 window (420).
+The description's 50ch cap holds only in a window from md to below lg (`_data-table.scss:114-116`), which neither the
+fidelity window (1280) nor the narrow set (375) opens: the reference's `medium` set draws it, both pages in an 800
+window with a 720 body, where the probe reads 420. The cap is read from the window through `breakpoint.md` and
+`breakpoint.lg`.
 
 ## Expansion
 

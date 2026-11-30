@@ -132,7 +132,7 @@ ComposedModal is the framed dialog on its own scrim layer composing ModalHeader,
 | `returnFocusRef` | `object` | no | Ref of the launcher; focused when the dialog closes. |
 | `accessibilityLabel` | `string` | no | Accessible name; the heading names the dialog when this is not given. |
 | `testID` | `string` | no | Test identifier forwarded to the dialog container. |
-| `header` | `object` | no | ModalHeader props: { label, title, iconDescription, buttonOnClick, children }; `children` is drawn under the heading. |
+| `header` | `object` | no | ModalHeader props: { label, title, iconDescription, buttonOnClick, children, endMargin }; `children` is drawn under the heading; `endMargin` replaces the close seat at the header's end. |
 | `children` | `node` | no | The body content. |
 | `body` | `object` | no | ModalBody props: { hasScrollingContent, hasForm, accessibilityLabel }. |
 | `footer` | `object` | no | ModalFooter props: { primaryButtonText, primaryButtonDisabled, onRequestSubmit, secondaryButtonText, secondaryButtons, onRequestClose, danger, loadingStatus, loadingDescription }. Absent draws a passive dialog. |
