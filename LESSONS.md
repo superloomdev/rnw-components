@@ -45,6 +45,9 @@ American spelling, no em dashes (the tracked-content gates grep the whole repo).
 - Carbon's in-list Tag draws 32, not its `md` 24: `ContainedListItem.js:39-45` wraps the action in `LayoutConstraint` (min `sm`), which sets `--cds-layout-size-height-min` to the global `sm` size (32) on the wrapper, and the tag's `clamp(min, 24, 24)` lets the minimum win (`styles.css:2704,12742,10750`). Read the React wrapper and the compiled CSS, not only the component SCSS; the data already existed (`size.size_small`, slice 6 U6b).
 - A part's paint is read three pixels under its box's top: a part whose box ours sizes by design (a press target held at the floor) reads another row than upstream's. Measure the element that paints, the link's face, not its target (Breadcrumb `@pressed`, U8t).
 - An outcome that needs another stage height is a sample state with `frame: { height }`, read by both pages and handed to the reference's `mount` as its fourth argument, not a second row (TagSet `allTagsLow`, U8t).
+- react-native-web's layout event reports `offsetWidth`, a whole pixel: a layout that shares room by measured content widths reads the copy's fractional box (`measureRect`) and keeps the event's width only where no box exists (StructuredListRow 136.39 vs 137.03, U8).
+- A text model for the device walks reads every template's type: the default template's body has no letter spacing and carbon's 0.16, and the font's pair kerning counts; a line's own shortness counts on the last line too (StructuredList `wrapsAll` 385 vs 365 on iOS, U8).
+- A host test that reads a page right after mount reads the first pass of a component that fits by measuring (PageHeader's trail, TagSet's hosted dialog): the demo's `waitForFamily` waits until the cells' text and control boxes hold still (U8).
 
 ## Component patterns
 
