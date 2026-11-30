@@ -1,12 +1,16 @@
 // Info: PageHeader spec sheet. Every metric names its own cell.
 export default Object.freeze({
+  backHeight: 'control.page_header_breadcrumb_back_height',
+  backOffset: 'control.page_header_breadcrumb_back_offset',
   bpMd: 'breakpoint.md',
   breadcrumbGap: 'control.page_header_breadcrumb_gap',
   breadcrumbHeight: 'control.page_header_breadcrumb_height',
   breadcrumbPaddingTop: 'control.page_header_breadcrumb_padding_top',
   breadcrumbRatio: 'control.page_header_breadcrumb_ratio',
+  breadcrumbRatioSm: 'control.page_header_breadcrumb_ratio_sm',
   bufferTitle: 'control.page_header_buffer_title',
   gutter: 'grid.gutter',
+  narrowGap: 'spacing.spacing_05',
   paddingInline: 'control.page_header_padding_inline',
   rowGap: 'control.page_header_row_gap',
   subtitleGap: 'control.page_header_subtitle_gap',
@@ -16,6 +20,7 @@ export default Object.freeze({
   titleIconGap: 'control.page_header_title_icon_gap',
   titleIconOffset: 'control.page_header_title_icon_offset',
   titleIconSize: 'control.page_header_title_icon_size',
+  titleLift: 'spacing.spacing_01',
   titleMinHeight: 'control.page_header_title_min_height',
   titleOffsetNoBreadcrumb: 'control.page_header_title_offset_no_breadcrumb'
 });

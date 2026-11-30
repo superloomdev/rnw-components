@@ -22,7 +22,7 @@ import { LESSONS_LAYER } from './lessons-layer.js';
 import { LocaleProvider } from 'react-native-web/dist/modules/useLocale/index.js';
 import * as factories from 'rnw-components/all';
 import { frames, references, rows, samples } from './manifest.js';
-import { createSampleElement } from './sample.js';
+import { createSampleElement, stateFrame } from './sample.js';
 import { measuredProps } from './sample-props.js';
 
 // Template -> scheme name -> scheme
@@ -50,6 +50,8 @@ const form = resolveForm(window.innerWidth);
 const adaptive = params.get('adaptive') === 'fixed' ? 'fixed' : 'auto';
 const textScale = params.get('textScale') === null ? undefined : parseFloat(params.get('textScale'));
 const rtl = params.get('dir') === 'rtl';
+// A narrow fidelity set (`reference.narrow`) draws the measured body at its own width
+const bodyWidth = params.get('width') === null ? null : Number(params.get('width'));
 if (rtl) {
   document.documentElement.dir = 'rtl';
 }
@@ -135,11 +137,12 @@ function frameStyle (frame) {
 // height plus its own chrome (the 16 px label line, the 8 px gap and the
 // 12 px padding of serve.js's .cell / .cell-label) over the 160 px row
 // pitch and the 24 px grid gap, so every cell still starts on a whole
-// pixel and the grid can no longer shrink the body
-function cellSpan (name) {
+// pixel and the grid can no longer shrink the body; a state's own stage
+// (`frame` on the sample state) spans its own cell
+function cellSpan (name, state) {
 
   const reference = references[name];
-  const frame = measuring && reference && reference.body ? reference.body : frames[name];
+  const frame = stateFrame(measuring && reference && reference.body ? reference.body : frames[name], state);
   if (frame === null || frame === undefined || frame.stage !== true || typeof frame.height !== 'number') {
     return undefined;
   }
@@ -147,14 +150,19 @@ function cellSpan (name) {
 
 }
 
-function bodyStyle (name) {
+function bodyStyle (name, state) {
 
   const reference = references[name];
   if (measuring && reference && reference.body) {
-    return frameStyle(reference.body);
+    const body = stateFrame(reference.body, state);
+    return frameStyle(bodyWidth === null ? body : Object.assign({}, body, { width: bodyWidth }));
+  }
+  // A narrow set draws the body at its width where the reference declares none
+  if (measuring && reference && bodyWidth !== null) {
+    return frameStyle(Object.assign({}, stateFrame(frames[name], state), { width: bodyWidth }));
   }
   if (frames[name]) {
-    return frameStyle(frames[name]);
+    return frameStyle(stateFrame(frames[name], state));
   }
 
   return undefined;
@@ -184,7 +192,7 @@ function Cell (props) {
     : createSampleElement(React, Registry, props.name, state);
   // The row span applies only to the measurement grid's fixed 160 px pitch;
   // the sheet's minmax rows already grow to the cell, the showcase is flex
-  const span = measuring === true && sheeting === false ? cellSpan(props.name) : undefined;
+  const span = measuring === true && sheeting === false ? cellSpan(props.name, props.state) : undefined;
 
   return React.createElement('div', {
     className: 'cell',
@@ -195,7 +203,7 @@ function Cell (props) {
     style: span === undefined ? undefined : { gridRow: span }
   },
   React.createElement('div', { className: 'cell-label' }, props.name + ' / ' + props.state.label),
-  React.createElement('div', { className: 'cell-body', 'data-part': 'body', style: bodyStyle(props.name) },
+  React.createElement('div', { className: 'cell-body', 'data-part': 'body', style: bodyStyle(props.name, props.state) },
     content));
 
 }

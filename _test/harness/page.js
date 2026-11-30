@@ -22,7 +22,8 @@ Open the showcase for a template and wait until it reports ready.
                               { scheme }: 'light' (default) or 'dark';
                               { hosted }: false renders a staged cell without its
                               overlay host, the way a measurement page compares
-                              against a viewport-relative upstream
+                              against a viewport-relative upstream;
+                              { width }: the measured body's width (a narrow set)
 
 @return {Promise<Object>} - { status, consoleErrors, pageErrors }
 *********************************************************************/
@@ -47,7 +48,8 @@ export async function openShowcase (page, template, component, options) {
     (options && options.adaptive ? '&adaptive=' + options.adaptive : '') +
     (options && options.textScale !== undefined ? '&textScale=' + options.textScale : '') +
     (options && options.pins ? '&pins=' + options.pins : '') +
-    (options && options.dir === 'rtl' ? '&dir=rtl' : '');
+    (options && options.dir === 'rtl' ? '&dir=rtl' : '') +
+    (options && typeof options.width === 'number' ? '&width=' + options.width : '');
   await page.goto('/' + query);
   await page.waitForFunction(function () {
     return window.showcaseStatus && window.showcaseStatus.ready === true;
@@ -86,14 +88,15 @@ ready.
 @param {String} set       - 'primary' (default) | 'second': which reference set the page mounts
 @param {String} [scheme]  - 'light' (default) | 'dark'
 @param {String} [state]   - D61: an isolating reference renders only this state label
+@param {Number} [width]   - The body's width (a narrow set)
 
 @return {Promise<Object>} - The page status ({ cells, unmeasured, errors })
 *********************************************************************/
-export async function openReference (page, component, set, scheme, state) {
+export async function openReference (page, component, set, scheme, state, width) {
 
   // The mobile upstream follows the platform's color scheme, so a dark reference asks for it
   await page.emulateMedia({ colorScheme: scheme === 'dark' ? 'dark' : 'light' });
-  await page.goto('/reference?component=' + component + '&measure=1&set=' + (set || 'primary') + (scheme === 'dark' ? '&scheme=dark' : '') + (typeof state === 'string' ? '&state=' + encodeURIComponent(state) : ''));
+  await page.goto('/reference?component=' + component + '&measure=1&set=' + (set || 'primary') + (scheme === 'dark' ? '&scheme=dark' : '') + (typeof state === 'string' ? '&state=' + encodeURIComponent(state) : '') + (typeof width === 'number' ? '&width=' + width : ''));
   await page.waitForFunction(function () {
     return window.referenceStatus && window.referenceStatus.ready === true;
   }, null, { timeout: 30000 });
@@ -278,17 +281,21 @@ export async function readParts (page, name, parts, side, origin, options) {
         const style = getComputedStyle(styleSource === null ? element : styleSource, pseudo);
         const rect = element.getBoundingClientRect();
         // A positioned pseudo-element (absolute or fixed) sits at its left/top
-        // offset plus its margin inside the host. An in-flow one (static, or
-        // relative - whose left/top then shifts it) sits inside the host's
-        // padding box plus its margin, so the host's border and padding move it
+        // offset plus its margin from its containing block: a positioned
+        // host's padding box (CSS 2 10.1), so that host's border moves it
+        // too. An in-flow one (static, or relative - whose left/top then
+        // shifts it) sits inside the host's padding box plus its margin, so
+        // the host's border and padding move it
         const positioned = pseudo !== null && (style.position === 'absolute' || style.position === 'fixed');
-        const hostStyle = pseudo !== null && !positioned ? getComputedStyle(element) : null;
+        const hostStyle = pseudo !== null ? getComputedStyle(element) : null;
+        const hostBorderX = positioned && style.position === 'absolute' && hostStyle.position !== 'static' ? parseFloat(hostStyle.borderLeftWidth) || 0 : 0;
+        const hostBorderY = positioned && style.position === 'absolute' && hostStyle.position !== 'static' ? parseFloat(hostStyle.borderTopWidth) || 0 : 0;
         let pseudoX = pseudo === null ? 0 : positioned
-          ? (parseFloat(style.left) || 0) + (parseFloat(style.marginLeft) || 0)
+          ? hostBorderX + (parseFloat(style.left) || 0) + (parseFloat(style.marginLeft) || 0)
           : (parseFloat(hostStyle.borderLeftWidth) || 0) + (parseFloat(hostStyle.paddingLeft) || 0) +
             (parseFloat(style.marginLeft) || 0) + (style.position === 'relative' ? parseFloat(style.left) || 0 : 0);
         let pseudoY = pseudo === null ? 0 : positioned
-          ? (parseFloat(style.top) || 0) + (parseFloat(style.marginTop) || 0)
+          ? hostBorderY + (parseFloat(style.top) || 0) + (parseFloat(style.marginTop) || 0)
           : (parseFloat(hostStyle.borderTopWidth) || 0) + (parseFloat(hostStyle.paddingTop) || 0) +
             (parseFloat(style.marginTop) || 0) + (style.position === 'relative' ? parseFloat(style.top) || 0 : 0);
         if (pseudo !== null && part.translate === true && style.transform !== 'none') {
@@ -393,12 +400,13 @@ export async function readParts (page, name, parts, side, origin, options) {
         // transparent or visibility-hidden one draws nothing, and neither does a
         // rect with no width or no height (a collapsed input); a hairline a pixel
         // tall but a layout wide draws, and an edge strip draws only where its
-        // edge is painted. A part under a fully transparent ancestor paints
-        // nothing in either read
+        // edge is painted. A pseudo-element draws only while its host has a
+        // box: an undisplayed host or ancestor draws neither. A part under a
+        // fully transparent ancestor paints nothing in either read
         const opacity = opacityOf(styleSource === null ? element : styleSource, body) * (pseudo !== null ? parseFloat(style.opacity) : 1);
         const drawn = strip !== null
           ? parseFloat(style[strip + 'Width']) > 0 && style[strip + 'Color'] !== 'rgba(0, 0, 0, 0)'
-          : pseudo !== null || (rect.width > 0 && rect.height > 0 && !(rect.width <= 1 && rect.height <= 1));
+          : pseudo !== null ? element.getClientRects().length > 0 : (rect.width > 0 && rect.height > 0 && !(rect.width <= 1 && rect.height <= 1));
         measured.visible = style.display !== 'none' && style.visibility !== 'hidden' && opacity > 0 && drawn;
         if (input.extended) {
           measured.paintCenter = part.paintCenter === true;
@@ -984,8 +992,8 @@ export async function readCells (page) {
 /********************************************************************
 Read every rendered text run in each cell and the painted box behind it.
 The box is the nearest ancestor inside the cell body whose computed
-background is not transparent or that draws a border or an inset
-box-shadow outline; a run with no painted ancestor reports no box.
+background is not transparent or that draws a visible border or an
+inset box-shadow outline; a run with no painted ancestor reports no box.
 
 @param {Object} page - Playwright page
 
@@ -1013,12 +1021,16 @@ export async function readTextBoxes (page) {
         return false;
       };
       // A node paints a box behind its text when its background is not
-      // transparent or it draws a border or an inset box-shadow outline
+      // transparent or it draws a border or an inset box-shadow outline; a
+      // transparent border draws nothing (a scroll edge, a seat's room)
+      const drawsSide = function (style, side) {
+        return style['border' + side + 'Width'] !== '0px' && style['border' + side + 'Color'] !== 'rgba(0, 0, 0, 0)' &&
+          style['border' + side + 'Style'] !== 'none';
+      };
       const paintsBox = function (node) {
         const style = getComputedStyle(node);
         return style.backgroundColor !== 'rgba(0, 0, 0, 0)' || style.backgroundImage !== 'none' ||
-          style.borderTopWidth !== '0px' || style.borderRightWidth !== '0px' ||
-          style.borderBottomWidth !== '0px' || style.borderLeftWidth !== '0px' ||
+          drawsSide(style, 'Top') || drawsSide(style, 'Right') || drawsSide(style, 'Bottom') || drawsSide(style, 'Left') ||
           (style.boxShadow !== 'none' && style.boxShadow.indexOf('inset') !== -1);
       };
       const texts = [];
@@ -1271,6 +1283,7 @@ export async function readTextContrast (page, disabledCells) {
       // component draws no marker)
       const disabled = body.querySelector('[aria-disabled="true"], [disabled]') !== null ||
         input.disabled.indexOf(cell.getAttribute('data-component') + ' / ' + cell.getAttribute('data-state')) !== -1;
+      const modal = body.querySelector('[aria-modal="true"]');
       const runs = [];
       for (const node of body.querySelectorAll('*')) {
         if (undrawn(node, body)) {
@@ -1328,7 +1341,9 @@ export async function readTextContrast (page, disabledCells) {
           fontSize: parseFloat(style.fontSize),
           fontWeight: parseInt(style.fontWeight, 10),
           ratio: Math.round((Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05) * 100) / 100,
-          disabled: disabled
+          // Text behind an open modal dialog of its own cell is inert, as
+          // disabled text is (the page under a scrim takes no input)
+          disabled: disabled || (modal !== null && !modal.contains(run.node))
         });
       }
     }

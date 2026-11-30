@@ -196,6 +196,16 @@
       "why": "a color literal inside a string in shipped source must fail the purity scan"
     },
     {
+      "id": "purity-android-role",
+      "file": "component/molecule/text-list/list-item.js",
+      "find": "React.createElement(View, { role: 'listitem',",
+      "replace": "React.createElement(View, { accessibilityRole: 'listitem',",
+      "runner": "node",
+      "test": "purity.test.js",
+      "testName": "no forbidden construct in any shipped file",
+      "why": "an ARIA-only name on accessibilityRole crashes the Android Release build at mount and must fail the purity scan"
+    },
+    {
       "id": "purity-declared-tokens",
       "file": "component/contract.js",
       "find": "const ICON_REQUIRED = ['size.icon_02', 'color.icon_primary'];",
@@ -1398,8 +1408,8 @@
     {
       "id": "tooltip-caret-color",
       "file": "component/molecule/tooltip/tooltip.js",
-      "find": "caret({ anchor: anchored.anchor, color: ctx.color('tooltip_container'),",
-      "replace": "caret({ anchor: anchored.anchor, color: ctx.color('interactive'),",
+      "find": "caret({ color: ctx.color('tooltip_container'),",
+      "replace": "caret({ color: ctx.color('interactive'),",
       "runner": "pw",
       "test": "fidelity.spec.js",
       "testName": "Tooltip / primary / dark: matches the reference in every state",
@@ -2358,8 +2368,8 @@
     {
       "id": "target-min-both-axes",
       "file": "component/context.js",
-      "find": "const height = Math.max(targetMin, face.height);",
-      "replace": "const height = face.height;",
+      "find": "const height = block === 'none' ? face.height : Math.max(targetMin, face.height);",
+      "replace": "const height = block === 'none' ? face.height : face.height;",
       "runner": "node",
       "test": "adaptive.test.js",
       "testName": "pressTarget reads control.target_min on both axes",
@@ -2848,12 +2858,72 @@
     {
       "id": "ios-line-height-half-pixel",
       "file": "component/context.js",
-      "find": "        lineHeight = lineHeight - 0.5 / pixelRatio.get();",
+      "find": "        lineHeight = lineHeight - 2 * IOS_MEASURE_EPSILON;",
       "replace": "        lineHeight = lineHeight;",
       "runner": "node",
       "test": "system.test.js",
-      "testName": "ios emits half a physical pixel below the grid; android emits the grid value",
-      "why": "without the half-pixel term, ios emits the grid value and iOS's upward rounding re-adds a physical pixel on every line"
+      "testName": "ios emits twice the measure epsilon below the grid; android emits the grid value",
+      "why": "without the term below the grid, ios emits the grid value and React Native's epsilon before its ceil re-adds a physical pixel to every text"
+    },
+    {
+      "id": "ios-line-height-per-line",
+      "file": "component/context.js",
+      "find": "        lineHeight = lineHeight - 2 * IOS_MEASURE_EPSILON;",
+      "replace": "        lineHeight = lineHeight - 0.5 / 3;",
+      "runner": "node",
+      "test": "system.test.js",
+      "testName": "ios lays n lines out on n grid lines under React Native text rounding",
+      "why": "half a pixel below the grid keeps one line on it and takes a sixth of a point from every further line of a wrapped text"
+    },
+    {
+      "id": "android-hyphen-break",
+      "file": "component/context.js",
+      "find": "        return children.replace(BREAK_AFTER_DASH, '$&\\u200B');",
+      "replace": "        return children;",
+      "runner": "node",
+      "test": "adaptive.test.js",
+      "testName": "android text offers a break after a hyphen inside a word; ios text is unchanged",
+      "why": "Android breaks no line after a hyphen or an en dash; without the zero-width space a hyphenated word breaks mid-letters where CSS breaks after the dash"
+    },
+    {
+      "id": "narrow-only-fidelity",
+      "file": "component/composite/header/header-side-nav-items.js",
+      "find": "    if (!(viewport.width > 0 && viewport.width < ctx.metric('HeaderSideNavItems', 'bpLg'))) {",
+      "replace": "    if (viewport.width < 0) {",
+      "runner": "pw",
+      "test": "fidelity.spec.js",
+      "testName": "HeaderSideNavItems / primary / light: matches the reference in every state",
+      "why": "a list upstream draws below lg only, drawn by ours in the wide window, must fail the primary set"
+    },
+    {
+      "id": "narrow-only-measure",
+      "file": "component/composite/header/header-side-nav-items.js",
+      "find": "    if (!(viewport.width > 0 && viewport.width < ctx.metric('HeaderSideNavItems', 'bpLg'))) {",
+      "replace": "    if (viewport.width < 0) {",
+      "runner": "pw",
+      "test": "measure.spec.js",
+      "testName": "HeaderSideNavItems: parts match the rendered upstream",
+      "why": "the measure gate reads the wide window, where neither side may draw a narrow-only part"
+    },
+    {
+      "id": "narrow-only-perceptual",
+      "file": "component/composite/header/header-side-nav-items.js",
+      "find": "    if (!(viewport.width > 0 && viewport.width < ctx.metric('HeaderSideNavItems', 'bpLg'))) {",
+      "replace": "    if (viewport.width < 0) {",
+      "runner": "pw",
+      "test": "perceptual.spec.js",
+      "testName": "HeaderSideNavItems: mismatch within diff_budget 2%",
+      "why": "a narrow-only list drawn in the wide window must show in the wide perceptual comparison"
+    },
+    {
+      "id": "structural-behind-modal",
+      "file": "_test/harness/page.js",
+      "find": "          disabled: disabled || (modal !== null && !modal.contains(run.node))",
+      "replace": "          disabled: disabled",
+      "runner": "pw",
+      "test": "structural.spec.js",
+      "testName": "every drawn text run meets the contrast minimum against its backdrop",
+      "why": "text behind its cell's open modal dialog is inert; without the exemption the TagSet row under the all-tags dialog's scrim fails the ratio"
     },
     {
       "id": "tab-manual-activation",
@@ -3548,8 +3618,8 @@
     {
       "id": "modal-footer-three-ratio",
       "file": "component/composite/modal/modal-footer.js",
-      "find": "          style: { flexShrink: 0, minWidth: (ratio * 100) + PCT, position: 'relative' }",
-      "replace": "          style: { flexShrink: 0, minWidth: '100%', position: 'relative' }",
+      "find": "          style: { flexBasis: (ratio * 100) + PCT, flexGrow: 0, flexShrink: 0, minWidth: Utils.isNumber(floor) ? floor : undefined, position: 'relative' }",
+      "replace": "          style: { flexBasis: '100%', flexGrow: 0, flexShrink: 0, minWidth: Utils.isNumber(floor) ? floor : undefined, position: 'relative' }",
       "runner": "node",
       "test": "modal-footer.test.js",
       "testName": "carbon: the three-button layout takes the three ratio, pushed to the end",
@@ -3578,12 +3648,92 @@
     {
       "id": "notification-end-inset-ignored",
       "file": "component/molecule/notification/notification-parts.js",
-      "find": "        marginEnd: ctx.metric(opts.owner, 'detailsInsetEnd'),",
-      "replace": "        marginEnd: 0,",
+      "find": "marginEnd: opts.narrow === true ? ctx.token('spacing.spacing_09') : ctx.metric(opts.owner, 'detailsInsetEnd'),",
+      "replace": "marginEnd: opts.narrow === true ? ctx.token('spacing.spacing_09') : 0,",
       "runner": "node",
       "test": "inline-notification.test.js",
       "testName": "carbon / info: the band comes from the theme",
       "why": "a details inset that ignores the end cell must fail the `details_inset_end` assertion"
+    },
+    {
+      "id": "reference-geometry-left-out",
+      "file": "component/molecule/notification/reference.callout.js",
+      "find": "optional: true, compare: ['x', 'y', 'width', 'height', 'marginLeft',",
+      "replace": "optional: true, compare: ['y', 'width', 'height', 'marginLeft',",
+      "runner": "node",
+      "test": "reference-geometry.test.js",
+      "testName": "no part outside the legacy list leaves out x, y, width or height",
+      "why": "a compare list that drops a part's x lets the part stand anywhere along its row and pass"
+    },
+    {
+      "id": "callout-action-end-space",
+      "file": "component/molecule/notification/callout.js",
+      "find": "        marginEnd: ctx.metric(owner, 'actionEndSpace'),",
+      "replace": "        marginEnd: undefined,",
+      "runner": "node",
+      "test": "callout.test.js",
+      "testName": "default / info: the band draws the given kind with no close",
+      "why": "a callout action without the end space of a band that has no close draws the band 8 narrower than the reference"
+    },
+    {
+      "id": "notification-details-shrink-narrow",
+      "file": "component/molecule/notification/notification-parts.js",
+      "find": "        flexGrow: 1,\n        flexShrink: 0,",
+      "replace": "        flexGrow: 1,\n        flexShrink: 1,",
+      "runner": "node",
+      "test": "callout.test.js",
+      "testName": "default: below md the details measure their text, grow along their line and never shrink; the text block is its content in every band",
+      "why": "details that grow and shrink below md keep the action on their line in a native wrapping row"
+    },
+    {
+      "id": "notification-details-cap-narrow",
+      "file": "component/molecule/notification/notification-parts.js",
+      "find": "        maxWidth: line,",
+      "replace": "        maxWidth: undefined,",
+      "runner": "node",
+      "test": "callout.test.js",
+      "testName": "default: below md the details measure their text, grow along their line and never shrink; the text block is its content in every band",
+      "why": "details that never shrink and have no cap overflow the band in a browser when their text is wider than the line"
+    },
+    {
+      "id": "notification-text-grow-narrow",
+      "file": "component/molecule/notification/notification-parts.js",
+      "find": "        flexGrow: opts.narrow === true || opts.contentSized === true ? 0 : 1,",
+      "replace": "        flexGrow: 1,",
+      "runner": "node",
+      "test": "callout.test.js",
+      "testName": "default: below md the details measure their text, grow along their line and never shrink; the text block is its content in every band",
+      "why": "a text block that grows below md makes a native layout measure the details at the whole line, so a short text never shares it with the action"
+    },
+    {
+      "id": "notification-details-wrap-wide",
+      "file": "component/molecule/notification/notification-parts.js",
+      "find": "        flexWrap: opts.narrow === true || opts.contentSized === true ? 'nowrap' : 'wrap',",
+      "replace": "        flexWrap: opts.narrow === true ? 'nowrap' : 'wrap',",
+      "runner": "node",
+      "test": "callout.test.js",
+      "testName": "default: below md the details measure their text, grow along their line and never shrink; the text block is its content in every band",
+      "why": "wrapping details from md drop a long content-sized text under the glyph"
+    },
+    {
+      "id": "notification-details-no-grow-narrow",
+      "file": "component/molecule/notification/notification-parts.js",
+      "find": "        flexGrow: 1,\n        flexShrink: 0,",
+      "replace": "        flexGrow: opts.narrow === true ? 0 : 1,\n        flexShrink: opts.narrow === true ? 1 : 0,",
+      "runner": "pw",
+      "test": "fidelity.spec.js",
+      "testName": "ActionableNotification / narrow / light: matches the reference in every state",
+      "why": "details that do not grow below md leave the action of a short text short of the band's end, where the upstream's stands, and must fail the `inlineShort` action position"
+    },
+    {
+      "id": "notification-text-basis-zero-narrow",
+      "file": "component/molecule/notification/notification-parts.js",
+      "find": "      key: 'textBlock',\n      style: {\n        flexBasis: opts.narrow === true || opts.contentSized === true ? 'auto' : 0,",
+      "replace": "      key: 'textBlock',\n      style: {\n        flexBasis: 0,",
+      "runner": "node",
+      "test": "callout.test.js",
+      "testName": "default: below md the details measure their text, grow along their line and never shrink; the text block is its content in every band",
+      "why": "a zero-basis text block below md lets a native layout size the details from the glyph alone and seat the action beside them"
     },
     {
       "id": "toast-action-fill-at-rest",
@@ -3678,12 +3828,12 @@
     {
       "id": "modal-footer-floor-off",
       "file": "component/composite/modal/modal-footer.js",
-      "find": "minWidth: (ratio * 100) + PCT",
-      "replace": "flexBasis: (ratio * 100) + PCT",
+      "find": "minWidth: Utils.isNumber(floor) ? floor : undefined",
+      "replace": "minWidth: undefined",
       "runner": "node",
       "test": "modal-footer.test.js",
-      "testName": "two actions split the action ratio at the actions height",
-      "why": "a footer button allowed to shrink under the ratio floor must fail the width assertion"
+      "testName": "carbon: a stretched action is never narrower than its min-content width",
+      "why": "a footer button without its min-content floor draws narrower than upstream's flex item, whose minimum is its min-content width"
     },
     {
       "id": "notification-stacked-off",
@@ -3818,8 +3968,8 @@
     {
       "id": "contained-list-tag-floor-off",
       "file": "component/composite/contained-list/contained-list-item.js",
-      "find": "React.createElement(ctx.Registry.Tag, { height: ctx.token('size.size_small'), kind: 'default', label: 'Tag', size: props.size === 'sm' ? 'sm' : 'md' })",
-      "replace": "React.createElement(ctx.Registry.Tag, { kind: 'default', label: 'Tag', size: props.size === 'sm' ? 'sm' : 'md' })",
+      "find": "React.createElement(ctx.Registry.Tag, { height: ctx.token('size.size_small'), kind: 'default', size: props.size === 'sm' ? 'sm' : 'md' }, 'Tag')",
+      "replace": "React.createElement(ctx.Registry.Tag, { kind: 'default', size: props.size === 'sm' ? 'sm' : 'md' }, 'Tag')",
       "runner": "node",
       "test": "contained-list.test.js",
       "testName": "an item tag keeps the layout small floor in every list size",
@@ -3828,8 +3978,8 @@
     {
       "id": "modal-body-overflow-off",
       "file": "component/composite/modal/modal-body.js",
-      "find": "      React.createElement(ScrollView, Object.assign({}, named, {\n        dataSet: { part: 'modalBody' },\n        // Upstream's padded `.cds--modal-content` IS the scroll\n        // container: the padding sits inside the scrollport so the end\n        // space scrolls with the text (`_modal.scss:118-130`)\n        style: {\n          flexGrow: 1,\n          overflow: 'auto',",
-      "replace": "      React.createElement(View, Object.assign({}, named, {\n        dataSet: { part: 'modalBody' },\n        // Upstream's padded `.cds--modal-content` IS the scroll\n        // container: the padding sits inside the scrollport so the end\n        // space scrolls with the text (`_modal.scss:118-130`)\n        style: {\n          flexGrow: 1,\n          overflow: 'visible',",
+      "find": "      React.createElement(ScrollView, Object.assign({}, named, {\n        dataSet: { part: 'modalBody' },\n        // Upstream's padded `.cds--modal-content` IS the scroll\n        // container: the padding sits inside the scrollport so the end\n        // space scrolls with the text (`_modal.scss:118-130`); a scrolling\n        // body keeps a transparent end edge outside its scrollport\n        // (`_modal.scss:270-272`)\n        style: {\n          borderBottomColor: 'transparent',\n          borderBottomWidth: metrics.scrollEdge,\n          flexGrow: 1,\n          overflow: 'auto',",
+      "replace": "      React.createElement(View, Object.assign({}, named, {\n        dataSet: { part: 'modalBody' },\n        // Upstream's padded `.cds--modal-content` IS the scroll\n        // container: the padding sits inside the scrollport so the end\n        // space scrolls with the text (`_modal.scss:118-130`); a scrolling\n        // body keeps a transparent end edge outside its scrollport\n        // (`_modal.scss:270-272`)\n        style: {\n          borderBottomColor: 'transparent',\n          borderBottomWidth: metrics.scrollEdge,\n          flexGrow: 1,\n          overflow: 'visible',",
       "runner": "pw",
       "test": "structural.spec.js",
       "testName": "no text overflows the box that paints behind it",
@@ -3848,8 +3998,8 @@
     {
       "id": "callout-fluid-off",
       "file": "component/molecule/notification/callout.js",
-      "find": "fluid: true, kind: kind, lowContrast: lowContrast, owner: owner, testID: props.testID",
-      "replace": "kind: kind, lowContrast: lowContrast, owner: owner, testID: props.testID",
+      "find": "fluid: true, kind: kind, lowContrast: lowContrast, narrow: narrow, owner: owner, testID: props.testID",
+      "replace": "kind: kind, lowContrast: lowContrast, narrow: narrow, owner: owner, testID: props.testID",
       "runner": "node",
       "test": "callout.test.js",
       "testName": "the band is fluid inside its width cell",
@@ -4018,8 +4168,8 @@
     {
       "id": "card-zone-group",
       "file": "component/molecule/card/card.js",
-      "find": "accessibilityRole: holdsControls ? 'group' : 'button',",
-      "replace": "accessibilityRole: 'button',",
+      "find": "role: holdsControls ? 'group' : 'button',",
+      "replace": "role: 'button',",
       "runner": "node",
       "test": "card.test.js",
       "testName": "a clickable card is a button, a group when it holds controls, never a button in a button",
@@ -4068,8 +4218,8 @@
     {
       "id": "tearsheet-influencer-width",
       "file": "component/composite/tearsheet/tearsheet.js",
-      "find": "width: influencerWidth + metrics.dividerWidth",
-      "replace": "width: influencerWidth",
+      "find": "width: narrow && props.influencerWidth !== 'wide' ? undefined : influencerWidth + metrics.dividerWidth",
+      "replace": "width: narrow && props.influencerWidth !== 'wide' ? undefined : influencerWidth",
       "runner": "node",
       "test": "tearsheet.test.js",
       "testName": "the left influencer box is the cell plus the end rule",
@@ -4288,8 +4438,8 @@
     {
       "id": "page-header-breadcrumb-labels",
       "file": "component/composite/page-header/page-header.js",
-      "find": "        return { href: c.href, label: c.label };\n",
-      "replace": "        return { children: c.label, href: c.href };\n",
+      "find": "return { href: c.href, key: 'crumb:' + i + ':' + c.label, label: c.label, onPress: c.onPress };",
+      "replace": "return { children: c.label, href: c.href, key: 'crumb:' + i + ':' + c.label, onPress: c.onPress };",
       "runner": "node",
       "test": "page-header.test.js",
       "testName": "the breadcrumb row draws its trail in the header type and gap, 12 down",
@@ -4308,12 +4458,12 @@
     {
       "id": "page-header-breadcrumb-narrow",
       "file": "component/composite/page-header/page-header.js",
-      "find": "trail !== null && !narrow && ",
-      "replace": "trail !== null && ",
+      "find": "const split = trail !== null && (narrow || !Utils.isEmptyArray(actions));",
+      "replace": "const split = trail !== null && !Utils.isEmptyArray(actions);",
       "runner": "node",
       "test": "page-header.test.js",
-      "testName": "without page actions, or below md, the trail spans the whole row",
-      "why": "below md upstream sets widthIsNarrow and drops the page-actions row limit (PageHeader.tsx:787-788, PageHeader.js:311)"
+      "testName": "without page actions the trail spans the whole row; below md the row splits at the narrow share",
+      "why": "below md the breadcrumb row carries the action-bar class with or without page actions (PageHeader.js:310) and splits"
     },
     {
       "id": "breadcrumb-item-gap",
@@ -4358,12 +4508,752 @@
     {
       "id": "expandable-tile-chevron-ring",
       "file": "component/molecule/tile/expandable-tile.js",
-      "find": "style: [seatStyle, { outlineStyle: 'none' }, ring]",
-      "replace": "style: [seatStyle, { outlineStyle: 'none' }]",
+      "find": "style: [seatStyle, { backgroundColor: chevronFill, outlineStyle: 'none' }, ring]",
+      "replace": "style: [seatStyle, { backgroundColor: chevronFill, outlineStyle: 'none' }]",
       "runner": "node",
       "test": "expandable-tile.test.js",
       "testName": "interactive: the focused chevron draws the ring, the face none",
       "why": "the interactive chevron draws the tile's focus ring, or keyboard focus shows nothing"
+    },
+    {
+      "id": "page-header-breadcrumb-share-sm",
+      "file": "component/composite/page-header/page-header.js",
+      "find": "(narrow ? ctx.metric('PageHeader', 'breadcrumbRatioSm') : ratio)",
+      "replace": "ratio",
+      "runner": "node",
+      "test": "page-header.test.js",
+      "testName": "without page actions the trail spans the whole row; below md the row splits at the narrow share",
+      "why": "below md the breadcrumb column takes the 75 % alt share (_page-header.scss:38,287-297; probe list 208 in a 320 body)"
+    },
+    {
+      "id": "page-header-back-link",
+      "file": "component/composite/page-header/page-header.js",
+      "find": "if (narrow && hasCrumbs && Utils.isString(last.href)",
+      "replace": "if (false && hasCrumbs && Utils.isString(last.href)",
+      "runner": "node",
+      "test": "page-header.test.js",
+      "testName": "below md the trail is one icon link back to the last breadcrumb, in the narrow line box",
+      "why": "below md only the back link and the hidden title draw (_breadcrumb-with-overflow.scss:66-75)"
+    },
+    {
+      "id": "page-header-trail-fit",
+      "file": "component/composite/page-header/page-header.js",
+      "find": "const position = count > 1 ? 1 : 0;",
+      "replace": "const position = 0;",
+      "runner": "node",
+      "test": "page-header.test.js",
+      "testName": "the trail keeps the last, the first, then n-1 ... and gathers the rest after the first",
+      "why": "the overflow item sits after the first item when more than one fits (BreadcrumbWithOverflow.js overflowPosition)"
+    },
+    {
+      "id": "page-header-actions-fit",
+      "file": "component/composite/page-header/page-header.js",
+      "find": "}, 0) > actionRoom;",
+      "replace": "}, 0) > Infinity;",
+      "runner": "node",
+      "test": "page-header.test.js",
+      "testName": "the page actions are a button set while they fit and one menu button when they do not",
+      "why": "a set wider than its room draws as one menu button (ButtonSetWithOverflow.js checkFullyVisibleItems)"
+    },
+    {
+      "id": "breadcrumb-narrow-stack",
+      "file": "component/molecule/breadcrumb/breadcrumb.js",
+      "find": "style: narrow ? { alignItems: 'stretch', flexDirection: 'column' } :",
+      "replace": "style: false ? { alignItems: 'stretch', flexDirection: 'column' } :",
+      "runner": "node",
+      "test": "breadcrumb.test.js",
+      "testName": "below md every item takes its own line across the list",
+      "why": "below md the list is inline around block-level items, one per line (_breadcrumb.scss:25-33; probe Breadcrumb@375 items 18 apart)"
+    },
+    {
+      "id": "breadcrumb-last-gap",
+      "file": "component/molecule/breadcrumb/breadcrumb-item.js",
+      "find": "marginEnd: props.last === true ? 0 : metrics.gap,",
+      "replace": "marginEnd: metrics.gap,",
+      "runner": "node",
+      "test": "breadcrumb.test.js",
+      "testName": "carbon / default: the trail comes from the theme",
+      "why": "the last item takes no end gap (_breadcrumb.scss:88-91; probe Breadcrumb@375 last item 320 wide)"
+    },
+    {
+      "id": "expandable-tile-chevron-hover",
+      "file": "component/molecule/tile/expandable-tile.js",
+      "find": "state.hovered === true ? ctx.color('tile_chevron_container_hover') : undefined",
+      "replace": "state.hovered === true ? undefined : undefined",
+      "runner": "node",
+      "test": "expandable-tile.test.js",
+      "testName": "interactive: the hovered chevron fills with the chevron hover cell",
+      "why": "the interactive chevron fills with $layer-hover while hovered (_tile.scss:252-255)"
+    },
+    {
+      "id": "press-target-block-none",
+      "file": "component/context.js",
+      "find": "const height = block === 'none' ? face.height : Math.max(targetMin, face.height);",
+      "replace": "const height = Math.max(targetMin, face.height);",
+      "runner": "node",
+      "test": "system.test.js",
+      "testName": "blockExpansion none keeps the face height, so stacked lines never overlap",
+      "why": "stacked breadcrumb lines 18 apart overlap their neighbours' 24-48 targets; a target that ignores blockExpansion must fail"
+    },
+    {
+      "id": "expected-gaps-set",
+      "file": "_test/harness/expected-gaps.js",
+      "find": "return set === undefined || (gap.set === undefined ? 'primary' : gap.set) === set;",
+      "replace": "return true;",
+      "runner": "node",
+      "test": "expected-gaps.test.js",
+      "testName": "expected gaps: a fidelity entry applies to its own set, the primary one by default",
+      "why": "a primary-set gap read in the narrow set is stale there and fails a narrow run that matches upstream (Breadcrumb narrow, U4c)"
+    },
+    {
+      "id": "page-header-tags-room",
+      "file": "component/composite/page-header/page-header.js",
+      "find": "const tagRoom = rowWidth < 0 ? undefined :",
+      "replace": "const tagRoom = true ? undefined :",
+      "runner": "node",
+      "test": "page-header.test.js",
+      "testName": "the tags take the right section alt share of the row widened by the gutter, less the column insets",
+      "why": "the tags column is 25 % of the row at every width (_page-header.scss:641-663); a full-row tag set shows tags upstream gathers behind +2 below md"
+    },
+    {
+      "id": "fidelity-narrow-variants-off",
+      "file": "_test/harness/fidelity.js",
+      "find": "adaptive: narrow === null ? undefined : 'fixed' });",
+      "replace": "adaptive: undefined });",
+      "runner": "pw",
+      "test": "fidelity.spec.js",
+      "testName": "Breadcrumb / narrow / light: matches the reference in every state",
+      "why": "a narrow set opened with the compact form variants on compares the adaptive layer with a reference that has none (the open overflow menu's rows are 48 against 40, 3.2 % over a 2 % budget) and must fail (decision 62)"
+    },
+    {
+      "id": "header-bar-height",
+      "file": "component/composite/header/header.js",
+      "find": "        height: ctx.metric('Header', 'height'),",
+      "replace": "        height: ctx.metric('Header', 'height') + 1,",
+      "runner": "node",
+      "test": "header.test.js",
+      "testName": "carbon / shell: the bar comes from the theme",
+      "why": "a bar taller than control.header_height must fail the bar height assertion"
+    },
+    {
+      "id": "header-toggle-name-start",
+      "file": "component/composite/header/header.js",
+      "find": "        afterToggle: collapsible,",
+      "replace": "        afterToggle: false,",
+      "runner": "node",
+      "test": "header.test.js",
+      "testName": "the name after a collapsible toggle starts closer to it",
+      "why": "a name that ignores a collapsible toggle must fail the toggle start assertion"
+    },
+    {
+      "id": "header-toggle-name-start-hidden",
+      "file": "component/composite/header/header.js",
+      "find": "        afterToggle: collapsible,",
+      "replace": "        afterToggle: menuButton !== null,",
+      "runner": "node",
+      "test": "header.test.js",
+      "testName": "the menu bar goes, the toggle shows and the name keeps its start",
+      "why": "a toggle without isCollapsible carries the __hidden class the start rule skips (_header.scss:197-200)"
+    },
+    {
+      "id": "header-name-end-narrow",
+      "file": "component/composite/header/header-name.js",
+      "find": "        paddingEnd: ctx.metric('HeaderName', narrow ? 'paddingEndSmall' : 'paddingEnd'),",
+      "replace": "        paddingEnd: ctx.metric('HeaderName', 'paddingEnd'),",
+      "runner": "node",
+      "test": "header-name.test.js",
+      "testName": "below md the end padding is the small cell",
+      "why": "a name that keeps its wide end padding below md must fail"
+    },
+    {
+      "id": "header-name-focus-border",
+      "file": "component/composite/header/header-name.js",
+      "find": "        borderColor: interaction.state.focused ? ctx.color('focus') : 'transparent',",
+      "replace": "        borderColor: 'transparent',",
+      "runner": "node",
+      "test": "header-name.test.js",
+      "testName": "carbon / default: the name comes from the theme",
+      "why": "a name with no focus border must fail the focus assertion"
+    },
+    {
+      "id": "header-navigation-below-lg",
+      "file": "component/composite/header/header-navigation.js",
+      "find": "    if (viewport.width > 0 && viewport.width < ctx.metric('HeaderNavigation', 'bpLg')) {",
+      "replace": "    if (false) {",
+      "runner": "node",
+      "test": "header-navigation.test.js",
+      "testName": "below lg the menu bar is not drawn",
+      "why": "a menu bar drawn below lg must fail"
+    },
+    {
+      "id": "header-navigation-rule",
+      "file": "component/composite/header/header-navigation.js",
+      "find": "        height: dividerHeight,",
+      "replace": "        height: dividerHeight + 2,",
+      "runner": "node",
+      "test": "header-navigation.test.js",
+      "testName": "carbon / default: the menu bar comes from the theme",
+      "why": "a rule of another height must fail the rule assertion"
+    },
+    {
+      "id": "header-menu-item-indicator",
+      "file": "component/composite/header/header-menu-item.js",
+      "find": "    const current = props.isActive === true && props['aria-current'] !== 'page';",
+      "replace": "    const current = false;",
+      "runner": "node",
+      "test": "header-menu-item.test.js",
+      "testName": "carbon / current: the link comes from the theme",
+      "why": "a current link without its indicator must fail"
+    },
+    {
+      "id": "header-menu-item-hover",
+      "file": "component/composite/header/header-menu-item.js",
+      "find": "      fill = ctx.color(ctx.stateLeaf('header_menu_item_container', phase));",
+      "replace": "      fill = ctx.color('header_menu_item_container');",
+      "runner": "node",
+      "test": "header-menu-item.test.js",
+      "testName": "carbon / default: the link comes from the theme",
+      "why": "a link with no hover or press fill must fail"
+    },
+    {
+      "id": "header-menu-open-list",
+      "file": "component/composite/header/header-menu.js",
+      "find": "        width: ctx.metric('HeaderMenu', 'menuWidth')",
+      "replace": "        width: ctx.metric('HeaderMenu', 'menuWidth') / 2",
+      "runner": "node",
+      "test": "header-menu.test.js",
+      "testName": "carbon / open: the menu comes from the theme",
+      "why": "an open list of another width must fail"
+    },
+    {
+      "id": "header-menu-title-current",
+      "file": "component/composite/header/header-menu.js",
+      "find": "    const current = props.isActive === true || (descendantCurrent && !open);",
+      "replace": "    const current = props.isActive === true;",
+      "runner": "node",
+      "test": "header-menu.test.js",
+      "testName": "carbon / current: the menu comes from the theme",
+      "why": "a closed menu holding the current link that draws no title bar must fail"
+    },
+    {
+      "id": "header-menu-open-hover",
+      "file": "component/composite/header/header-menu.js",
+      "find": "    const fill = open && phase === 'enabled' ? ctx.color('header_menu_container') : ctx.color(ctx.stateLeaf('header_menu_item_container', phase));",
+      "replace": "    const fill = open ? ctx.color('header_menu_container') : ctx.color(ctx.stateLeaf('header_menu_item_container', phase));",
+      "runner": "node",
+      "test": "header-menu.test.js",
+      "testName": "hover and press paint the title, its label and its arrow, open or closed",
+      "why": "an open title that keeps the menu fill under hover must fail: a.cds--header__menu-item:hover (0,2,1) beats the expanded title (0,2,0) (_header.scss:264-275,349-355)"
+    },
+    {
+      "id": "header-menu-arrow-hover",
+      "file": "component/composite/header/header-menu.js",
+      "find": "    const arrowLeaf = ctx.stateLeaf('header_menu_arrow', phase);",
+      "replace": "    const arrowLeaf = 'header_menu_arrow';",
+      "runner": "node",
+      "test": "header-menu.test.js",
+      "testName": "hover and press paint the title, its label and its arrow, open or closed",
+      "why": "an arrow that keeps its rest ink under hover and press must fail (_header.scss:282-291)"
+    },
+    {
+      "id": "header-menu-button-below-lg",
+      "file": "component/composite/header/header-menu-button.js",
+      "find": "    return collapsible === true || (width > 0 && width < ctx.metric('HeaderMenuButton', 'bpLg'));",
+      "replace": "    return true;",
+      "runner": "node",
+      "test": "header-menu-button.test.js",
+      "testName": "from lg only the collapsible toggle is drawn",
+      "why": "a toggle that does not collapse drawn from lg must fail"
+    },
+    {
+      "id": "header-global-action-selected",
+      "file": "component/composite/header/header-global-action.js",
+      "find": "        : active ? 'header_action_icon_selected' : 'header_action_icon';",
+      "replace": "        : 'header_action_icon';",
+      "runner": "node",
+      "test": "header-global-action.test.js",
+      "testName": "carbon / active: the action comes from the theme",
+      "why": "an active action that keeps the rest ink must fail"
+    },
+    {
+      "id": "header-global-bar-grow",
+      "file": "component/composite/header/header-global-bar.js",
+      "find": "      style: { alignSelf: 'stretch', flexBasis: 'auto', flexDirection: 'row', flexGrow: 1, flexShrink: 0, justifyContent: 'flex-end' }",
+      "replace": "      style: { alignSelf: 'stretch', flexBasis: 'auto', flexDirection: 'row', flexGrow: 0, flexShrink: 0, justifyContent: 'flex-end' }",
+      "runner": "node",
+      "test": "header-global-bar.test.js",
+      "testName": "carbon / default: the bar seats its actions at its end",
+      "why": "a bar that does not take the remaining room must fail"
+    },
+    {
+      "id": "header-global-bar-floor",
+      "file": "component/composite/header/header-global-bar.js",
+      "find": "      style: { alignSelf: 'stretch', flexBasis: 'auto', flexDirection: 'row', flexGrow: 1, flexShrink: 0, justifyContent: 'flex-end' }",
+      "replace": "      style: { alignSelf: 'stretch', flexBasis: 'auto', flexDirection: 'row', flexGrow: 1, flexShrink: 1, justifyContent: 'flex-end' }",
+      "runner": "node",
+      "test": "header-global-bar.test.js",
+      "testName": "carbon / default: the bar seats its actions at its end",
+      "why": "a bar that shrinks below its actions must fail: upstream's min-content floor overflows them past the bar's end (_header.scss:433-438)"
+    },
+    {
+      "id": "header-panel-width",
+      "file": "component/composite/header/header-panel.js",
+      "find": "        width: ctx.metric('HeaderPanel', 'width')",
+      "replace": "        width: ctx.metric('HeaderPanel', 'width') - 16",
+      "runner": "node",
+      "test": "header-panel.test.js",
+      "testName": "carbon / expanded: the panel comes from the theme",
+      "why": "a panel of another width must fail"
+    },
+    {
+      "id": "header-panel-escape",
+      "file": "component/composite/header/header-panel.js",
+      "find": "    useEscapeKey(requestClose, expanded);",
+      "replace": "    useEscapeKey(requestClose, false);",
+      "runner": "node",
+      "test": "header-panel.test.js",
+      "testName": "Escape asks the panel to collapse",
+      "why": "a panel deaf to Escape must fail"
+    },
+    {
+      "id": "header-side-nav-items-rule",
+      "file": "component/composite/header/header-side-nav-items.js",
+      "find": "      style: { backgroundColor: ctx.color('header_border'), bottom: -inset, end: inset, height: ctx.metric('HeaderSideNavItems', 'ruleWidth'), position: 'absolute', start: inset }",
+      "replace": "      style: { backgroundColor: ctx.color('header_border'), bottom: 0, end: inset, height: ctx.metric('HeaderSideNavItems', 'ruleWidth'), position: 'absolute', start: inset }",
+      "runner": "node",
+      "test": "header-side-nav-items.test.js",
+      "testName": "carbon / divider: the list comes from the theme below lg",
+      "why": "a rule at the list bottom instead of halfway into the space must fail"
+    },
+    {
+      "id": "header-container-escape",
+      "file": "component/composite/header/header-container.js",
+      "find": "    }, expanded);",
+      "replace": "    }, false);",
+      "runner": "node",
+      "test": "header-container.test.js",
+      "testName": "carbon / default: the header shows the side navigation state",
+      "why": "a container deaf to Escape must fail"
+    },
+    {
+      "id": "content-padding",
+      "file": "component/composite/header/content.js",
+      "find": "      style: { padding: ctx.metric('Content', 'padding') }",
+      "replace": "      style: { padding: 0 }",
+      "runner": "node",
+      "test": "content.test.js",
+      "testName": "carbon / default: the region comes from the theme",
+      "why": "a region without its padding must fail"
+    },
+    {
+      "id": "notification-action-close-clearance",
+      "file": "component/molecule/notification/actionable-notification.js",
+      "find": "narrow ? ctx.metric(owner, 'actionCloseClearance') : undefined,",
+      "replace": "narrow ? 0 : undefined,",
+      "runner": "node",
+      "test": "actionable-notification.test.js",
+      "testName": "compact: below md the action clears the close seat",
+      "why": "an inline action that does not clear the close in the compact form class must fail (decision 62)"
+    },
+    {
+      "id": "toast-width-max",
+      "file": "component/molecule/notification/toast-notification.js",
+      "find": "      width: ctx.metric(owner, widest ? 'widthMax' : 'width')",
+      "replace": "      width: ctx.metric(owner, 'width')",
+      "runner": "node",
+      "test": "toast-notification.test.js",
+      "testName": "the width is the max cell from breakpoint.max, the base cell below it",
+      "why": "a toast that keeps its base width from max must fail"
+    },
+    {
+      "id": "breadcrumb-stacked-min-height",
+      "file": "component/molecule/breadcrumb/breadcrumb-item.js",
+      "find": "        minHeight: stacked && stackedMinHeight > 0 ? stackedMinHeight : undefined,",
+      "replace": "        minHeight: undefined,",
+      "runner": "node",
+      "test": "breadcrumb.test.js",
+      "testName": "compact: every stacked item is a target-floor row, its content centered",
+      "why": "a stacked trail without the form class row height must fail (decision 62)"
+    },
+    {
+      "id": "side-nav-narrow-width",
+      "file": "component/composite/side-nav/side-nav.js",
+      "find": "rail ? ctx.metric('SideNav', 'railWidth') : wide ? full : 0",
+      "replace": "rail ? ctx.metric('SideNav', 'railWidth') : full",
+      "runner": "node",
+      "test": "side-nav.test.js",
+      "testName": "carbon / default / below lg: the drawn width and the overlay",
+      "why": "a persistent closed navigation is 0 wide below lg (_side-nav.scss:52-54)"
+    },
+    {
+      "id": "side-nav-overlay-fixed",
+      "file": "component/composite/side-nav/side-nav.js",
+      "find": "open && !fixed && !wide",
+      "replace": "open && !wide",
+      "runner": "node",
+      "test": "side-nav.test.js",
+      "testName": "carbon / fixedExpanded / below lg: the drawn width and the overlay",
+      "why": "a fixed navigation draws no overlay (SideNav.tsx renders it only without isFixedNav)"
+    },
+    {
+      "id": "side-nav-menu-active-closed",
+      "file": "component/composite/side-nav/side-nav-menu.js",
+      "find": "(!expanded && holdsCurrent(",
+      "replace": "(holdsCurrent(",
+      "runner": "node",
+      "test": "side-nav-menu.test.js",
+      "testName": "carbon / openIcon: the menu comes from the theme",
+      "why": "an open menu holding the current link is not active (SideNavMenu.tsx hasActiveDescendant && !isExpanded)"
+    },
+    {
+      "id": "side-nav-menu-current-keeps-fill",
+      "file": "component/composite/side-nav/side-nav-link-parts.js",
+      "find": "if (hovered && !(inMenu && current))",
+      "replace": "if (hovered)",
+      "runner": "node",
+      "test": "side-nav-menu-item.test.js",
+      "testName": "carbon / current: the menu link comes from the theme",
+      "why": "a current link in a menu keeps its fill under the pointer (_side-nav.scss:163-166)"
+    },
+    {
+      "id": "side-nav-large-item",
+      "file": "component/composite/side-nav/side-nav-item.js",
+      "find": "parent.large === true || props.large === true",
+      "replace": "props.large === true",
+      "runner": "node",
+      "test": "side-nav-link.test.js",
+      "testName": "carbon / inLargeItem: the link comes from the theme",
+      "why": "a link inside a large item is the large height, a descendant rule (_side-nav.scss:360-362)"
+    },
+    {
+      "id": "header-side-nav-item-floor",
+      "file": "component/composite/header/header-menu-item.js",
+      "find": "minHeight: stacked ? ctx.metric('HeaderMenuItem', 'stackedMinHeight') : undefined,",
+      "replace": "minHeight: undefined,",
+      "runner": "node",
+      "test": "header-side-nav-items.test.js",
+      "testName": "carbon / default: the list comes from the theme below lg",
+      "why": "a header link in the side navigation is at least 32 tall (_side-nav.scss:339-358), the form classes' floor through the cell"
+    },
+    {
+      "id": "structured-list-rule-above-row",
+      "file": "component/composite/structured-list/structured-list-row.js",
+      "find": "borderTopWidth: head ? 0 : ctx.metric('StructuredListRow', 'ruleWidth'),",
+      "replace": "borderTopWidth: 0,",
+      "runner": "node",
+      "test": "structured-list-row.test.js",
+      "testName": "carbon / default: the row comes from the theme",
+      "why": "a body row draws its rule above it (_structured-list.scss:71-76)"
+    },
+    {
+      "id": "structured-list-closing-rule-selected",
+      "file": "component/composite/structured-list/structured-list-body.js",
+      "find": "        rule = 'structured_list_row_container_selected';",
+      "replace": "        rule = 'structured_list_row_container_hover';",
+      "runner": "node",
+      "test": "structured-list-body.test.js",
+      "testName": "carbon / selectedLast: the body comes from the theme",
+      "why": "the last row selected colors the closing rule its selected fill (_structured-list.scss:79-82,114-118); carbon draws the plain rule in the same gray, so the plant is the hover fill"
+    },
+    {
+      "id": "structured-list-flush-ignored-under-selection",
+      "file": "component/composite/structured-list/structured-list-wrapper.js",
+      "find": "flush: props.isFlush === true && !selection,",
+      "replace": "flush: props.isFlush === true,",
+      "runner": "node",
+      "test": "structured-list-wrapper.test.js",
+      "testName": "carbon / selectionFlush: the table comes from the theme",
+      "why": "flush acts only without selection (StructuredList.js Wrapper isFlush && !selection)"
+    },
+    {
+      "id": "structured-list-first-cell-start",
+      "file": "component/composite/structured-list/structured-list-cell.js",
+      "find": "let start = place.first === true ? metric('paddingStart') : inline;",
+      "replace": "let start = inline;",
+      "runner": "node",
+      "test": "structured-list-cell.test.js",
+      "testName": "carbon / default: the cell comes from the theme",
+      "why": "the first column starts 1rem in (_structured-list.scss:47-55)"
+    },
+    {
+      "id": "structured-list-copy-fractional-box",
+      "file": "component/composite/structured-list/structured-list-cell.js",
+      "find": "const width = box !== null && box.width > 0 ? box.width : event.nativeEvent.layout.width;",
+      "replace": "const width = event.nativeEvent.layout.width;",
+      "runner": "node",
+      "test": "structured-list-cell.test.js",
+      "testName": "a copy that has a fractional box reports it; the layout event's rounded width does not win",
+      "why": "the browser's table shares its room by fractional max-content widths (_structured-list.scss:31-38); the web layout event rounds them"
+    },
+    {
+      "id": "structured-list-condensed-padding",
+      "file": "component/composite/structured-list/structured-list-cell.js",
+      "find": "const top = condensed ? metric('paddingCondensed')",
+      "replace": "const top = false ? metric('paddingCondensed')",
+      "runner": "node",
+      "test": "structured-list-cell.test.js",
+      "testName": "carbon / condensed: the cell comes from the theme",
+      "why": "condensed pads every side 8 (_mixins.scss:25-27)"
+    },
+    {
+      "id": "structured-list-head-floor",
+      "file": "component/composite/structured-list/structured-list-cell.js",
+      "find": "minHeight: head ? metric('headHeight') - metric('ruleWidth') / 2 : undefined,",
+      "replace": "minHeight: undefined,",
+      "runner": "node",
+      "test": "structured-list-head.test.js",
+      "testName": "carbon / default: the head comes from the theme",
+      "why": "a head cell is at least 2.5rem tall less the half rule the collapsed border gives it (_structured-list.scss:157-169; probe condensed head 40, rows at 40)"
+    },
+    {
+      "id": "structured-list-check-ring-never",
+      "file": "component/composite/structured-list/structured-list-row.js",
+      "find": "const ring = selectable && table.marker === 'radio' && focused",
+      "replace": "const ring = selectable && focused",
+      "runner": "node",
+      "test": "structured-list-row.test.js",
+      "testName": "carbon / selection: the row comes from the theme",
+      "why": "a check row never draws the ring: upstream Row onFocus reads the row's own selection"
+    },
+    {
+      "id": "structured-list-hover-skips-selected",
+      "file": "component/composite/structured-list/structured-list-row.js",
+      "find": "    if (selectable && own) {\n      fill",
+      "replace": "    if (selectable && own && !hovered) {\n      fill",
+      "runner": "node",
+      "test": "structured-list-row.test.js",
+      "testName": "carbon / selected: the row comes from the theme",
+      "why": "hover leaves a selected row as it is (_structured-list.scss:95-101 :not(--selected))"
+    },
+    {
+      "id": "structured-list-checkmark-drawn-checked",
+      "file": "component/composite/structured-list/structured-list-cell.js",
+      "find": "opacity: row.checked ? 1 : 0",
+      "replace": "opacity: 1",
+      "runner": "node",
+      "test": "structured-list-wrapper.test.js",
+      "testName": "carbon / selection: the table comes from the theme",
+      "why": "the checkmark is drawn on the checked row only (_structured-list.scss:194-209)"
+    },
+    {
+      "id": "structured-list-surplus-by-max",
+      "file": "component/composite/structured-list/structured-list-layout.js",
+      "find": "value + (width - sum(maxes)) * value / share",
+      "replace": "value + (width - sum(maxes)) / maxes.length",
+      "runner": "node",
+      "test": "structured-list-wrapper.test.js",
+      "testName": "room to spare: every column takes its max and the rest by its max, as the probe default",
+      "why": "the room left goes by each column's max (probe default 1.2779 x)"
+    },
+    {
+      "id": "structured-list-wrap-by-difference",
+      "file": "component/composite/structured-list/structured-list-layout.js",
+      "find": "(maxes[index] - mins[index]) / spread",
+      "replace": "maxes[index] / spread",
+      "runner": "node",
+      "test": "structured-list-wrapper.test.js",
+      "testName": "less room: the columns grow from min toward max by the difference",
+      "why": "between min and max the columns grow by max - min (probe wraps, wrapsAll)"
+    },
+    {
+      "id": "structured-list-hyphen-break",
+      "file": "component/line-breaks.js",
+      "find": "  const runs = String(text).replace(BREAK_AFTER_DASH, '$&\\n').split(/\\s+/);",
+      "replace": "  const runs = String(text).split(/\\s+/);",
+      "runner": "node",
+      "test": "structured-list-wrapper.test.js",
+      "testName": "the runs a text breaks into: spaces, and after a dash where the browser breaks",
+      "why": "a text breaks after a dash where the browser does, so the min-content run ends there"
+    },
+    {
+      "id": "structured-list-arrow-step",
+      "file": "component/composite/structured-list/structured-list-input.js",
+      "find": "const delta = STEPS[event.key];",
+      "replace": "const delta = undefined;",
+      "runner": "node",
+      "test": "structured-list-wrapper.test.js",
+      "testName": "a press selects a row; an arrow key selects the next and moves focus there",
+      "why": "the arrow keys move the selection as a radio group does"
+    },
+    {
+      "id": "structured-list-input-space",
+      "file": "component/composite/structured-list/structured-list-input.js",
+      "find": "      keys.onKeyDown(event);\n",
+      "replace": "      void keys;\n",
+      "runner": "node",
+      "test": "structured-list-input.test.js",
+      "testName": "carbon / default: the radio follows its row",
+      "why": "Space selects the radio's row"
+    },
+    {
+      "id": "structured-list-skeleton-rows",
+      "file": "component/composite/structured-list/structured-list-skeleton.js",
+      "find": "Math.floor(props.rowCount) : 5;",
+      "replace": "Math.floor(props.rowCount) : 4;",
+      "runner": "node",
+      "test": "structured-list-skeleton.test.js",
+      "testName": "carbon / default: the skeleton comes from the theme",
+      "why": "five rows when rowCount is omitted (StructuredList.Skeleton rowCount = 5)"
+    },
+    {
+      "id": "toast-subtitle-end",
+      "file": "component/molecule/notification/toast-notification.js",
+      "find": "paddingBottom: ctx.metric(owner, 'subtitleEnd')",
+      "replace": "paddingBottom: 0",
+      "runner": "pw",
+      "test": "fidelity.spec.js",
+      "testName": "ToastNotification / primary / light: matches the reference in every state",
+      "why": "the subtitle keeps its own end space; the band's height is compared"
+    },
+    {
+      "id": "toggletip-offset-whole",
+      "file": "component/molecule/popover/popover.js",
+      "find": "const offset = Utils.isNumber(props.offset) ? props.offset : ",
+      "replace": "const offset = Utils.isNumber(props.offset) ? props.offset + (caret === true ? caretHeight / 2 : 0) : ",
+      "runner": "node",
+      "test": "toggletip.test.js",
+      "testName": "the bubble rides the toggletip offset cell, not the popover offset",
+      "why": "a host's offset replaces the whole offset, the caret's half included"
+    },
+    {
+      "id": "tooltip-aligned-reach",
+      "file": "component/molecule/tooltip/tooltip.js",
+      "find": "      alignmentReach: reach,\n",
+      "replace": "",
+      "runner": "pw",
+      "test": "fidelity.spec.js",
+      "testName": "PasswordInput / primary / light: matches the reference in every state",
+      "why": "an aligned bubble's edge stands twice the offset past the anchor's middle, not at the anchor's edge"
+    },
+    {
+      "id": "field-action-paint-border-box",
+      "file": "component/molecule/text-input/field-parts.js",
+      "find": "        }, edges),\n        press.container",
+      "replace": "        }, { bottom: 0, left: 0, right: 0, top: 0 }),\n        press.container",
+      "runner": "pw",
+      "test": "fidelity.spec.js",
+      "testName": "Search / primary / light: matches the reference in every state",
+      "why": "the action's paint fills the face's border box, under its edges"
+    },
+    {
+      "id": "reference-hang-width",
+      "file": "_test/harness/reference-entry.js",
+      "find": "(declared.width + hangStart) + 'px'",
+      "replace": "declared.width + 'px'",
+      "runner": "pw",
+      "test": "fidelity.spec.js",
+      "testName": "OrderedList / primary / light: matches the reference in every state",
+      "why": "a hang pads outside the declared width on the border-box upstream body"
+    },
+    {
+      "id": "toggle-mark-aspect",
+      "file": "component/molecule/switch/toggle.web.js",
+      "find": "        height: markHeight,\n",
+      "replace": "",
+      "runner": "node",
+      "test": "toggle.test.js",
+      "testName": "track, handle, mark and texts come from the theme",
+      "why": "the small toggle's mark keeps its glyph's 6 x 5 aspect"
+    },
+    {
+      "id": "breadcrumb-glyph-translate",
+      "file": "component/molecule/button/icon-button.js",
+      "find": "? [{ translateY: props.iconOffset }] : []",
+      "replace": "? [] : []",
+      "runner": "pw",
+      "test": "fidelity.spec.js",
+      "testName": "Breadcrumb / primary / light: matches the reference in every state",
+      "why": "the overflow glyph moves by a translation, its whole offset"
+    },
+    {
+      "id": "overflow-menu-connector-top",
+      "file": "component/composite/menu/overflow-menu.js",
+      "find": "direction === 'top' ? 'connectorSizeTop' : 'connectorSize'",
+      "replace": "'connectorSize'",
+      "runner": "pw",
+      "test": "fidelity.spec.js",
+      "testName": "OverflowMenu / primary / light: matches the reference in every state",
+      "why": "an upward panel's connector is spacing-03 deep"
+    },
+    {
+      "id": "tearsheet-description-wrap",
+      "file": "component/composite/tearsheet/tearsheet.js",
+      "find": "{ alignSelf: 'flex-start', color: ctx.color('dialog_heading'), marginTop: metrics.descriptionGap",
+      "replace": "{ color: ctx.color('dialog_heading'), marginTop: metrics.descriptionGap",
+      "runner": "pw",
+      "test": "fidelity.spec.js",
+      "testName": "Tearsheet / primary / light: matches the reference in every state",
+      "why": "the description is its text's width up to its cap"
+    },
+    {
+      "id": "contained-list-row-middle",
+      "file": "component/composite/contained-list/contained-list-item.js",
+      "find": "paddingStart: metrics.paddingInline, paddingTop: paddingBlock }",
+      "replace": "paddingStart: metrics.paddingInline, paddingTop: 0 }",
+      "runner": "pw",
+      "test": "fidelity.spec.js",
+      "testName": "ContainedList / primary / light: matches the reference in every state",
+      "why": "the label sits in the row's middle"
+    },
+    {
+      "id": "modal-header-scroll-edge",
+      "file": "component/composite/modal/composed-modal.js",
+      "find": " - ctx.token('border.width_02') - ctx.token('control.dialog_header_space')",
+      "replace": " - ctx.token('control.dialog_header_space')",
+      "runner": "node",
+      "test": "composed-modal.test.js",
+      "testName": "the xs header is capped at the grid's share of the dialog height",
+      "why": "a body held at its padding keeps its scroll edge"
+    },
+    {
+      "id": "button-floor-fractional",
+      "file": "component/molecule/button/button.js",
+      "find": "const widestRun = runs.anchor === null ? null : runs.anchor.width;",
+      "replace": "const widestRun = runs.anchor === null ? null : Math.round(runs.anchor.width);",
+      "runner": "node",
+      "test": "modal-footer.test.js",
+      "testName": "a stretched action is never narrower than its min-content width",
+      "why": "the floor reads the runs' fractional box"
+    },
+    {
+      "id": "sample-state-frame-dropped",
+      "file": "_test/harness/sample.js",
+      "find": "  return Object.assign({}, frame, state.frame);",
+      "replace": "  return frame;",
+      "runner": "node",
+      "test": "sample-frame.test.js",
+      "testName": "a state's height stages its own cell and keeps the row's width and stage",
+      "why": "a state's own stage reaches its cell on both pages"
+    },
+    {
+      "id": "composed-modal-caller-height-dropped",
+      "file": "component/composite/modal/composed-modal.js",
+      "find": "        height: fixedHeight && !bounded ? dialogHeight : undefined,",
+      "replace": "        height: undefined,",
+      "runner": "node",
+      "test": "composed-modal.test.js",
+      "testName": "a caller's heightRatio is a height from md, at most its maxHeight; below md the size's rule stands",
+      "why": "a caller's ratio draws a height, not a maximum"
+    },
+    {
+      "id": "tag-set-dialog-height-dropped",
+      "file": "component/molecule/tag/tag-set.js",
+      "find": "      heightRatio: ctx.metric('TagSet', 'dialogHeightRatio'),",
+      "replace": "",
+      "runner": "node",
+      "test": "tag-set.test.js",
+      "testName": "from md the dialog is the layer's tag_set_dialog_height_ratio tall, at most tag_set_dialog_max_height",
+      "why": "TagSet hands its dialog height to ComposedModal"
+    },
+    {
+      "id": "structured-list-cell-cap-dropped",
+      "file": "component/composite/structured-list/structured-list-cell.js",
+      "find": "max: Math.min(start + end + contentMax, cap),",
+      "replace": "max: start + end + contentMax,",
+      "runner": "node",
+      "test": "structured-list-cell.test.js",
+      "testName": "a body cell's max-content share is capped at structured_list_cell_max_width; a head cell's is not",
+      "why": "a body cell's share of its column is capped"
     }
   ]
 }

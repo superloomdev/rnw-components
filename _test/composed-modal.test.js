@@ -119,15 +119,15 @@ describe('ComposedModal: every sample state under every template', function () {
         } else {
           const footer = parts.footer;
           assert.equal(footer !== null, true);
-          assert.equal(footer.style.height, t['control.dialog_actions_height'] + 'px');
+          assert.equal(footer.style.minHeight, t['control.dialog_actions_height'] + 'px');
           const seats = Array.from(footer.children);
           const three = props.footer.secondaryButtons !== undefined;
           const ratio = three ? t['control.dialog_action_ratio_three'] : t['control.dialog_action_ratio'];
           const count = three ? 3 : (props.footer.secondaryButtonText !== undefined ? 2 : 1);
           assert.equal(seats.length, count);
           for (const seat of seats) {
-            assert.equal(seat.style.minWidth, (ratio * 100) + '%', 'button ratio as a floor');
-            assert.equal(seat.style.flexShrink, '0', 'a button is never narrower than its label');
+            assert.equal(seat.style.flexBasis, (ratio * 100) + '%', 'the button ratio');
+            assert.equal(seat.style.flexShrink, '0');
           }
           const button = footer.querySelector('[role="button"]');
           assert.equal(button.style.paddingTop, t['control.dialog_action_padding_top'] + 'px');
@@ -248,6 +248,31 @@ describe('ComposedModal: behavior through the DOM', function () {
     assert.equal(parts.scrim.style.justifyContent, 'flex-start');
   });
 
+  test('a caller\'s heightRatio is a height from md, at most its maxHeight; below md the size\'s rule stands', async function () {
+    const t = buildNative('carbon').tokens;
+    const props = { header: { title: 'T' }, heightRatio: 0.9, open: true, size: 'sm' };
+    const capped = await renderComposed(registryFor('carbon'), Object.assign({}, props, { maxHeight: 450 }));
+    assert.equal(capped.dialog.style.height, Math.min(window.innerHeight * 0.9, 450) + 'px', 'the cap');
+    assert.equal(capped.dialog.style.maxHeight, Math.min(window.innerHeight * 0.9, 450) + 'px');
+    await cleanup();
+    const ratio = await renderComposed(registryFor('carbon'), Object.assign({}, props, { maxHeight: 100000 }));
+    assert.equal(ratio.dialog.style.height, (window.innerHeight * 0.9) + 'px', 'the ratio under the cap');
+    await cleanup();
+    const plain = await renderComposed(registryFor('carbon'), { header: { title: 'T' }, open: true, size: 'sm' });
+    assert.equal(plain.dialog.style.height, '', 'no caller ratio: a maximum only');
+    assert.equal(plain.dialog.style.maxHeight, (window.innerHeight * t['control.dialog_height_ratio_sm']) + 'px');
+    await cleanup();
+    const width = window.innerWidth;
+    Object.defineProperty(window, 'innerWidth', { configurable: true, value: t['breakpoint.md'] - 1, writable: true });
+    try {
+      const narrow = await renderComposed(registryFor('carbon'), Object.assign({}, props, { maxHeight: 450 }));
+      assert.equal(narrow.dialog.style.height, '', 'below md the content sets the height');
+      assert.equal(narrow.dialog.style.maxHeight, window.innerHeight + 'px', 'up to all of the layer');
+    } finally {
+      Object.defineProperty(window, 'innerWidth', { configurable: true, value: width, writable: true });
+    }
+  });
+
   test('Escape asks for the close', async function () {
     let calls = 0;
     await renderComposed(registryFor('carbon'), {
@@ -271,7 +296,7 @@ describe('ComposedModal: behavior through the DOM', function () {
       open: true,
       size: 'xs'
     });
-    const expected = window.innerHeight * t['control.dialog_height_ratio_xs'] - 2 * t['control.dialog_border_width'] - t['control.dialog_actions_height'] - t['control.dialog_body_padding_top'] - t['control.dialog_body_padding_bottom'] - t['control.dialog_header_space'];
+    const expected = window.innerHeight * t['control.dialog_height_ratio_xs'] - 2 * t['control.dialog_border_width'] - t['control.dialog_actions_height'] - t['control.dialog_body_padding_top'] - t['control.dialog_body_padding_bottom'] - t['border.width_02'] - t['control.dialog_header_space'];
     assert.equal(parts.header.style.maxHeight, expected + 'px', 'the header gets the grid\'s remainder');
   });
 

@@ -19,6 +19,11 @@ theme.
   32, 42, 60, 84; from `xlg` 24, 36, 48, 72. Any bound means the dialog
   sizes to content inside the bounds. The percentages are the reference's
   own rule and stay component constants; the tiers are the theme's.
+- **A caller's height.** `heightRatio`, at most `maxHeight`, makes the
+  container that share of the layer space tall from `md`: a height, not
+  the size's maximum, so a short body keeps the dialog's height. Below
+  `md` the size's rule stands (full height at most, content-sized).
+  TagSet's all-tags dialog passes its cells (`_tag-set.scss:89-94`).
 - **Actions.** `anatomy.dialog_actions` `stretched` rows the buttons edge
   to edge at `dialog_actions_height` (each `Button` gets `fill`), last is
   `primary` and the rest `secondary`. `trailing` rows them right with
@@ -27,6 +32,28 @@ theme.
   falls to `dialog_header_gap` when a row follows - the second
   reference's content-then-actions geometry. Trailing actions default to
   `ghost`. An action's `kind` overrides.
+- **A stretched action's width** is upstream's `flex: 0 1 50%`, `25%` for
+  three (`modal/_modal.scss:320-334`) over a flex item's min-content
+  minimum: the ratio is the width and the label wraps inside it, but never
+  below the button's min-content width (its paddings, border and widest
+  unbreakable run, which the Button reports through `onMinContentWidth`).
+  Three outcomes (plan 0162 E17), each drawn: the label fits the ratio
+  (`three` at 640); the label is wider than the ratio and its widest word
+  fits, so it wraps at the ratio (`threeWraps` at 640, "Discard changes"
+  at 160); the widest word is wider than the ratio, so the button is its
+  min-content width (both in the narrow set: a quarter of a row of at most
+  375 is under 94, "Keep both" 112.67 wide, `Keep` over `both`). Before this the button was its
+  label's one-line width (narrow `three` 145.59 against 112.67). A wrapped
+  label may run into the bottom padding, as upstream's fixed 64 draws it,
+  but not past the button's box: the label's bottom margin gives the
+  padding back, and the row is the actions height at least, grown only by
+  a label taller than that (two lines of a scaled text).
+- **The header label and the body text keep upstream's fractional line
+  boxes.** Their type sets are drawn through `textPresentation`, the
+  unitless ratio, as upstream's `label-01` (12 x 1.33333) lays out
+  15.984375 and `body-01` (14 x 1.42857) 19.984375 a line; the px lengths
+  drawn before set the heading and the body 1/64 lower and each body line
+  20 (narrow `scrolling` 2.06-2.47 %, U8).
 - **Header padding end** reserves the close button's square where shown
   (`icon_button_size`), else the inline cell.
 - **Header in flow.** The header sits in flow, its bottom margin

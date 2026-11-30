@@ -23,6 +23,11 @@ theme.
   32, 42, 60, 84; from `xlg` 24, 36, 48, 72. Any bound means the dialog
   sizes to content inside the bounds. The percentages are the reference's
   own rule and stay component constants; the tiers are the theme's.
+- **A caller's height.** `heightRatio`, at most `maxHeight`, makes the
+  container that share of the layer space tall from `md`: a height, not
+  the size's maximum, so a short body keeps the dialog's height. Below
+  `md` the size's rule stands (full height at most, content-sized).
+  TagSet's all-tags dialog passes its cells (`_tag-set.scss:89-94`).
 - **Actions.** `anatomy.dialog_actions` `stretched` rows the buttons edge
   to edge at `dialog_actions_height` (each `Button` gets `fill`), last is
   `primary` and the rest `secondary`. `trailing` rows them right with
@@ -31,6 +36,28 @@ theme.
   falls to `dialog_header_gap` when a row follows - the second
   reference's content-then-actions geometry. Trailing actions default to
   `ghost`. An action's `kind` overrides.
+- **A stretched action's width** is upstream's `flex: 0 1 50%`, `25%` for
+  three (`modal/_modal.scss:320-334`) over a flex item's min-content
+  minimum: the ratio is the width and the label wraps inside it, but never
+  below the button's min-content width (its paddings, border and widest
+  unbreakable run, which the Button reports through `onMinContentWidth`).
+  Three outcomes (plan 0162 E17), each drawn: the label fits the ratio
+  (`three` at 640); the label is wider than the ratio and its widest word
+  fits, so it wraps at the ratio (`threeWraps` at 640, "Discard changes"
+  at 160); the widest word is wider than the ratio, so the button is its
+  min-content width (both in the narrow set: a quarter of a row of at most
+  375 is under 94, "Keep both" 112.67 wide, `Keep` over `both`). Before this the button was its
+  label's one-line width (narrow `three` 145.59 against 112.67). A wrapped
+  label may run into the bottom padding, as upstream's fixed 64 draws it,
+  but not past the button's box: the label's bottom margin gives the
+  padding back, and the row is the actions height at least, grown only by
+  a label taller than that (two lines of a scaled text).
+- **The header label and the body text keep upstream's fractional line
+  boxes.** Their type sets are drawn through `textPresentation`, the
+  unitless ratio, as upstream's `label-01` (12 x 1.33333) lays out
+  15.984375 and `body-01` (14 x 1.42857) 19.984375 a line; the px lengths
+  drawn before set the heading and the body 1/64 lower and each body line
+  20 (narrow `scrolling` 2.06-2.47 %, U8).
 - **Header padding end** reserves the close button's square where shown
   (`icon_button_size`), else the inline cell.
 - **Header in flow.** The header sits in flow, its bottom margin
@@ -98,12 +125,14 @@ ComposedModal is the framed dialog on its own scrim layer composing ModalHeader,
 | `onClose` | `function` | no | Called on Escape, the close button, and a passive dialog's outside press. Returning `false` vetoes the close. |
 | `size` | `string` | no | One of `xs`, `sm`, `md`, `lg`: the width and height ratio step. Default `md`. |
 | `danger` | `boolean` | no | Draws the footer primary as a danger button and lands initial focus on the secondary. |
+| `heightRatio` | `number` | no | From md, the dialog is this share of the layer space tall (a height, not the size's maximum); below md the size's rule stands. |
+| `maxHeight` | `number` | no | With `heightRatio`, the most that height may be. |
 | `isFullWidth` | `boolean` | no | Spans the layer space instead of the size's width ratio. |
 | `preventCloseOnClickOutside` | `boolean` | no | Default: outside press closes only a passive dialog (no footer). |
 | `returnFocusRef` | `object` | no | Ref of the launcher; focused when the dialog closes. |
 | `accessibilityLabel` | `string` | no | Accessible name; the heading names the dialog when this is not given. |
 | `testID` | `string` | no | Test identifier forwarded to the dialog container. |
-| `header` | `object` | no | ModalHeader props: { label, title, iconDescription, buttonOnClick }. |
+| `header` | `object` | no | ModalHeader props: { label, title, iconDescription, buttonOnClick, children }; `children` is drawn under the heading. |
 | `children` | `node` | no | The body content. |
 | `body` | `object` | no | ModalBody props: { hasScrollingContent, hasForm, accessibilityLabel }. |
 | `footer` | `object` | no | ModalFooter props: { primaryButtonText, primaryButtonDisabled, onRequestSubmit, secondaryButtonText, secondaryButtons, onRequestClose, danger, loadingStatus, loadingDescription }. Absent draws a passive dialog. |
@@ -113,6 +142,7 @@ ComposedModal is the framed dialog on its own scrim layer composing ModalHeader,
 | Metric | Rule |
 |---|---|
 | `borderWidth` | `control.dialog_border_width` |
+| `bpMd` | `breakpoint.md` |
 | `enterOffset` | `control.dialog_enter_offset` |
 | `level` | `shadow.dialog` |
 | `margin` | `control.dialog_padding_inline` |
@@ -133,6 +163,7 @@ ComposedModal is the framed dialog on its own scrim layer composing ModalHeader,
 | lg | `{"children":"The dialog body.","footer":{"primaryButtonText":"Save","secondaryButtonText":"Cancel"},"header":{"label":"Account","title":"Confirm the change"},"open":true,"preventCloseOnClickOutside":true,"size":"lg"}` |
 | danger | `{"children":"The dialog body.","danger":true,"footer":{"primaryButtonText":"Delete","secondaryButtonText":"Cancel"},"header":{"label":"Account","title":"Confirm the change"},"open":true,"preventCloseOnClickOutside":true}` |
 | three | `{"children":"The dialog body.","footer":{"primaryButtonText":"Save","secondaryButtons":[{"buttonText":"Keep both"},{"buttonText":"Cancel"}]},"header":{"label":"Account","title":"Confirm the change"},"open":true,"preventCloseOnClickOutside":true}` |
+| threeWraps | `{"children":"The dialog body.","footer":{"primaryButtonText":"Save","secondaryButtons":[{"buttonText":"Discard changes"},{"buttonText":"Cancel"}]},"header":{"label":"Account","title":"Confirm the change"},"open":true,"preventCloseOnClickOutside":true}` |
 | passive | `{"children":"Read the details, then press outside or Escape to dismiss.","header":{"label":"Account","title":"Confirm the change"},"open":true,"preventCloseOnClickOutside":true}` |
 | scrolling | `{"body":{"hasScrollingContent":true},"children":"Line 1 of the long body text, long enough to overflow the dialog and scroll. Line 2 of the long body text, long enough to overflow the dialog and scroll. Line 3 of the long body text, long enough to overflow the dialog and scroll. Line 4 of the long body text, long enough to overflow the dialog and scroll. Line 5 of the long body text, long enough to overflow the dialog and scroll. Line 6 of the long body text, long enough to overflow the dialog and scroll. Line 7 of the long body text, long enough to overflow the dialog and scroll. Line 8 of the long body text, long enough to overflow the dialog and scroll. Line 9 of the long body text, long enough to overflow the dialog and scroll. Line 10 of the long body text, long enough to overflow the dialog and scroll. Line 11 of the long body text, long enough to overflow the dialog and scroll. Line 12 of the long body text, long enough to overflow the dialog and scroll.","footer":{"primaryButtonText":"Save","secondaryButtonText":"Cancel"},"header":{"label":"Account","title":"Confirm the change"},"open":true,"preventCloseOnClickOutside":true}` |
 
@@ -172,6 +203,7 @@ Modal is a dialog on a scrim layer: a header, a body, an actions row and a close
 | Metric | Rule |
 |---|---|
 | `borderWidth` | `control.dialog_border_width` |
+| `bpMd` | `breakpoint.md` |
 | `level` | `shadow.dialog` |
 | `maxWidth` | `control.dialog_max_width` |
 | `minHeight` | `control.dialog_min_height` |
@@ -220,6 +252,7 @@ ModalBody is the content region of a ComposedModal - the prose body, scrollable 
 | `paddingBottom` | `control.dialog_body_padding_bottom` |
 | `paddingInline` | `control.dialog_padding_inline` |
 | `paddingTop` | `control.dialog_body_padding_top` |
+| `scrollEdge` | `border.width_02` |
 | `scrollEndSpace` | `control.dialog_scroll_end_space` |
 
 ### States (sample.js)
@@ -293,6 +326,7 @@ ModalHeader is the header band of a ComposedModal - the eyebrow label, the headi
 | `title` | `string` | yes | The heading text; names the dialog unless the parent gives an `accessibilityLabel`. |
 | `iconDescription` | `string` | no | Accessible name of the close button. Default `Close`. |
 | `buttonOnClick` | `function` | no | Called by the close button; defaults to the parent's close request. |
+| `children` | `node` | no | Content under the heading, inside the header (the all-tags dialog's search field). |
 
 ### Metrics
 

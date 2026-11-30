@@ -210,6 +210,68 @@ import breadcrumbItemApi from './molecule/breadcrumb/api.breadcrumb-item.js';
 import breadcrumbItemSpec from './molecule/breadcrumb/spec.breadcrumb-item.js';
 import breadcrumbSkeletonApi from './molecule/breadcrumb/api.breadcrumb-skeleton.js';
 import breadcrumbSkeletonSpec from './molecule/breadcrumb/spec.breadcrumb-skeleton.js';
+import headerApi from './composite/header/api.header.js';
+import headerSpec from './composite/header/spec.header.js';
+import headerContainerApi from './composite/header/api.header-container.js';
+import headerContainerSpec from './composite/header/spec.header-container.js';
+import headerNameApi from './composite/header/api.header-name.js';
+import headerNameSpec from './composite/header/spec.header-name.js';
+import headerNavigationApi from './composite/header/api.header-navigation.js';
+import headerNavigationSpec from './composite/header/spec.header-navigation.js';
+import headerMenuApi from './composite/header/api.header-menu.js';
+import headerMenuSpec from './composite/header/spec.header-menu.js';
+import headerMenuItemApi from './composite/header/api.header-menu-item.js';
+import headerMenuItemSpec from './composite/header/spec.header-menu-item.js';
+import headerMenuButtonApi from './composite/header/api.header-menu-button.js';
+import headerMenuButtonSpec from './composite/header/spec.header-menu-button.js';
+import headerGlobalBarApi from './composite/header/api.header-global-bar.js';
+import headerGlobalBarSpec from './composite/header/spec.header-global-bar.js';
+import headerGlobalActionApi from './composite/header/api.header-global-action.js';
+import headerGlobalActionSpec from './composite/header/spec.header-global-action.js';
+import headerPanelApi from './composite/header/api.header-panel.js';
+import headerPanelSpec from './composite/header/spec.header-panel.js';
+import headerSideNavItemsApi from './composite/header/api.header-side-nav-items.js';
+import headerSideNavItemsSpec from './composite/header/spec.header-side-nav-items.js';
+import contentApi from './composite/header/api.content.js';
+import contentSpec from './composite/header/spec.content.js';
+import sideNavHeaderApi from './composite/side-nav/api.side-nav-header.js';
+import sideNavHeaderSpec from './composite/side-nav/spec.side-nav-header.js';
+import sideNavDetailsApi from './composite/side-nav/api.side-nav-details.js';
+import sideNavDetailsSpec from './composite/side-nav/spec.side-nav-details.js';
+import sideNavFooterApi from './composite/side-nav/api.side-nav-footer.js';
+import sideNavFooterSpec from './composite/side-nav/spec.side-nav-footer.js';
+import sideNavApi from './composite/side-nav/api.side-nav.js';
+import sideNavSpec from './composite/side-nav/spec.side-nav.js';
+import sideNavItemsApi from './composite/side-nav/api.side-nav-items.js';
+import sideNavItemsSpec from './composite/side-nav/spec.side-nav-items.js';
+import sideNavItemApi from './composite/side-nav/api.side-nav-item.js';
+import sideNavItemSpec from './composite/side-nav/spec.side-nav-item.js';
+import sideNavLinkApi from './composite/side-nav/api.side-nav-link.js';
+import sideNavLinkSpec from './composite/side-nav/spec.side-nav-link.js';
+import sideNavLinkTextApi from './composite/side-nav/api.side-nav-link-text.js';
+import sideNavLinkTextSpec from './composite/side-nav/spec.side-nav-link-text.js';
+import sideNavIconApi from './composite/side-nav/api.side-nav-icon.js';
+import sideNavIconSpec from './composite/side-nav/spec.side-nav-icon.js';
+import sideNavMenuApi from './composite/side-nav/api.side-nav-menu.js';
+import sideNavMenuSpec from './composite/side-nav/spec.side-nav-menu.js';
+import sideNavMenuItemApi from './composite/side-nav/api.side-nav-menu-item.js';
+import sideNavMenuItemSpec from './composite/side-nav/spec.side-nav-menu-item.js';
+import sideNavDividerApi from './composite/side-nav/api.side-nav-divider.js';
+import sideNavDividerSpec from './composite/side-nav/spec.side-nav-divider.js';
+import structuredListWrapperApi from './composite/structured-list/api.structured-list-wrapper.js';
+import structuredListWrapperSpec from './composite/structured-list/spec.structured-list-wrapper.js';
+import structuredListHeadApi from './composite/structured-list/api.structured-list-head.js';
+import structuredListHeadSpec from './composite/structured-list/spec.structured-list-head.js';
+import structuredListBodyApi from './composite/structured-list/api.structured-list-body.js';
+import structuredListBodySpec from './composite/structured-list/spec.structured-list-body.js';
+import structuredListRowApi from './composite/structured-list/api.structured-list-row.js';
+import structuredListRowSpec from './composite/structured-list/spec.structured-list-row.js';
+import structuredListCellApi from './composite/structured-list/api.structured-list-cell.js';
+import structuredListCellSpec from './composite/structured-list/spec.structured-list-cell.js';
+import structuredListInputApi from './composite/structured-list/api.structured-list-input.js';
+import structuredListInputSpec from './composite/structured-list/spec.structured-list-input.js';
+import structuredListSkeletonApi from './composite/structured-list/api.structured-list-skeleton.js';
+import structuredListSkeletonSpec from './composite/structured-list/spec.structured-list-skeleton.js';
 import notificationActionButtonApi from './molecule/notification/api.notification-action-button.js';
 import notificationActionButtonSpec from './molecule/notification/spec.notification-action-button.js';
 import aspectRatioApi from './molecule/aspect-ratio/api.js';
@@ -314,7 +376,7 @@ const ICON_SUPPORTED = [
   'color.icon_inverse', 'color.icon_on_color', 'color.icon_on_color_disabled'
 ];
 
-const TEXT_REQUIRED = ['type.body_compact_02', 'color.text_primary', 'font.family.sans', 'color.tree_focus', 'color.tree_node_label', 'color.tree_node_label_disabled', 'color.tree_node_label_hover', 'color.tree_node_label_selected', 'control.tree_focus_width', 'color.card_container', 'color.card_label', 'control.card_border_width', 'color.card_outline_clickable', 'color.card_container_hover', 'color.card_focus', 'control.card_focus_width', 'control.card_padding', 'control.card_header_padding_bottom_label', 'control.card_actions_space', 'type.card_label', 'type.card_description', 'type.card_title', 'type.card_title_large', 'control.card_text_gap', 'type.card_body', 'control.card_body_padding_top', 'color.card_divider', 'control.card_divider_width', 'control.card_actions_height', 'control.card_action_padding_inline', 'control.card_actions_offset', 'control.card_action_divider_height', 'control.card_action_divider_width', 'color.card_action_divider', 'control.card_icon_padding', 'control.card_icon_gap', 'color.card_icon_container_hover', 'color.card_icon_active', 'type.empty_state_title', 'type.empty_state_title_small', 'type.empty_state_subtitle', 'type.empty_state_subtitle_small', 'color.empty_state_title', 'color.empty_state_subtitle', 'control.empty_state_title_gap', 'control.empty_state_subtitle_gap', 'control.empty_state_illustration_size', 'control.empty_state_illustration_size_small', 'control.empty_state_illustration_gap', 'control.empty_state_action_gap', 'color.page_header_container', 'color.page_header_container_scrolled', 'color.page_header_shadow', 'control.page_header_padding_inline', 'control.page_header_breadcrumb_height', 'control.page_header_breadcrumb_gap', 'color.page_header_bar_collapsed', 'control.page_header_row_gap', 'type.page_header_title', 'color.page_header_title', 'control.page_header_title_min_height', 'control.page_header_title_icon_size', 'control.page_header_title_icon_gap', 'control.page_header_title_icon_offset', 'control.page_header_breadcrumb_padding_top', 'control.page_header_breadcrumb_ratio', 'type.page_header_breadcrumb', 'control.page_header_title_offset_no_breadcrumb', 'control.page_header_buffer_title', 'control.page_header_tags_height', 'type.page_header_subtitle', 'color.page_header_subtitle', 'control.page_header_subtitle_gap', 'control.page_header_tags_padding_block', 'control.page_header_tags_padding_end', 'color.page_header_divider', 'control.tree_indent', 'control.tree_toggle_size', 'control.tree_toggle_offset', 'control.tree_icon_size', 'control.tree_icon_gap', 'control.tree_node_indicator_width', 'control.tree_node_padding_start', 'control.tree_leaf_padding_block', 'control.tree_leaf_padding_start', 'control.tree_leaf_padding_start_icon', 'control.tree_leaf_padding_start_nested_icon', 'control.tree_label_text_padding_start', 'control.tree_label_padding_end', 'control.tree_label_offset', 'size.size_xsmall', 'size.size_small', 'type.tree_node_label', 'type.field_label', 'color.field_label', 'color.tree_node_container', 'color.tree_node_container_disabled', 'color.tree_node_container_hover', 'color.tree_node_container_selected', 'color.tree_node_container_selected_hover', 'color.tree_node_icon', 'color.tree_node_icon_disabled', 'color.tree_node_icon_hover', 'color.tree_node_indicator'];
+const TEXT_REQUIRED = ['type.body_compact_02', 'color.text_primary', 'font.family.sans', 'color.tree_focus', 'color.tree_node_label', 'color.tree_node_label_disabled', 'color.tree_node_label_hover', 'color.tree_node_label_selected', 'control.tree_focus_width', 'color.card_container', 'color.card_label', 'control.card_border_width', 'color.card_outline_clickable', 'color.card_container_hover', 'color.card_focus', 'control.card_focus_width', 'control.card_padding', 'control.card_header_padding_bottom_label', 'control.card_actions_space', 'type.card_label', 'type.card_description', 'type.card_title', 'type.card_title_large', 'control.card_text_gap', 'type.card_body', 'control.card_body_padding_top', 'color.card_divider', 'control.card_divider_width', 'control.card_actions_height', 'control.card_action_padding_inline', 'control.card_actions_offset', 'control.card_action_divider_height', 'control.card_action_divider_width', 'color.card_action_divider', 'control.card_icon_padding', 'control.card_icon_gap', 'color.card_icon_container_hover', 'color.card_icon_active', 'type.empty_state_title', 'type.empty_state_title_small', 'type.empty_state_subtitle', 'type.empty_state_subtitle_small', 'color.empty_state_title', 'color.empty_state_subtitle', 'control.empty_state_title_gap', 'control.empty_state_subtitle_gap', 'control.empty_state_illustration_size', 'control.empty_state_illustration_size_small', 'control.empty_state_illustration_gap', 'control.empty_state_action_gap', 'color.page_header_container', 'color.page_header_container_scrolled', 'color.page_header_shadow', 'control.page_header_padding_inline', 'control.page_header_breadcrumb_height', 'control.page_header_breadcrumb_gap', 'color.page_header_bar_collapsed', 'control.page_header_row_gap', 'type.page_header_title', 'color.page_header_title', 'control.page_header_title_min_height', 'control.page_header_title_icon_size', 'control.page_header_title_icon_gap', 'control.page_header_title_icon_offset', 'control.page_header_breadcrumb_padding_top', 'control.page_header_breadcrumb_ratio', 'control.page_header_breadcrumb_ratio_sm', 'control.page_header_breadcrumb_back_offset', 'control.page_header_breadcrumb_back_height', 'icon.arrow_left', 'type.page_header_breadcrumb', 'control.page_header_title_offset_no_breadcrumb', 'control.page_header_buffer_title', 'control.page_header_tags_height', 'type.page_header_subtitle', 'color.page_header_subtitle', 'control.page_header_subtitle_gap', 'control.page_header_tags_padding_block', 'control.page_header_tags_padding_end', 'color.page_header_divider', 'control.tree_indent', 'control.tree_toggle_size', 'control.tree_toggle_offset', 'control.tree_icon_size', 'control.tree_icon_gap', 'control.tree_node_indicator_width', 'control.tree_node_padding_start', 'control.tree_leaf_padding_block', 'control.tree_leaf_padding_start', 'control.tree_leaf_padding_start_icon', 'control.tree_leaf_padding_start_nested_icon', 'control.tree_label_text_padding_start', 'control.tree_label_padding_end', 'control.tree_label_offset', 'size.size_xsmall', 'size.size_small', 'type.tree_node_label', 'type.field_label', 'color.field_label', 'color.tree_node_container', 'color.tree_node_container_disabled', 'color.tree_node_container_hover', 'color.tree_node_container_selected', 'color.tree_node_container_selected_hover', 'color.tree_node_icon', 'color.tree_node_icon_disabled', 'color.tree_node_icon_hover', 'color.tree_node_indicator'];
 const TEXT_SUPPORTED = [
   'color.text_secondary', 'color.text_placeholder', 'color.text_helper', 'color.text_error',
   'color.text_disabled', 'color.text_inverse', 'color.text_on_color', 'color.text_on_color_disabled', 'color.link_primary'
@@ -483,6 +545,37 @@ const SELECT_ITEM_REQUIRED = [].concat(selectItemApi.tokens, specTokens(selectIt
 const SELECT_ITEM_GROUP_REQUIRED = [].concat(selectItemGroupApi.tokens, specTokens(selectItemGroupSpec));
 const COMBO_BOX_REQUIRED = [].concat(comboBoxApi.tokens, specTokens(comboBoxSpec));
 const FAB_REQUIRED = [].concat(fabApi.tokens, specTokens(fabSpec));
+const HEADER_REQUIRED = [].concat(headerApi.tokens, specTokens(headerSpec));
+const HEADER_CONTAINER_REQUIRED = [].concat(headerContainerApi.tokens, specTokens(headerContainerSpec));
+const HEADER_NAME_REQUIRED = [].concat(headerNameApi.tokens, specTokens(headerNameSpec));
+const HEADER_NAVIGATION_REQUIRED = [].concat(headerNavigationApi.tokens, specTokens(headerNavigationSpec));
+const HEADER_MENU_REQUIRED = [].concat(headerMenuApi.tokens, specTokens(headerMenuSpec));
+const HEADER_MENU_ITEM_REQUIRED = [].concat(headerMenuItemApi.tokens, specTokens(headerMenuItemSpec));
+const HEADER_MENU_BUTTON_REQUIRED = [].concat(headerMenuButtonApi.tokens, specTokens(headerMenuButtonSpec));
+const HEADER_GLOBAL_BAR_REQUIRED = [].concat(headerGlobalBarApi.tokens, specTokens(headerGlobalBarSpec));
+const HEADER_GLOBAL_ACTION_REQUIRED = [].concat(headerGlobalActionApi.tokens, specTokens(headerGlobalActionSpec));
+const HEADER_PANEL_REQUIRED = [].concat(headerPanelApi.tokens, specTokens(headerPanelSpec));
+const HEADER_SIDE_NAV_ITEMS_REQUIRED = [].concat(headerSideNavItemsApi.tokens, specTokens(headerSideNavItemsSpec));
+const CONTENT_REQUIRED = [].concat(contentApi.tokens, specTokens(contentSpec));
+const SIDE_NAV_HEADER_REQUIRED = [].concat(sideNavHeaderApi.tokens, specTokens(sideNavHeaderSpec));
+const SIDE_NAV_DETAILS_REQUIRED = [].concat(sideNavDetailsApi.tokens, specTokens(sideNavDetailsSpec));
+const SIDE_NAV_FOOTER_REQUIRED = [].concat(sideNavFooterApi.tokens, specTokens(sideNavFooterSpec));
+const SIDE_NAV_REQUIRED = [].concat(sideNavApi.tokens, specTokens(sideNavSpec));
+const SIDE_NAV_ITEMS_REQUIRED = [].concat(sideNavItemsApi.tokens, specTokens(sideNavItemsSpec));
+const SIDE_NAV_ITEM_REQUIRED = [].concat(sideNavItemApi.tokens, specTokens(sideNavItemSpec));
+const SIDE_NAV_LINK_REQUIRED = [].concat(sideNavLinkApi.tokens, specTokens(sideNavLinkSpec));
+const SIDE_NAV_LINK_TEXT_REQUIRED = [].concat(sideNavLinkTextApi.tokens, specTokens(sideNavLinkTextSpec));
+const SIDE_NAV_ICON_REQUIRED = [].concat(sideNavIconApi.tokens, specTokens(sideNavIconSpec));
+const SIDE_NAV_MENU_REQUIRED = [].concat(sideNavMenuApi.tokens, specTokens(sideNavMenuSpec));
+const SIDE_NAV_MENU_ITEM_REQUIRED = [].concat(sideNavMenuItemApi.tokens, specTokens(sideNavMenuItemSpec));
+const SIDE_NAV_DIVIDER_REQUIRED = [].concat(sideNavDividerApi.tokens, specTokens(sideNavDividerSpec));
+const STRUCTURED_LIST_WRAPPER_REQUIRED = [].concat(structuredListWrapperApi.tokens, specTokens(structuredListWrapperSpec));
+const STRUCTURED_LIST_HEAD_REQUIRED = [].concat(structuredListHeadApi.tokens, specTokens(structuredListHeadSpec));
+const STRUCTURED_LIST_BODY_REQUIRED = [].concat(structuredListBodyApi.tokens, specTokens(structuredListBodySpec));
+const STRUCTURED_LIST_ROW_REQUIRED = [].concat(structuredListRowApi.tokens, specTokens(structuredListRowSpec));
+const STRUCTURED_LIST_CELL_REQUIRED = [].concat(structuredListCellApi.tokens, specTokens(structuredListCellSpec));
+const STRUCTURED_LIST_INPUT_REQUIRED = [].concat(structuredListInputApi.tokens, specTokens(structuredListInputSpec));
+const STRUCTURED_LIST_SKELETON_REQUIRED = [].concat(structuredListSkeletonApi.tokens, specTokens(structuredListSkeletonSpec));
 
 // The hue cells a Tag `type` reads on demand - the variants' hover, border
 // and glyph cells ride the same on-demand rule
@@ -506,8 +599,8 @@ function join (...lists) {
 }
 
 
-export const REQUIRED_TOKENS = join(CONTEXT_TOKENS, ICON_REQUIRED, TEXT_REQUIRED, BUTTON_REQUIRED, CHECKBOX_REQUIRED, TEXT_INPUT_REQUIRED, TEXT_AREA_REQUIRED, SELECT_REQUIRED, DROPDOWN_REQUIRED, TAG_REQUIRED, PROGRESS_BAR_REQUIRED, RADIO_BUTTON_REQUIRED, TOGGLE_REQUIRED, TOOLTIP_REQUIRED, ICON_BUTTON_REQUIRED, TABS_REQUIRED, TAB_REQUIRED, TAB_LIST_REQUIRED, TAB_PANEL_REQUIRED, TAB_PANELS_REQUIRED, ICON_TAB_REQUIRED, TABS_VERTICAL_REQUIRED, TAB_LIST_VERTICAL_REQUIRED, TABS_SKELETON_REQUIRED, CONTENT_SWITCHER_REQUIRED, SWITCH_REQUIRED, ICON_SWITCH_REQUIRED, MENU_REQUIRED, SKIP_TO_CONTENT_REQUIRED, MENU_BUTTON_REQUIRED, MENU_ITEM_REQUIRED, MENU_ITEM_DIVIDER_REQUIRED, MENU_ITEM_GROUP_REQUIRED, MENU_ITEM_RADIO_GROUP_REQUIRED, MENU_ITEM_SELECTABLE_REQUIRED, OVERFLOW_MENU_REQUIRED, OVERFLOW_MENU_ITEM_REQUIRED, MODAL_REQUIRED, COMPOSED_MODAL_REQUIRED, TOAST_NOTIFICATION_REQUIRED, INLINE_NOTIFICATION_REQUIRED, ACTIONABLE_NOTIFICATION_REQUIRED, CALLOUT_REQUIRED, BREADCRUMB_REQUIRED, BREADCRUMB_SKELETON_REQUIRED, ASPECT_RATIO_REQUIRED, DIVIDER_REQUIRED, ICON_SKELETON_REQUIRED, LINK_REQUIRED, SKELETON_ICON_REQUIRED, SKELETON_PLACEHOLDER_REQUIRED, SKELETON_TEXT_REQUIRED, BUTTON_SET_REQUIRED, BUTTON_SKELETON_REQUIRED, COMBO_BUTTON_REQUIRED, DANGER_BUTTON_REQUIRED, PRIMARY_BUTTON_REQUIRED, SECONDARY_BUTTON_REQUIRED, DISMISSIBLE_TAG_REQUIRED, OPERATIONAL_TAG_REQUIRED, SELECTABLE_TAG_REQUIRED, TAG_SKELETON_REQUIRED, LOADING_REQUIRED, INLINE_LOADING_REQUIRED, PROGRESS_INDICATOR_REQUIRED, PROGRESS_STEP_REQUIRED, PROGRESS_INDICATOR_SKELETON_REQUIRED, FORM_REQUIRED, FORM_GROUP_REQUIRED, FORM_ITEM_REQUIRED, FORM_LABEL_REQUIRED, HEADING_REQUIRED, SECTION_REQUIRED, HSTACK_REQUIRED, STACK_REQUIRED, VSTACK_REQUIRED, TOGGLE_SKELETON_REQUIRED, LAYER_REQUIRED, PASSWORD_INPUT_REQUIRED, TEXT_INPUT_SKELETON_REQUIRED, TEXT_AREA_SKELETON_REQUIRED, TIME_PICKER_REQUIRED, TIME_PICKER_SELECT_REQUIRED, NUMBER_INPUT_REQUIRED, NUMBER_INPUT_SKELETON_REQUIRED, SEARCH_REQUIRED, EXPANDABLE_SEARCH_REQUIRED, SEARCH_SKELETON_REQUIRED, CHECKBOX_SKELETON_REQUIRED, RADIO_BUTTON_SKELETON_REQUIRED, CHECKBOX_GROUP_REQUIRED, RADIO_BUTTON_GROUP_REQUIRED, SLIDER_REQUIRED, SLIDER_SKELETON_REQUIRED, SELECT_SKELETON_REQUIRED, DROPDOWN_SKELETON_REQUIRED, MULTI_SELECT_REQUIRED, FILTERABLE_MULTI_SELECT_REQUIRED, SELECT_ITEM_REQUIRED, SELECT_ITEM_GROUP_REQUIRED, COMBO_BOX_REQUIRED, FAB_REQUIRED, POPOVER_REQUIRED, POPOVER_CONTENT_REQUIRED, DEFINITION_TOOLTIP_REQUIRED, TOGGLETIP_REQUIRED, TOGGLETIP_LABEL_REQUIRED, TOGGLETIP_BUTTON_REQUIRED, TOGGLETIP_CONTENT_REQUIRED, TOGGLETIP_ACTIONS_REQUIRED, TAG_SET_REQUIRED, COPY_BUTTON_REQUIRED, ACCORDION_REQUIRED, ACCORDION_ITEM_REQUIRED, ACCORDION_SKELETON_REQUIRED, TEXT_LIST_REQUIRED, CONTAINED_LIST_REQUIRED, TILE_REQUIRED, CLICKABLE_TILE_REQUIRED, SELECTABLE_TILE_REQUIRED, EXPANDABLE_TILE_REQUIRED, RADIO_TILE_REQUIRED, TILE_GROUP_REQUIRED, PAGINATION_REQUIRED, PAGINATION_NAV_REQUIRED, PAGINATION_SKELETON_REQUIRED, GRID_REQUIRED, ROW_REQUIRED, COLUMN_REQUIRED, TEARSHEET_REQUIRED, DATE_PICKER_SKELETON_REQUIRED, DATE_PICKER_REQUIRED, DATE_PICKER_INPUT_REQUIRED, FILENAME_REQUIRED, FILE_UPLOADER_REQUIRED, FILE_UPLOADER_BUTTON_REQUIRED, FILE_UPLOADER_DROP_CONTAINER_REQUIRED, FILE_UPLOADER_ITEM_REQUIRED, FILE_UPLOADER_SKELETON_REQUIRED);
+export const REQUIRED_TOKENS = join(CONTEXT_TOKENS, ICON_REQUIRED, TEXT_REQUIRED, BUTTON_REQUIRED, CHECKBOX_REQUIRED, TEXT_INPUT_REQUIRED, TEXT_AREA_REQUIRED, SELECT_REQUIRED, DROPDOWN_REQUIRED, TAG_REQUIRED, PROGRESS_BAR_REQUIRED, RADIO_BUTTON_REQUIRED, TOGGLE_REQUIRED, TOOLTIP_REQUIRED, ICON_BUTTON_REQUIRED, TABS_REQUIRED, TAB_REQUIRED, TAB_LIST_REQUIRED, TAB_PANEL_REQUIRED, TAB_PANELS_REQUIRED, ICON_TAB_REQUIRED, TABS_VERTICAL_REQUIRED, TAB_LIST_VERTICAL_REQUIRED, TABS_SKELETON_REQUIRED, CONTENT_SWITCHER_REQUIRED, SWITCH_REQUIRED, ICON_SWITCH_REQUIRED, MENU_REQUIRED, SKIP_TO_CONTENT_REQUIRED, MENU_BUTTON_REQUIRED, MENU_ITEM_REQUIRED, MENU_ITEM_DIVIDER_REQUIRED, MENU_ITEM_GROUP_REQUIRED, MENU_ITEM_RADIO_GROUP_REQUIRED, MENU_ITEM_SELECTABLE_REQUIRED, OVERFLOW_MENU_REQUIRED, OVERFLOW_MENU_ITEM_REQUIRED, MODAL_REQUIRED, COMPOSED_MODAL_REQUIRED, TOAST_NOTIFICATION_REQUIRED, INLINE_NOTIFICATION_REQUIRED, ACTIONABLE_NOTIFICATION_REQUIRED, CALLOUT_REQUIRED, BREADCRUMB_REQUIRED, BREADCRUMB_SKELETON_REQUIRED, ASPECT_RATIO_REQUIRED, DIVIDER_REQUIRED, ICON_SKELETON_REQUIRED, LINK_REQUIRED, SKELETON_ICON_REQUIRED, SKELETON_PLACEHOLDER_REQUIRED, SKELETON_TEXT_REQUIRED, BUTTON_SET_REQUIRED, BUTTON_SKELETON_REQUIRED, COMBO_BUTTON_REQUIRED, DANGER_BUTTON_REQUIRED, PRIMARY_BUTTON_REQUIRED, SECONDARY_BUTTON_REQUIRED, DISMISSIBLE_TAG_REQUIRED, OPERATIONAL_TAG_REQUIRED, SELECTABLE_TAG_REQUIRED, TAG_SKELETON_REQUIRED, LOADING_REQUIRED, INLINE_LOADING_REQUIRED, PROGRESS_INDICATOR_REQUIRED, PROGRESS_STEP_REQUIRED, PROGRESS_INDICATOR_SKELETON_REQUIRED, FORM_REQUIRED, FORM_GROUP_REQUIRED, FORM_ITEM_REQUIRED, FORM_LABEL_REQUIRED, HEADING_REQUIRED, SECTION_REQUIRED, HSTACK_REQUIRED, STACK_REQUIRED, VSTACK_REQUIRED, TOGGLE_SKELETON_REQUIRED, LAYER_REQUIRED, PASSWORD_INPUT_REQUIRED, TEXT_INPUT_SKELETON_REQUIRED, TEXT_AREA_SKELETON_REQUIRED, TIME_PICKER_REQUIRED, TIME_PICKER_SELECT_REQUIRED, NUMBER_INPUT_REQUIRED, NUMBER_INPUT_SKELETON_REQUIRED, SEARCH_REQUIRED, EXPANDABLE_SEARCH_REQUIRED, SEARCH_SKELETON_REQUIRED, CHECKBOX_SKELETON_REQUIRED, RADIO_BUTTON_SKELETON_REQUIRED, CHECKBOX_GROUP_REQUIRED, RADIO_BUTTON_GROUP_REQUIRED, SLIDER_REQUIRED, SLIDER_SKELETON_REQUIRED, SELECT_SKELETON_REQUIRED, DROPDOWN_SKELETON_REQUIRED, MULTI_SELECT_REQUIRED, FILTERABLE_MULTI_SELECT_REQUIRED, SELECT_ITEM_REQUIRED, SELECT_ITEM_GROUP_REQUIRED, COMBO_BOX_REQUIRED, FAB_REQUIRED, POPOVER_REQUIRED, POPOVER_CONTENT_REQUIRED, DEFINITION_TOOLTIP_REQUIRED, TOGGLETIP_REQUIRED, TOGGLETIP_LABEL_REQUIRED, TOGGLETIP_BUTTON_REQUIRED, TOGGLETIP_CONTENT_REQUIRED, TOGGLETIP_ACTIONS_REQUIRED, TAG_SET_REQUIRED, COPY_BUTTON_REQUIRED, ACCORDION_REQUIRED, ACCORDION_ITEM_REQUIRED, ACCORDION_SKELETON_REQUIRED, TEXT_LIST_REQUIRED, CONTAINED_LIST_REQUIRED, TILE_REQUIRED, CLICKABLE_TILE_REQUIRED, SELECTABLE_TILE_REQUIRED, EXPANDABLE_TILE_REQUIRED, RADIO_TILE_REQUIRED, TILE_GROUP_REQUIRED, PAGINATION_REQUIRED, PAGINATION_NAV_REQUIRED, PAGINATION_SKELETON_REQUIRED, GRID_REQUIRED, ROW_REQUIRED, COLUMN_REQUIRED, TEARSHEET_REQUIRED, DATE_PICKER_SKELETON_REQUIRED, DATE_PICKER_REQUIRED, DATE_PICKER_INPUT_REQUIRED, FILENAME_REQUIRED, FILE_UPLOADER_REQUIRED, FILE_UPLOADER_BUTTON_REQUIRED, FILE_UPLOADER_DROP_CONTAINER_REQUIRED, FILE_UPLOADER_ITEM_REQUIRED, FILE_UPLOADER_SKELETON_REQUIRED, HEADER_REQUIRED, HEADER_CONTAINER_REQUIRED, HEADER_NAME_REQUIRED, HEADER_NAVIGATION_REQUIRED, HEADER_MENU_REQUIRED, HEADER_MENU_ITEM_REQUIRED, HEADER_MENU_BUTTON_REQUIRED, HEADER_GLOBAL_BAR_REQUIRED, HEADER_GLOBAL_ACTION_REQUIRED, HEADER_PANEL_REQUIRED, HEADER_SIDE_NAV_ITEMS_REQUIRED, CONTENT_REQUIRED, SIDE_NAV_REQUIRED, SIDE_NAV_ITEMS_REQUIRED, SIDE_NAV_ITEM_REQUIRED, SIDE_NAV_LINK_REQUIRED, SIDE_NAV_LINK_TEXT_REQUIRED, SIDE_NAV_ICON_REQUIRED, SIDE_NAV_MENU_REQUIRED, SIDE_NAV_MENU_ITEM_REQUIRED, SIDE_NAV_DIVIDER_REQUIRED, SIDE_NAV_HEADER_REQUIRED, SIDE_NAV_DETAILS_REQUIRED, SIDE_NAV_FOOTER_REQUIRED, STRUCTURED_LIST_WRAPPER_REQUIRED, STRUCTURED_LIST_HEAD_REQUIRED, STRUCTURED_LIST_BODY_REQUIRED, STRUCTURED_LIST_ROW_REQUIRED, STRUCTURED_LIST_CELL_REQUIRED, STRUCTURED_LIST_INPUT_REQUIRED, STRUCTURED_LIST_SKELETON_REQUIRED);
 
 export const SUPPORTED_TOKENS = join(REQUIRED_TOKENS, ICON_SUPPORTED, TEXT_SUPPORTED, VIEW_SUPPORTED, FIELD_SURFACES, TAG_SUPPORTED);
 
-export const REQUIRED_ICONS = Object.freeze(['checked_indicator', 'mixed_indicator', 'invalid', 'dropdown_indicator', 'checkmark_filled', 'error_filled', 'switch_checked_indicator', 'selected_indicator', 'close', 'information_filled', 'info', 'warning_filled', 'chevron_down', 'warning', 'incomplete', 'checkmark_outline', 'circle_dash', 'checkbox', 'checkbox_unchecked', 'search', 'subtract', 'add', 'visibility_on', 'visibility_off']);
+export const REQUIRED_ICONS = Object.freeze(['checked_indicator', 'mixed_indicator', 'invalid', 'dropdown_indicator', 'checkmark_filled', 'error_filled', 'switch_checked_indicator', 'selected_indicator', 'close', 'information_filled', 'info', 'warning_filled', 'chevron_down', 'warning', 'incomplete', 'checkmark_outline', 'circle_dash', 'checkbox', 'checkbox_unchecked', 'search', 'subtract', 'add', 'visibility_on', 'visibility_off', 'menu', 'chevron_right', 'radio_button', 'radio_button_checked']);

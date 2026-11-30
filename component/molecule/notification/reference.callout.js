@@ -6,6 +6,11 @@
 
 export default Object.freeze({
   kind: 'render-web',
+  // The callout is an actionable band: below md it wraps at 288 with its
+  // details and action inset (`Notification.tsx:1342-1348`,
+  // `notification/_actionable-notification.scss:44-58,327-337,405-416`):
+  // the narrow set draws a 320 body in a 375 window
+  narrow: Object.freeze({ window: 375, width: 320 }),
   interactions: Object.freeze(['hover', 'focus', 'pressed']),
   mount: function (React, upstream, props) {
     return React.createElement(upstream.Callout, {
@@ -24,11 +29,13 @@ export default Object.freeze({
       name: 'action',
       upstream: '.cds--actionable-notification__action-button, .cds--callout__action-button, [role="button"]',
       ours: '[role="button"]',
-      states: Object.freeze(['info', 'warning', 'infoLow', 'warningLow', 'errorMapped'])
+      states: Object.freeze(['info', 'warning', 'infoLow', 'warningLow', 'errorMapped', 'short'])
     })
   ]),
+  // The band's size and the action's place are compared: where the action
+  // stands (beside the text, under it, at which end) is the narrow rule
   parts: Object.freeze({
-    container: Object.freeze({ upstream: '.cds--callout, .cds--actionable-notification', ours: '[role="list"] > div, div', measure: 'box', compare: ['minHeight', 'backgroundColor', 'borderLeftWidth', 'borderLeftColor'] }),
-    action: Object.freeze({ upstream: '.cds--actionable-notification__action-button, .cds--callout__action-button', ours: '[role="button"]', measure: 'box', optional: true, compare: ['height', 'marginLeft', 'marginBottom', 'backgroundColor', 'color'] })
+    container: Object.freeze({ upstream: '.cds--callout, .cds--actionable-notification', ours: '[role="list"] > div, div', measure: 'box', compare: ['x', 'y', 'width', 'height', 'minHeight', 'backgroundColor', 'borderLeftWidth', 'borderLeftColor'] }),
+    action: Object.freeze({ upstream: '.cds--actionable-notification__action-button, .cds--callout__action-button', ours: '[role="button"]', measure: 'box', optional: true, compare: ['x', 'y', 'width', 'height', 'marginLeft', 'marginBottom', 'backgroundColor', 'color'] })
   })
 });

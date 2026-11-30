@@ -5,7 +5,14 @@
 // and pressed must match the reference part for part (`harness/fidelity.js`:
 // geometry, type, colors with their opacity, sampled paint, and the ring
 // and shadow pixels at the anchor part), and stay within the row's
-// diff_budget perceptually. No expected gap is set aside: a difference is a
+// diff_budget perceptually. A reference with `narrow` ({ window, width })
+// runs the `narrow` set too: both pages in that window, each body at that
+// width, for a rule read from the window; one with `narrowOnly` is drawn
+// in that window only, and its primary set asserts that neither side draws
+// those parts. The narrow set opens the showcase
+// with the form variants off (`adaptive=fixed`, decision 62): it compares the
+// window rule alone; the form class's target floor and pitch are the
+// structural gate's. No expected gap is set aside: a difference is a
 // template, component or harness defect. A masked omission (`second.omit`,
 // proven undrawn upstream by its probe) is left out of the pixels, and a
 // mask that would cover the anchor part fails.
@@ -13,7 +20,7 @@
 import { expect, test } from '@playwright/test';
 
 import { discoverComponents, getRoster } from '../scripts/lib/components.js';
-import { SCHEMES, runFidelity } from './harness/fidelity.js';
+import { SCHEMES, drawnOutsideNarrow, runFidelity } from './harness/fidelity.js';
 import { explainDisagreements, explainBudgetLines } from './harness/expected-gaps.js';
 import { readFileSync } from 'node:fs';
 
@@ -37,7 +44,7 @@ const NO_PRIMARY = new Set(getRoster().rows.filter(function (row) {
 test.describe('fidelity', function () {
 
   for (const component of components) {
-    const sets = ['primary'];
+    const sets = component.reference.narrow ? ['primary', 'narrow'] : ['primary'];
     for (const set of sets) {
       for (const scheme of SCHEMES) {
         test(component.name + ' / ' + set + ' / ' + scheme + ': matches the reference in every state', async function ({ page }) {
@@ -47,7 +54,17 @@ test.describe('fidelity', function () {
             test.skip();
             return;
           }
-          const run = await runFidelity(page, component, set, scheme);
+          // A reference drawn in its narrow window only (`narrowOnly`): the
+          // wide window drives no interaction, asserts that neither side draws
+          // those parts and compares the rest
+          const narrowOnly = Array.isArray(component.reference.narrowOnly) && set === 'primary' ? component.reference.narrowOnly : null;
+          const run = await runFidelity(page, narrowOnly === null ? component : Object.assign({}, component, { reference: Object.assign({}, component.reference, { interactions: [] }) }), set, scheme);
+          if (narrowOnly !== null) {
+            expect(drawnOutsideNarrow(component.reference, run.ours, 'ours').concat(drawnOutsideNarrow(component.reference, run.upstream, 'upstream')), component.name + ': parts drawn outside the narrow window').toEqual([]);
+            run.lines = run.lines.filter(function (line) {
+              return narrowOnly.indexOf(line.split(' / ')[1]) === -1;
+            });
+          }
           if (run.errors.length > 0 || run.lines.length > 0 ||
               Object.values(run.perceptual).some(value => value > BUDGET[component.name])) {
             await test.info().attach('fidelity-parts', {
@@ -65,7 +82,7 @@ test.describe('fidelity', function () {
             }
           }
           expect(run.errors, 'render errors').toEqual([]);
-          const gate = explainDisagreements(run.lines, GAPS, component.name, 'fidelity');
+          const gate = explainDisagreements(run.lines, GAPS, component.name, 'fidelity', set);
           if (gate.explained.length > 0) {
             test.info().annotations.push({ type: 'fidelity', description: component.name + ': ' + gate.explained.length + ' disagreement(s) covered by expected gaps' });
           }
@@ -76,7 +93,7 @@ test.describe('fidelity', function () {
           }).map(function (key) {
             return key + ': ' + run.perceptual[key] + '% > ' + BUDGET[component.name] + '%';
           });
-          const budgetGate = explainBudgetLines(over, GAPS, component.name, 'fidelity');
+          const budgetGate = explainBudgetLines(over, GAPS, component.name, 'fidelity', set);
           expect(budgetGate.stale.map(function (gap) { return gap.part + ' / ' + gap.property + ' (' + gap.request + ')'; }), component.name + ': expected gaps no longer reproduce; remove them').toEqual([]);
           expect(budgetGate.unexplained, component.name + ' states over the diff budget').toEqual([]);
         });

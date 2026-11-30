@@ -28,7 +28,7 @@ import { decode } from './pixels.js';
 
 export const INTERACTIONS = Object.freeze(['hover', 'focus', 'pressed']);
 export const SCHEMES = Object.freeze(['light', 'dark']);
-export const TEMPLATE = Object.freeze({ primary: 'carbon' });
+export const TEMPLATE = Object.freeze({ primary: 'carbon', narrow: 'carbon' });
 
 // Pixels around each cell body in a screenshot: wide enough for the widest ring (a 44px circle around an 18px box)
 const MARGIN = 20;
@@ -426,8 +426,15 @@ async function collect (page, component, reference, side, masks) {
       });
     }
   }
+  // A state that draws none of the parts at rest in this window (a toggle
+  // a breakpoint hides) has no target to drive, unless the sample declares
+  // it hidden at rest (shown by its interaction); its rest read is still
+  // compared, so a part one side draws and the other does not fails there
   const enabled = component.sample.filter(function (entry) {
-    return !(entry.props && entry.props.disabled === true) && rest[entry.label] !== undefined;
+    const read = rest[entry.label];
+    return !(entry.props && entry.props.disabled === true) && read !== undefined && (entry.restHidden === true || Object.keys(read).some(function (name) {
+      return read[name] !== null && read[name].visible === true;
+    }));
   });
   // A reference may declare its own interaction list (an `open` pass clicks
   // the target and measures the opened popup)
@@ -505,6 +512,36 @@ async function collect (page, component, reference, side, masks) {
 
 
 /********************************************************************
+The parts a reference draws in its narrow window only (`narrowOnly`)
+that one side drew in the wide window, one line each.
+
+@param {Object} reference - The reference
+@param {Object} states    - { state: { part: measured } } of one side
+@param {String} side      - 'ours' or 'upstream'
+
+@return {Array} - Lines, empty when neither draws one
+*********************************************************************/
+export function drawnOutsideNarrow (reference, states, side) {
+
+  // The parts the wide window must not draw
+  const names = Array.isArray(reference.narrowOnly) ? reference.narrowOnly : [];
+
+  // Every drawn one, by state
+  const lines = [];
+  for (const label of Object.keys(states)) {
+    for (const name of names) {
+      const part = states[label] ? states[label][name] : null;
+      if (part && part.visible === true) {
+        lines.push(label + ' / ' + name + ': drawn on ' + side + ' in the wide window');
+      }
+    }
+  }
+  return lines;
+
+}
+
+
+/********************************************************************
 Run one row against one reference under one scheme.
 
 @param {Object} page      - Playwright page
@@ -518,13 +555,21 @@ export async function runFidelity (page, component, set, scheme) {
 
   const reference = component.reference;
   const masks = {};
+  // The narrow set opens both pages in the reference's narrow window, each
+  // body at the narrow width, so a rule read from the window (a breakpoint)
+  // draws on both sides. The showcase opens with the form variants off
+  // (decision 62): the reference has no form class
+  const narrow = set === 'narrow' ? reference.narrow : null;
+  if (narrow !== null) {
+    await page.setViewportSize({ width: narrow.window, height: 720 });
+  }
   const isoLabels = reference.isolate === true
     ? (component.sample || []).filter(function (s) { return s.cell !== false; }).map(function (s) { return s.label; })
     : [null];
   const status = { cells: 0, errors: [], unmeasured: [] };
   const upstream = {};
   for (const isoLabel of isoLabels) {
-    const ref = await openReference(page, component.name, set, scheme, isoLabel);
+    const ref = await openReference(page, component.name, set, scheme, isoLabel, narrow === null ? undefined : narrow.width);
     status.cells += ref.cells;
     status.errors.push.apply(status.errors, ref.errors);
     status.unmeasured.push.apply(status.unmeasured, ref.unmeasured || []);
@@ -539,7 +584,7 @@ export async function runFidelity (page, component, set, scheme) {
       }
     }
   }
-  const opened = await openShowcase(page, TEMPLATE[set], component.name, { measure: true, scheme: scheme, hosted: false });
+  const opened = await openShowcase(page, TEMPLATE[set], component.name, { measure: true, scheme: scheme, hosted: false, width: narrow === null ? undefined : narrow.width, adaptive: narrow === null ? undefined : 'fixed' });
   const ours = await collect(page, component, reference, 'ours', masks);
   const anchor = ANCHOR[component.name];
   // An additional target's interaction keys anchor their own painted
@@ -557,7 +602,11 @@ export async function runFidelity (page, component, set, scheme) {
       (state.includes(' @') && ringParts.includes(part) && RING_BORDER.includes(property)) ||
       (property === 'color' && o.ink !== undefined && u.ink !== undefined);
   };
-  const lines = findDisagreements(ours.states, upstream.states, reference.parts, ['paint', 'ink'], skip);
+  // FIDELITY_GEOMETRY set, every part is compared on its box as well, whatever
+  // its `compare` list leaves out: the census of the lists that name no
+  // geometry (`fixtures/reference-geometry-legacy.json`), never a gate run
+  const extra = process.env.FIDELITY_GEOMETRY !== undefined ? ['paint', 'ink', 'x', 'y', 'width', 'height'] : ['paint', 'ink'];
+  const lines = findDisagreements(ours.states, upstream.states, reference.parts, extra, skip);
   for (const failure of ours.failures.concat(upstream.failures)) {
     lines.push(failure);
   }
@@ -648,7 +697,8 @@ export async function runFidelity (page, component, set, scheme) {
     // FIDELITY_DIFF_DUMP set, dump the compared pair, their full-resolution
     // diff and the frame the part boxes map through for scripts/diff-probe.js
     if (process.env.FIDELITY_DIFF_DUMP !== undefined) {
-      const dir = join(process.env.FIDELITY_DIFF_DUMP, component.name, scheme, key.replace(/[^\w .@-]+/g, '_'));
+      // A set other than the primary dumps beside it, never over its states
+      const dir = join(process.env.FIDELITY_DIFF_DUMP, component.name, set === 'primary' ? scheme : set + '-' + scheme, key.replace(/[^\w .@-]+/g, '_'));
       mkdirSync(dir, { recursive: true });
       writeFileSync(join(dir, 'ours.png'), a);
       writeFileSync(join(dir, 'upstream.png'), b);

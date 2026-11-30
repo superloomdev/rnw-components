@@ -5,7 +5,9 @@
 // and the focus trap come from the focus-trap behavior; outside press
 // closes only a passive tearsheet (no actions); `onClose` returning
 // `false` vetoes the close. The container insets read the tearsheet cells
-// of the layer space it covers (D23/D24: no breakpoint read). It enters
+// of the layer space it covers; below `breakpoint.md` it spans that space
+// at full height, read from the window as the reference does
+// (`Tearsheet/_tearsheet.scss:298-302,469-477`; plan 0162 E13). It enters
 // from `min(0.95 x layer height, tearsheet_enter_offset)` below over
 // `motion.duration_moderate_02` (reduced motion and the measurement mode
 // draw it at rest). Hosted open tearsheets form one stack: at most 3
@@ -31,7 +33,7 @@ export default function Tearsheet (ctx) {
   const React = ctx.React;
   const Utils = ctx.Utils;
   const { Pressable, Text, View } = ctx.ReactNative;
-  const { useA11yId, useFocusTrap, useLayerSpace, useOverlay, useReducedMotion, useViewportLayer } = ctx.behaviors;
+  const { useA11yId, useFocusTrap, useLayerSpace, useOverlay, useReducedMotion, useViewportLayer, useViewportSize } = ctx.behaviors;
 
 
   /********************************************************************
@@ -50,6 +52,7 @@ export default function Tearsheet (ctx) {
       actionPaddingBottom: ctx.metric('Tearsheet', 'actionPaddingBottom'),
       actionPaddingTop: ctx.metric('Tearsheet', 'actionPaddingTop'),
       borderWidth: ctx.metric('Tearsheet', 'borderWidth'),
+      bpMd: ctx.metric('Tearsheet', 'bpMd'),
       closeIconSize: ctx.metric('Tearsheet', 'closeIconSize'),
       closeSize: ctx.metric('Tearsheet', 'closeSize'),
       descriptionGap: ctx.metric('Tearsheet', 'descriptionGap'),
@@ -95,22 +98,30 @@ export default function Tearsheet (ctx) {
       }
     };
 
+    // The container's box inside the layer space: the inline inset off
+    // each side, the top inset off the top, anchored to the bottom
+    // Below md the wide container spans the space (`_tearsheet.scss:288-302`
+    // inline-size 100 % until `breakpoint(md)`) at full height (`:469-472`
+    // max-block-size 100 %); an unknown window is not narrow
+    const space = useLayerSpace();
+    const viewportWidth = useViewportSize().width;
+    const narrow = viewportWidth > 0 && viewportWidth < metrics.bpMd;
+    const measured = Utils.isNumber(space.width) && space.width > 0 && Utils.isNumber(space.height) && space.height > 0;
+
     // Escape, the tab wrap and the focus memory live in the trap
     // behavior; the open focus lands on the close button when drawn,
-    // else the first action button (upstream's claimFocus order)
+    // else the first action button (upstream's claimFocus order), once
+    // the box has its width: a focus on a clipped action scrolls the body
+    // as upstream's does, which a box not yet sized cannot
     const trap = useFocusTrap({
+      active: measured,
       finalFocusRef: props.returnFocusRef,
       initialFocusRef: hasClose ? closeRef : firstActionRef,
       isOpen: open,
       onClose: requestClose
     });
-
-    // The container's box inside the layer space: the inline inset off
-    // each side, the top inset off the top, anchored to the bottom
-    const space = useLayerSpace();
-    const measured = Utils.isNumber(space.width) && space.width > 0 && Utils.isNumber(space.height) && space.height > 0;
-    const insetTop = props.verticalPosition === 'lower' ? metrics.insetTopLower : metrics.insetTop;
-    const boxWidth = measured ? space.width - 2 * metrics.insetInline : undefined;
+    const insetTop = narrow ? 0 : props.verticalPosition === 'lower' ? metrics.insetTopLower : metrics.insetTop;
+    const boxWidth = measured ? space.width - 2 * (narrow ? 0 : metrics.insetInline) : undefined;
     const boxHeight = measured ? space.height - insetTop : undefined;
     const innerWidth = Utils.isNumber(boxWidth) ? boxWidth - 2 * metrics.borderWidth : undefined;
 
@@ -127,6 +138,17 @@ export default function Tearsheet (ctx) {
       ? innerWidth - (influencerLeft ? influencerWidth + metrics.dividerWidth : 0)
       : undefined;
     const seatWidth = Utils.isNumber(rowWidth) ? Math.min(rowWidth * 0.25, metrics.actionMaxWidth) : metrics.actionMaxWidth;
+    // Each action button's min-content width, as it reports it
+    const [floors, setFloors] = React.useState({});
+    // The action set's floor: the row's, once every action button has measured
+    const measuredAll = !Utils.isEmptyArray(actions) && actions.every(function (action, i) {
+      return Utils.isNumber(floors[i]);
+    });
+    const rowFloor = measuredAll
+      ? actions.reduce(function (sum, action, i) {
+        return sum + floors[i];
+      }, 0)
+      : undefined;
 
     // The enter motion: from the enter offset below to rest; reduced
     // motion and the measurement mode draw it at rest
@@ -187,11 +209,13 @@ export default function Tearsheet (ctx) {
         type: 'tearsheet_heading'
       }, props.title)));
     }
+    // The description is its text's width up to its cap, as upstream's
+    // `inline-flex` box is (`Tearsheet/_tearsheet.scss:385-394`)
     if (Utils.isString(props.description)) {
       headerChildren.push(React.createElement(Text, {
         dataSet: { part: 'description' },
         key: 'description',
-        style: [ctx.typeStyle('tearsheet_description'), { color: ctx.color('dialog_heading'), marginTop: metrics.descriptionGap, maxWidth: String(metrics.descriptionMaxRatio * 100) + '%' }]
+        style: [ctx.typeStyle('tearsheet_description'), { alignSelf: 'flex-start', color: ctx.color('dialog_heading'), marginTop: metrics.descriptionGap, maxWidth: String((narrow ? 1 : metrics.descriptionMaxRatio) * 100) + '%' }]
       }, props.description));
     }
     if (props.navigation !== undefined && props.navigation !== null) {
@@ -224,7 +248,10 @@ export default function Tearsheet (ctx) {
         borderLeftWidth: influencerRight ? metrics.dividerWidth : 0,
         borderRightColor: influencerLeft ? ctx.color('tearsheet_divider') : undefined,
         borderRightWidth: influencerLeft ? metrics.dividerWidth : 0,
-        width: influencerWidth + metrics.dividerWidth
+        // Below md the influencer takes its content's width (`:473-475`
+        // flex-basis auto), but the wide one, whose `flex-basis: 321px`
+        // comes after that rule (`:479-481`), keeps its width
+        width: narrow && props.influencerWidth !== 'wide' ? undefined : influencerWidth + metrics.dividerWidth
       }
     }, nodeOf(props.influencer, 'influencer'));
 
@@ -232,19 +259,31 @@ export default function Tearsheet (ctx) {
     // rule under main only; buttons right-aligned, a ghost grows left.
     // Each seat is the action height cell tall and the filling button
     // stretches to it, as upstream sizes the action button itself
+    // A seat is never narrower than its button's min-content width, as
+    // upstream's flex item under its min-content minimum
+    // (`ActionSet/_action-set.scss:94-113`): the label wraps above it
     const buttons = actions.map(function (action, i) {
       const ghost = (action && action.kind) === 'ghost';
+      const floor = Utils.isNumber(floors[i]) ? floors[i] : undefined;
       return React.createElement(View, {
         key: 'action-' + i,
         style: ghost
-          ? { flexBasis: '50%', flexGrow: 1, flexShrink: 1, minHeight: metrics.actionHeight }
-          : { flexBasis: seatWidth, flexGrow: 0, flexShrink: 1, maxWidth: metrics.actionMaxWidth, minHeight: metrics.actionHeight }
+          ? { flexBasis: '50%', flexGrow: 1, flexShrink: 1, minHeight: metrics.actionHeight, minWidth: floor }
+          : { flexBasis: seatWidth, flexGrow: 0, flexShrink: 1, maxWidth: metrics.actionMaxWidth, minHeight: metrics.actionHeight, minWidth: floor }
       },
       React.createElement(ctx.Registry.Button, {
         buttonRef: i === 0 ? firstActionRef : undefined,
         disabled: action && action.disabled === true,
         fill: true,
         kind: (action && action.kind) || 'primary',
+        // Upstream centers the label between the paddings
+        // (`ActionSet/_action-set.scss:26-29`)
+        labelCentered: true,
+        onMinContentWidth: function (width) {
+          setFloors(function (previous) {
+            return previous[i] === width ? previous : Object.assign({}, previous, { [i]: width });
+          });
+        },
         onPress: function () {
           if (action && typeof action.onPress === 'function') {
             action.onPress();
@@ -255,8 +294,13 @@ export default function Tearsheet (ctx) {
         size: '2xl'
       }, action && action.label));
     });
+    // The set is never narrower than its buttons' min-content widths, and
+    // the container clips it, as upstream's inline-flex set inside its
+    // `overflow-x: auto` container (`_tearsheet.scss:552-567`): a set wider
+    // than main adds nothing to the body's scroll width
     const actionRow = Utils.isEmptyArray(actions) ? null : React.createElement(View, {
-      dataSet: { part: 'buttonContainer' }
+      dataSet: { part: 'buttonContainer' },
+      style: { overflow: 'hidden' }
     },
     React.createElement(View, {
       dataSet: { part: 'buttonSet' },
@@ -265,7 +309,8 @@ export default function Tearsheet (ctx) {
         borderTopColor: ctx.color('tearsheet_divider'),
         borderTopWidth: metrics.dividerWidth,
         flexDirection: 'row',
-        justifyContent: 'flex-end'
+        justifyContent: 'flex-end',
+        minWidth: rowFloor
       }
     }, buttons));
 
@@ -288,14 +333,21 @@ export default function Tearsheet (ctx) {
     // right-positioned influencer inside it
     const main = React.createElement(View, {
       dataSet: { part: 'main' },
-      style: { backgroundColor: ctx.color('tearsheet_main_container'), flex: 1 }
+      // Main collapses as upstream's (`min-inline-size: 0`,
+      // `_tearsheet.scss:483-497`): beside the wide influencer below md it
+      // is 0 wide past the influencer, and the open focus on its clipped
+      // first action scrolls the body by the room left, as upstream's does
+      style: { backgroundColor: ctx.color('tearsheet_main_container'), flex: 1, minWidth: 0 }
     },
     React.createElement(View, {
       style: { flex: 1, flexDirection: 'row' }
     },
+    // The content clips what overflows it, as upstream's (`overflow: auto`,
+    // `_tearsheet.scss:510-514`): a collapsed main's text adds nothing to
+    // the body's scroll width
     React.createElement(View, {
       dataSet: { part: 'content' },
-      style: { flex: 1 }
+      style: { flex: 1, overflow: 'hidden' }
     }, nodeOf(props.children, 'children')),
     influencerRight ? influencer : null),
     actionRow);
@@ -303,7 +355,7 @@ export default function Tearsheet (ctx) {
     // The body row under the header: a left influencer beside main
     const body = React.createElement(View, {
       dataSet: { part: 'tearsheetBody' },
-      style: { flex: 1, flexDirection: 'row' }
+      style: { flex: 1, flexDirection: 'row', overflow: 'hidden' }
     }, influencerLeft ? influencer : null, main);
 
     // The container: insets off the layer space, bottom-anchored, the
@@ -323,7 +375,7 @@ export default function Tearsheet (ctx) {
         borderColor: ctx.color('dialog_border'),
         borderWidth: metrics.borderWidth,
         height: boxHeight === undefined ? undefined : Math.min(boxHeight + (level > 0 ? level * metrics.stackOffset : 0), boxHeight + 3 * metrics.stackOffset),
-        left: metrics.insetInline,
+        left: narrow ? 0 : metrics.insetInline,
         opacity: measured ? undefined : 0,
         outlineStyle: 'none',
         position: 'absolute',

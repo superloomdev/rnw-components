@@ -8,6 +8,10 @@
 
 export default Object.freeze({
   kind: 'render-web',
+  // Below md the band wraps at 288 with its details and action inset,
+  // read from the window (`notification/_inline-notification.scss:26-55,
+  // 272-286,306-319,400-413`): the narrow set draws a 320 body in a 375 window
+  narrow: Object.freeze({ window: 375, width: 320 }),
   interactions: Object.freeze(['hover', 'focus']),
   mount: function (React, upstream, props) {
     return React.createElement(upstream.InlineNotification, {
@@ -31,14 +35,16 @@ export default Object.freeze({
     })
   ]),
   parts: Object.freeze({
-    container: Object.freeze({ upstream: '.cds--inline-notification', ours: '[role="status"], [role="alert"], [role="log"]', measure: 'box', compare: ['minHeight', 'backgroundColor', 'borderLeftWidth', 'borderLeftColor', 'color'] }),
-    outline: Object.freeze({ upstream: '.cds--inline-notification', ours: '[role="status"], [role="alert"], [role="log"]', measure: 'box', optional: true, compare: ['boxShadow'] }),
-    details: Object.freeze({ upstream: '.cds--inline-notification__details', ours: '[role="status"] > div:first-child, [role="alert"] > div:first-child, [role="log"] > div:first-child', measure: 'box', compare: ['marginLeft', 'marginRight'] }),
-    icon: Object.freeze({ upstream: '.cds--inline-notification__icon', ours: '[role="status"] > div:first-child > div:first-child, [role="alert"] > div:first-child > div:first-child, [role="log"] > div:first-child > div:first-child', measure: 'box', compare: ['width', 'marginTop', 'marginRight', 'fill'] }),
-    textWrapper: Object.freeze({ upstream: '.cds--inline-notification__text-wrapper', ours: '[role="status"] > div:first-child > div:last-child, [role="alert"] > div:first-child > div:last-child, [role="log"] > div:first-child > div:last-child', measure: 'box', compare: ['paddingTop'] }),
+    container: Object.freeze({ upstream: '.cds--inline-notification', ours: '[role="status"], [role="alert"], [role="log"]', measure: 'box', compare: ['x', 'y', 'width', 'height', 'minHeight', 'backgroundColor', 'borderLeftWidth', 'borderLeftColor', 'color'] }),
+    outline: Object.freeze({ upstream: '.cds--inline-notification', ours: '[role="status"], [role="alert"], [role="log"]', measure: 'box', optional: true, compare: ['x', 'y', 'width', 'height', 'boxShadow'] }),
+    details: Object.freeze({ upstream: '.cds--inline-notification__details', ours: '[role="status"] > div:first-child, [role="alert"] > div:first-child, [role="log"] > div:first-child', measure: 'box', compare: ['x', 'y', 'width', 'height', 'marginLeft', 'marginRight'] }),
+    // Ours is the icon's column, stretched to the text beside it; its x, y
+    // and width are the glyph's, upstream's box is the 20 glyph alone
+    icon: Object.freeze({ upstream: '.cds--inline-notification__icon', ours: '[role="status"] > div:first-child > div:first-child, [role="alert"] > div:first-child > div:first-child, [role="log"] > div:first-child > div:first-child', measure: 'box', compare: ['x', 'y', 'width', 'marginTop', 'marginRight', 'fill'], except: ['height'] }),
+    textWrapper: Object.freeze({ upstream: '.cds--inline-notification__text-wrapper', ours: '[role="status"] > div:first-child > div:last-child, [role="alert"] > div:first-child > div:last-child, [role="log"] > div:first-child > div:last-child', measure: 'box', compare: ['x', 'y', 'width', 'height', 'paddingTop'] }),
     title: Object.freeze({ upstream: '.cds--inline-notification__title', ours: '[dir="auto"]:first-child', measure: 'text' }),
     subtitle: Object.freeze({ upstream: '.cds--inline-notification__subtitle', ours: '[dir="auto"]:last-child', measure: 'text', optional: true }),
-    close: Object.freeze({ upstream: '.cds--inline-notification__close-button', ours: '[role="status"] > div:last-child [role="button"], [role="alert"] > div:last-child [role="button"], [role="log"] > div:last-child [role="button"]', measure: 'box', optional: true, compare: ['width', 'height'] }),
-    closeIcon: Object.freeze({ upstream: '.cds--inline-notification__close-icon', ours: '[role="status"] > div:last-child [data-testid="icon-button-face"] svg, [role="alert"] > div:last-child [data-testid="icon-button-face"] svg, [role="log"] > div:last-child [data-testid="icon-button-face"] svg', measure: 'box', optional: true, compare: ['width', 'height', 'fill'] })
+    close: Object.freeze({ upstream: '.cds--inline-notification__close-button', ours: '[role="status"] > div:last-child [role="button"], [role="alert"] > div:last-child [role="button"], [role="log"] > div:last-child [role="button"]', measure: 'box', optional: true, compare: ['x', 'y', 'width', 'height'] }),
+    closeIcon: Object.freeze({ upstream: '.cds--inline-notification__close-icon', ours: '[role="status"] > div:last-child [data-testid="icon-button-face"] svg, [role="alert"] > div:last-child [data-testid="icon-button-face"] svg, [role="log"] > div:last-child [data-testid="icon-button-face"] svg', measure: 'box', optional: true, compare: ['x', 'y', 'width', 'height', 'fill'] })
   })
 });

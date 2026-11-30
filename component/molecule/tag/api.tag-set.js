@@ -12,13 +12,14 @@ export default Object.freeze({
     showAllTagsLabel: { type: 'string', required: false, description: 'The link that opens the all-tags dialog past ten hidden tags. Default `View all tags`.' },
     allTagsModalTitle: { type: 'string', required: false, description: 'The dialog\'s title. Default `All tags`.' },
     allTagsModalSearchLabel: { type: 'string', required: false, description: 'The dialog search field\'s label. Default `Search all tags`.' },
+    defaultAllTagsOpen: { type: 'boolean', required: false, description: 'Opens the all-tags dialog at mount, as a press of `showAllTagsLabel` does.' },
     testID: { type: 'string', required: false, description: 'Test identifier forwarded to the root.' }
   }),
   composition: Object.freeze({}),
   kinds: Object.freeze([]),
   variants: Object.freeze([]),
   tokens: Object.freeze([
-    'control.tag_set_gap', 'color.tooltip_label',
+    'control.tag_set_gap', 'control.tag_set_dialog_height_ratio', 'control.tag_set_dialog_max_height', 'color.tooltip_label',
     'color.link_label_inverse', 'color.link_label_inverse_hover', 'color.focus_ring_inverse',
     'spacing.spacing_05', 'type.body_compact_01', 'stacking.floating'
   ]),

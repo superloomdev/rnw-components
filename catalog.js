@@ -129,9 +129,9 @@ import ContainedListSample, { FRAME as ContainedListFrame } from './component/co
 import ContainedListItemSample from './component/composite/contained-list/sample.contained-list-item.js';
 import CardSample from './component/molecule/card/sample.card.js';
 import EmptyStateSample, { FRAME as EmptyStateFrame } from './component/molecule/empty-state/sample.empty-state.js';
-import ColumnSample from './component/molecule/grid/sample.column.js';
-import GridSample from './component/molecule/grid/sample.grid.js';
-import RowSample from './component/molecule/grid/sample.row.js';
+import ColumnSample, { FRAME as ColumnFrame } from './component/molecule/grid/sample.column.js';
+import GridSample, { FRAME as GridFrame } from './component/molecule/grid/sample.grid.js';
+import RowSample, { FRAME as RowFrame } from './component/molecule/grid/sample.row.js';
 import PaginationSample, { FRAME as PaginationFrame } from './component/molecule/pagination/sample.pagination.js';
 import PaginationNavSample from './component/molecule/pagination/sample.pagination-nav.js';
 import PaginationSkeletonSample from './component/molecule/pagination/sample.pagination-skeleton.js';
@@ -153,7 +153,38 @@ import FileUploaderSkeletonSample, { FRAME as FileUploaderSkeletonFrame } from '
 import PageHeaderSample, { FRAME as PageHeaderFrame } from './component/composite/page-header/sample.page-header.js';
 import TearsheetSample, { FRAME as TearsheetFrame } from './component/composite/tearsheet/sample.tearsheet.js';
 import TreeNodeSample from './component/composite/tree-view/sample.tree-node.js';
-import TreeViewSample from './component/composite/tree-view/sample.tree-view.js';
+import TreeViewSample, { FRAME as TreeViewFrame } from './component/composite/tree-view/sample.tree-view.js';
+import ContentSample, { FRAME as ContentFrame } from './component/composite/header/sample.content.js';
+import HeaderSample, { FRAME as HeaderFrame } from './component/composite/header/sample.header.js';
+import HeaderContainerSample, { FRAME as HeaderContainerFrame } from './component/composite/header/sample.header-container.js';
+import HeaderGlobalActionSample, { FRAME as HeaderGlobalActionFrame } from './component/composite/header/sample.header-global-action.js';
+import HeaderGlobalBarSample, { FRAME as HeaderGlobalBarFrame } from './component/composite/header/sample.header-global-bar.js';
+import HeaderMenuSample, { FRAME as HeaderMenuFrame } from './component/composite/header/sample.header-menu.js';
+import HeaderMenuButtonSample, { FRAME as HeaderMenuButtonFrame } from './component/composite/header/sample.header-menu-button.js';
+import HeaderMenuItemSample, { FRAME as HeaderMenuItemFrame } from './component/composite/header/sample.header-menu-item.js';
+import HeaderNameSample, { FRAME as HeaderNameFrame } from './component/composite/header/sample.header-name.js';
+import HeaderNavigationSample, { FRAME as HeaderNavigationFrame } from './component/composite/header/sample.header-navigation.js';
+import HeaderPanelSample, { FRAME as HeaderPanelFrame } from './component/composite/header/sample.header-panel.js';
+import HeaderSideNavItemsSample, { FRAME as HeaderSideNavItemsFrame } from './component/composite/header/sample.header-side-nav-items.js';
+import SideNavSample, { FRAME as SideNavFrame } from './component/composite/side-nav/sample.side-nav.js';
+import SideNavDetailsSample, { FRAME as SideNavDetailsFrame } from './component/composite/side-nav/sample.side-nav-details.js';
+import SideNavDividerSample, { FRAME as SideNavDividerFrame } from './component/composite/side-nav/sample.side-nav-divider.js';
+import SideNavFooterSample, { FRAME as SideNavFooterFrame } from './component/composite/side-nav/sample.side-nav-footer.js';
+import SideNavHeaderSample, { FRAME as SideNavHeaderFrame } from './component/composite/side-nav/sample.side-nav-header.js';
+import SideNavIconSample, { FRAME as SideNavIconFrame } from './component/composite/side-nav/sample.side-nav-icon.js';
+import SideNavItemSample, { FRAME as SideNavItemFrame } from './component/composite/side-nav/sample.side-nav-item.js';
+import SideNavItemsSample, { FRAME as SideNavItemsFrame } from './component/composite/side-nav/sample.side-nav-items.js';
+import SideNavLinkSample, { FRAME as SideNavLinkFrame } from './component/composite/side-nav/sample.side-nav-link.js';
+import SideNavLinkTextSample, { FRAME as SideNavLinkTextFrame } from './component/composite/side-nav/sample.side-nav-link-text.js';
+import SideNavMenuSample, { FRAME as SideNavMenuFrame } from './component/composite/side-nav/sample.side-nav-menu.js';
+import SideNavMenuItemSample, { FRAME as SideNavMenuItemFrame } from './component/composite/side-nav/sample.side-nav-menu-item.js';
+import StructuredListBodySample, { FRAME as StructuredListBodyFrame } from './component/composite/structured-list/sample.structured-list-body.js';
+import StructuredListCellSample, { FRAME as StructuredListCellFrame } from './component/composite/structured-list/sample.structured-list-cell.js';
+import StructuredListHeadSample, { FRAME as StructuredListHeadFrame } from './component/composite/structured-list/sample.structured-list-head.js';
+import StructuredListInputSample, { FRAME as StructuredListInputFrame } from './component/composite/structured-list/sample.structured-list-input.js';
+import StructuredListRowSample, { FRAME as StructuredListRowFrame } from './component/composite/structured-list/sample.structured-list-row.js';
+import StructuredListSkeletonSample, { FRAME as StructuredListSkeletonFrame } from './component/composite/structured-list/sample.structured-list-skeleton.js';
+import StructuredListWrapperSample, { FRAME as StructuredListWrapperFrame } from './component/composite/structured-list/sample.structured-list-wrapper.js';
 
 export const catalog = Object.freeze([
   Object.freeze({ name: 'Icon', family: 'Icon', tier: 'atom', platform: 'both', flags: Object.freeze(['no_reference', 'superloom_decision']), widget: null, frame: null, sample: IconSample }),
@@ -284,9 +315,9 @@ export const catalog = Object.freeze([
   Object.freeze({ name: 'ContainedListItem', family: 'ContainedList', tier: 'composite', platform: 'both', flags: Object.freeze(['requires_parent', 'no_reference']), widget: null, frame: null, sample: ContainedListItemSample }),
   Object.freeze({ name: 'Card', family: 'Card', tier: 'molecule', platform: 'both', flags: Object.freeze([]), widget: null, frame: null, sample: CardSample }),
   Object.freeze({ name: 'EmptyState', family: 'EmptyState', tier: 'molecule', platform: 'both', flags: Object.freeze([]), widget: null, frame: EmptyStateFrame, sample: EmptyStateSample }),
-  Object.freeze({ name: 'Column', family: 'Grid', tier: 'molecule', platform: 'both', flags: Object.freeze(['requires_parent', 'no_reference']), widget: null, frame: null, sample: ColumnSample }),
-  Object.freeze({ name: 'Grid', family: 'Grid', tier: 'molecule', platform: 'both', flags: Object.freeze([]), widget: null, frame: null, sample: GridSample }),
-  Object.freeze({ name: 'Row', family: 'Grid', tier: 'molecule', platform: 'both', flags: Object.freeze(['requires_parent']), widget: null, frame: null, sample: RowSample }),
+  Object.freeze({ name: 'Column', family: 'Grid', tier: 'molecule', platform: 'both', flags: Object.freeze(['requires_parent', 'no_reference']), widget: null, frame: ColumnFrame, sample: ColumnSample }),
+  Object.freeze({ name: 'Grid', family: 'Grid', tier: 'molecule', platform: 'both', flags: Object.freeze([]), widget: null, frame: GridFrame, sample: GridSample }),
+  Object.freeze({ name: 'Row', family: 'Grid', tier: 'molecule', platform: 'both', flags: Object.freeze(['requires_parent']), widget: null, frame: RowFrame, sample: RowSample }),
   Object.freeze({ name: 'Pagination', family: 'Pagination', tier: 'molecule', platform: 'both', flags: Object.freeze([]), widget: null, frame: PaginationFrame, sample: PaginationSample }),
   Object.freeze({ name: 'PaginationNav', family: 'Pagination', tier: 'molecule', platform: 'both', flags: Object.freeze([]), widget: null, frame: null, sample: PaginationNavSample }),
   Object.freeze({ name: 'PaginationSkeleton', family: 'Pagination', tier: 'molecule', platform: 'both', flags: Object.freeze([]), widget: null, frame: null, sample: PaginationSkeletonSample }),
@@ -308,5 +339,36 @@ export const catalog = Object.freeze([
   Object.freeze({ name: 'PageHeader', family: 'PageHeader', tier: 'composite', platform: 'both', flags: Object.freeze([]), widget: null, frame: PageHeaderFrame, sample: PageHeaderSample }),
   Object.freeze({ name: 'Tearsheet', family: 'Tearsheet', tier: 'composite', platform: 'both', flags: Object.freeze([]), widget: null, frame: TearsheetFrame, sample: TearsheetSample }),
   Object.freeze({ name: 'TreeNode', family: 'TreeView', tier: 'composite', platform: 'both', flags: Object.freeze(['requires_parent', 'no_reference']), widget: null, frame: null, sample: TreeNodeSample }),
-  Object.freeze({ name: 'TreeView', family: 'TreeView', tier: 'composite', platform: 'both', flags: Object.freeze([]), widget: null, frame: null, sample: TreeViewSample })
+  Object.freeze({ name: 'TreeView', family: 'TreeView', tier: 'composite', platform: 'both', flags: Object.freeze([]), widget: null, frame: TreeViewFrame, sample: TreeViewSample }),
+  Object.freeze({ name: 'Content', family: 'Header', tier: 'composite', platform: 'both', flags: Object.freeze([]), widget: null, frame: ContentFrame, sample: ContentSample }),
+  Object.freeze({ name: 'Header', family: 'Header', tier: 'composite', platform: 'both', flags: Object.freeze([]), widget: null, frame: HeaderFrame, sample: HeaderSample }),
+  Object.freeze({ name: 'HeaderContainer', family: 'Header', tier: 'composite', platform: 'both', flags: Object.freeze([]), widget: null, frame: HeaderContainerFrame, sample: HeaderContainerSample }),
+  Object.freeze({ name: 'HeaderGlobalAction', family: 'Header', tier: 'composite', platform: 'both', flags: Object.freeze(['requires_parent']), widget: null, frame: HeaderGlobalActionFrame, sample: HeaderGlobalActionSample }),
+  Object.freeze({ name: 'HeaderGlobalBar', family: 'Header', tier: 'composite', platform: 'both', flags: Object.freeze(['requires_parent']), widget: null, frame: HeaderGlobalBarFrame, sample: HeaderGlobalBarSample }),
+  Object.freeze({ name: 'HeaderMenu', family: 'Header', tier: 'composite', platform: 'both', flags: Object.freeze(['requires_parent']), widget: null, frame: HeaderMenuFrame, sample: HeaderMenuSample }),
+  Object.freeze({ name: 'HeaderMenuButton', family: 'Header', tier: 'composite', platform: 'both', flags: Object.freeze(['requires_parent']), widget: null, frame: HeaderMenuButtonFrame, sample: HeaderMenuButtonSample }),
+  Object.freeze({ name: 'HeaderMenuItem', family: 'Header', tier: 'composite', platform: 'both', flags: Object.freeze(['requires_parent']), widget: null, frame: HeaderMenuItemFrame, sample: HeaderMenuItemSample }),
+  Object.freeze({ name: 'HeaderName', family: 'Header', tier: 'composite', platform: 'both', flags: Object.freeze(['requires_parent']), widget: null, frame: HeaderNameFrame, sample: HeaderNameSample }),
+  Object.freeze({ name: 'HeaderNavigation', family: 'Header', tier: 'composite', platform: 'both', flags: Object.freeze(['requires_parent']), widget: null, frame: HeaderNavigationFrame, sample: HeaderNavigationSample }),
+  Object.freeze({ name: 'HeaderPanel', family: 'Header', tier: 'composite', platform: 'both', flags: Object.freeze(['requires_parent']), widget: null, frame: HeaderPanelFrame, sample: HeaderPanelSample }),
+  Object.freeze({ name: 'HeaderSideNavItems', family: 'Header', tier: 'composite', platform: 'both', flags: Object.freeze(['requires_parent']), widget: null, frame: HeaderSideNavItemsFrame, sample: HeaderSideNavItemsSample }),
+  Object.freeze({ name: 'SideNav', family: 'Navigation', tier: 'composite', platform: 'both', flags: Object.freeze([]), widget: null, frame: SideNavFrame, sample: SideNavSample }),
+  Object.freeze({ name: 'SideNavDetails', family: 'Navigation', tier: 'composite', platform: 'both', flags: Object.freeze(['no_reference', 'requires_parent']), widget: null, frame: SideNavDetailsFrame, sample: SideNavDetailsSample }),
+  Object.freeze({ name: 'SideNavDivider', family: 'Navigation', tier: 'composite', platform: 'both', flags: Object.freeze(['requires_parent']), widget: null, frame: SideNavDividerFrame, sample: SideNavDividerSample }),
+  Object.freeze({ name: 'SideNavFooter', family: 'Navigation', tier: 'composite', platform: 'both', flags: Object.freeze(['no_reference', 'requires_parent']), widget: null, frame: SideNavFooterFrame, sample: SideNavFooterSample }),
+  Object.freeze({ name: 'SideNavHeader', family: 'Navigation', tier: 'composite', platform: 'both', flags: Object.freeze(['no_reference', 'requires_parent']), widget: null, frame: SideNavHeaderFrame, sample: SideNavHeaderSample }),
+  Object.freeze({ name: 'SideNavIcon', family: 'Navigation', tier: 'composite', platform: 'both', flags: Object.freeze(['requires_parent']), widget: null, frame: SideNavIconFrame, sample: SideNavIconSample }),
+  Object.freeze({ name: 'SideNavItem', family: 'Navigation', tier: 'composite', platform: 'both', flags: Object.freeze(['requires_parent']), widget: null, frame: SideNavItemFrame, sample: SideNavItemSample }),
+  Object.freeze({ name: 'SideNavItems', family: 'Navigation', tier: 'composite', platform: 'both', flags: Object.freeze(['requires_parent']), widget: null, frame: SideNavItemsFrame, sample: SideNavItemsSample }),
+  Object.freeze({ name: 'SideNavLink', family: 'Navigation', tier: 'composite', platform: 'both', flags: Object.freeze(['requires_parent']), widget: null, frame: SideNavLinkFrame, sample: SideNavLinkSample }),
+  Object.freeze({ name: 'SideNavLinkText', family: 'Navigation', tier: 'composite', platform: 'both', flags: Object.freeze(['requires_parent']), widget: null, frame: SideNavLinkTextFrame, sample: SideNavLinkTextSample }),
+  Object.freeze({ name: 'SideNavMenu', family: 'Navigation', tier: 'composite', platform: 'both', flags: Object.freeze(['requires_parent']), widget: null, frame: SideNavMenuFrame, sample: SideNavMenuSample }),
+  Object.freeze({ name: 'SideNavMenuItem', family: 'Navigation', tier: 'composite', platform: 'both', flags: Object.freeze(['requires_parent']), widget: null, frame: SideNavMenuItemFrame, sample: SideNavMenuItemSample }),
+  Object.freeze({ name: 'StructuredListBody', family: 'StructuredList', tier: 'composite', platform: 'both', flags: Object.freeze(['requires_parent']), widget: null, frame: StructuredListBodyFrame, sample: StructuredListBodySample }),
+  Object.freeze({ name: 'StructuredListCell', family: 'StructuredList', tier: 'composite', platform: 'both', flags: Object.freeze(['requires_parent']), widget: null, frame: StructuredListCellFrame, sample: StructuredListCellSample }),
+  Object.freeze({ name: 'StructuredListHead', family: 'StructuredList', tier: 'composite', platform: 'both', flags: Object.freeze(['requires_parent']), widget: null, frame: StructuredListHeadFrame, sample: StructuredListHeadSample }),
+  Object.freeze({ name: 'StructuredListInput', family: 'StructuredList', tier: 'composite', platform: 'both', flags: Object.freeze(['requires_parent']), widget: null, frame: StructuredListInputFrame, sample: StructuredListInputSample }),
+  Object.freeze({ name: 'StructuredListRow', family: 'StructuredList', tier: 'composite', platform: 'both', flags: Object.freeze(['requires_parent']), widget: null, frame: StructuredListRowFrame, sample: StructuredListRowSample }),
+  Object.freeze({ name: 'StructuredListSkeleton', family: 'StructuredList', tier: 'composite', platform: 'both', flags: Object.freeze([]), widget: null, frame: StructuredListSkeletonFrame, sample: StructuredListSkeletonSample }),
+  Object.freeze({ name: 'StructuredListWrapper', family: 'StructuredList', tier: 'composite', platform: 'both', flags: Object.freeze([]), widget: null, frame: StructuredListWrapperFrame, sample: StructuredListWrapperSample })
 ]);

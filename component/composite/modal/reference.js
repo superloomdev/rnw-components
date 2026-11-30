@@ -45,14 +45,18 @@ export default Object.freeze({
   // The fixed scrim mounts inside its cell: the body stages it, matching
   // the sample's frame
   body: Object.freeze({ width: 640, height: 400, stage: true }),
+  // Below md every size spans the window at full height, read from the
+  // window (`modal/_modal.scss:81-114,190-264`): the narrow set draws a
+  // 320 body in a 375 window
+  narrow: Object.freeze({ window: 375, width: 320 }),
   oursHosted: true,
   parts: Object.freeze({
-    scrim: Object.freeze({ upstream: '.cds--modal', ours: '[data-testid="modal-scrim"]', measure: 'box', compare: ['backgroundColor'] }),
-    container: Object.freeze({ upstream: '.cds--modal-container', ours: '[role="dialog"], [role="alertdialog"]', measure: 'box', compare: ['width', 'backgroundColor', 'borderWidth', 'borderColor', 'borderRadius', 'boxShadow'] }),
+    scrim: Object.freeze({ upstream: '.cds--modal', ours: '[data-testid="modal-scrim"]', measure: 'box', compare: ['x', 'y', 'width', 'height', 'backgroundColor'] }),
+    container: Object.freeze({ upstream: '.cds--modal-container', ours: '[role="dialog"], [role="alertdialog"]', measure: 'box', compare: ['x', 'y', 'width', 'height', 'backgroundColor', 'borderWidth', 'borderColor', 'borderRadius', 'boxShadow'] }),
     heading: Object.freeze({ upstream: '.cds--modal-header__heading', ours: '[role="dialog"] > div:first-child [dir="auto"]:last-child', measure: 'text' }),
     label: Object.freeze({ upstream: '.cds--modal-header__label', ours: '[role="dialog"] > div:first-child [dir="auto"]:first-child', measure: 'text', optional: true }),
-    body: Object.freeze({ upstream: '.cds--modal-content', ours: '[data-part="modalBody"]', measure: 'box', compare: ['paddingTop', 'paddingBottom', 'paddingLeft', 'paddingRight'] }),
-    close: Object.freeze({ upstream: '.cds--modal-close svg', ours: '[role="dialog"] svg', measure: 'box', optional: true, compare: ['width', 'height'] }),
-    action: Object.freeze({ upstream: '.cds--modal-footer .cds--btn', ours: '[data-part="modalFooter"] [role="button"]', measure: 'box', compare: ['height', 'backgroundColor'] })
+    body: Object.freeze({ upstream: '.cds--modal-content', ours: '[data-part="modalBody"]', measure: 'box', compare: ['x', 'y', 'width', 'height', 'paddingTop', 'paddingBottom', 'paddingLeft', 'paddingRight'] }),
+    close: Object.freeze({ upstream: '.cds--modal-close svg', ours: '[role="dialog"] svg', measure: 'box', optional: true, compare: ['x', 'y', 'width', 'height'] }),
+    action: Object.freeze({ upstream: '.cds--modal-footer .cds--btn', ours: '[data-part="modalFooter"] [role="button"]', measure: 'box', compare: ['x', 'y', 'width', 'height', 'backgroundColor'] })
   })
 });

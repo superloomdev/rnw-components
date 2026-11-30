@@ -7,10 +7,12 @@
 // `onClose` returning `false` vetoes the close. The container's width is
 // the size's `control.dialog_width_ratio*` of the layer space it covers
 // (`isFullWidth` spans it all) and its max height the size's
-// `control.dialog_height_ratio*`, the ratio rule replacing every
-// breakpoint read (D23/D24: the form variants carry the compact values);
-// where the cells give bounds the dialog sizes to its content inside
-// them. The container enters from `control.dialog_enter_offset` above to
+// `control.dialog_height_ratio*` (a caller's `heightRatio`, at most its
+// `maxHeight`, makes it a height from md: TagSet's dialog,
+// `_tag-set.scss:89-94`); below `breakpoint.md` every size spans
+// that space, read from the window as the reference does
+// (`modal/_modal.scss:81-99`; plan 0162 E13). Where the cells give bounds
+// the dialog sizes to its content inside them. The container enters from `control.dialog_enter_offset` above to
 // rest over `motion.duration_moderate_02` (reduced motion and the
 // measurement mode draw it at rest). The body enters with
 // `useLayerSpace`; hosted or not the scrim covers its space, as the Modal
@@ -31,7 +33,7 @@ export default function ComposedModal (ctx) {
   const React = ctx.React;
   const Utils = ctx.Utils;
   const { Pressable, View } = ctx.ReactNative;
-  const { useA11yId, useFocusTrap, useLayerSpace, useOverlay, useReducedMotion, useViewportLayer } = ctx.behaviors;
+  const { useA11yId, useFocusTrap, useLayerSpace, useOverlay, useReducedMotion, useViewportLayer, useViewportSize } = ctx.behaviors;
 
 
   /********************************************************************
@@ -47,6 +49,7 @@ export default function ComposedModal (ctx) {
     const open = props.open === true;
     const metrics = {
       borderWidth: ctx.metric('ComposedModal', 'borderWidth'),
+      bpMd: ctx.metric('ComposedModal', 'bpMd'),
       enterOffset: ctx.metric('ComposedModal', 'enterOffset'),
       level: ctx.metric('ComposedModal', 'level'),
       margin: ctx.metric('ComposedModal', 'margin'),
@@ -92,10 +95,20 @@ export default function ComposedModal (ctx) {
     const suffix = size === 'md' ? '' : '_' + size;
     const space = useLayerSpace();
     const measured = Utils.isNumber(space.width) && space.width > 0 && Utils.isNumber(space.height) && space.height > 0;
-    const widthRatio = props.isFullWidth === true ? 1 : ctx.token('control.dialog_width_ratio' + suffix);
-    const heightRatio = ctx.token('control.dialog_height_ratio' + suffix);
+    // Below md the container spans the space at full height and sits at
+    // its top (`modal/_modal.scss:81-99`: inline-size 100 %, max-block-size
+    // 100 %, inset-block-start 0 until `breakpoint(md)`); an unknown window
+    // is not narrow
+    const viewport = useViewportSize();
+    const narrow = viewport.width > 0 && viewport.width < metrics.bpMd;
+    const widthRatio = props.isFullWidth === true || narrow ? 1 : ctx.token('control.dialog_width_ratio' + suffix);
+    // A caller's `heightRatio` (at most its `maxHeight`) is a height from
+    // md, not a maximum; below md the size's rule stands
+    const fixedHeight = !narrow && Utils.isNumber(props.heightRatio);
+    const heightRatio = narrow ? 1 : fixedHeight ? props.heightRatio : ctx.token('control.dialog_height_ratio' + suffix);
+    const heightCap = fixedHeight && Utils.isNumber(props.maxHeight) ? props.maxHeight : Infinity;
     const dialogWidth = bounded ? undefined : (Utils.isNumber(space.width) && space.width > 0 ? space.width * widthRatio : undefined);
-    const dialogHeight = bounded ? undefined : (Utils.isNumber(space.height) && space.height > 0 ? space.height * heightRatio : undefined);
+    const dialogHeight = bounded ? undefined : (Utils.isNumber(space.height) && space.height > 0 ? Math.min(space.height * heightRatio, heightCap) : undefined);
 
     // The prose gutters: `control.dialog_text_gutter_ratio` of the
     // container width minus the close seat (header) or of the body's
@@ -123,9 +136,10 @@ export default function ComposedModal (ctx) {
     // `auto 1fr auto` grid shrinks its `overflow-y: auto` header row
     // (`_modal.scss:85-89`, `:160-165`): the dialog height minus the
     // borders, the action row, the body padding and its own margin;
-    // `max-block-size: 50vh` never binds
+    // `max-block-size: 50vh` never binds. A body held at its padding
+    // scrolls, so its scroll edge is part of its minimum (`:270-272`)
     const headerMaxHeight = Utils.isNumber(dialogHeight)
-      ? dialogHeight - 2 * metrics.borderWidth - (passive ? 0 : ctx.token('control.dialog_actions_height')) - ctx.token('control.dialog_body_padding_top') - ctx.token('control.dialog_body_padding_bottom') - ctx.token('control.dialog_header_space')
+      ? dialogHeight - 2 * metrics.borderWidth - (passive ? 0 : ctx.token('control.dialog_actions_height')) - ctx.token('control.dialog_body_padding_top') - ctx.token('control.dialog_body_padding_bottom') - ctx.token('border.width_02') - ctx.token('control.dialog_header_space')
       : undefined;
 
     // Render the container through the members
@@ -143,6 +157,7 @@ export default function ComposedModal (ctx) {
         borderColor: ctx.color('dialog_border'),
         borderRadius: metrics.radius,
         borderWidth: metrics.borderWidth,
+        height: fixedHeight && !bounded ? dialogHeight : undefined,
         margin: bounded || widthRatio < 1 ? metrics.margin : 0,
         maxHeight: bounded ? undefined : dialogHeight,
         maxWidth: bounded ? metrics.maxWidth : undefined,
@@ -169,7 +184,7 @@ export default function ComposedModal (ctx) {
       maxHeight: headerMaxHeight,
       textGutter: textGutter.header,
       title: header.title
-    }),
+    }, header.children),
     React.createElement(ctx.Registry.ModalBody, {
       accessibilityLabel: body.accessibilityLabel,
       bodyId: bodyId,

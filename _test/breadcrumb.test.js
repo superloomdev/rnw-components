@@ -6,7 +6,8 @@
 // item but the last (none with `noTrailingSlash`) at the
 // `control.breadcrumb_gap` (`_small`) gap; the overflow item is the
 // breadcrumb-boxed OverflowMenu and its menu opens 10 below, 13 left of
-// the trigger's start with the caret.
+// the trigger's start with the caret. Below md each item takes its own
+// line; a composing parent's icon, hidden and line-box items.
 
 import { afterEach, describe, test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -14,7 +15,7 @@ import { act } from 'react';
 
 import * as factories from 'rnw-components/all';
 import SAMPLE from '../component/molecule/breadcrumb/sample.breadcrumb.js';
-import { TEMPLATES, buildNative, buildSystem } from './harness/system.js';
+import { Lib, TEMPLATES, buildNative, buildSystem } from './harness/system.js';
 import { React, cleanup, cssValue, render } from './harness/render.js';
 
 const TEMPLATE_NAMES = Object.keys(TEMPLATES).concat('shapes');
@@ -69,7 +70,8 @@ describe('Breadcrumb: every sample state under every template', function () {
         for (let index = 0; index < props.items.length; index++) {
           const item = props.items[index];
           const li = parts.items[index];
-          assert.equal(li.style.marginRight, gap + 'px', 'the item gap');
+          // The last item takes no end gap (`_breadcrumb.scss:88-91`)
+          assert.equal(li.style.marginRight, (index === props.items.length - 1 ? 0 : gap) + 'px', 'the item gap');
 
           if (item.overflow !== undefined) {
             // The overflow trigger: the breadcrumb box, the glyph and its ink
@@ -81,7 +83,10 @@ describe('Breadcrumb: every sample state under every template', function () {
             const svg = face.querySelector('svg');
             assert.equal(svg.getAttribute('fill'), t['color.breadcrumb_overflow_icon'], 'the overflow ink');
             const iconWrap = svg.parentElement;
-            assert.equal(iconWrap.style.marginTop, t['control.breadcrumb_overflow_icon_offset'] + 'px', 'the icon offset');
+            // The glyph moves by a translation; the small trigger's is less
+            // half the two triggers' difference
+            const offset = t['control.breadcrumb_overflow_icon_offset'] - (small ? (t['control.breadcrumb_overflow_height'] - t['control.breadcrumb_overflow_height_small']) / 2 : 0);
+            assert.equal(iconWrap.style.transform, offset === 0 ? 'rotate(0deg)' : 'translateY(' + offset + 'px) rotate(0deg)', 'the icon offset');
             await fire(trigger, new Event('pointerover', { bubbles: true }));
             const under = li.querySelector('[data-part="focusUnderline"]');
             if (under !== null) {
@@ -157,6 +162,85 @@ describe('Breadcrumb: the overflow menu', function () {
     assert.equal(underline !== null, true, 'the underline shows while focused');
     assert.equal(underline.style.width, t['control.breadcrumb_overflow_underline_width'] + 'px');
     assert.equal(underline.style.backgroundColor, cssValue('backgroundColor', t['color.focus']));
+  });
+
+});
+
+
+describe('Breadcrumb: below md and the composition items', function () {
+
+  async function belowMd (body) {
+    const t = buildNative('carbon').tokens;
+    const width = window.innerWidth;
+    Object.defineProperty(window, 'innerWidth', { configurable: true, value: t['breakpoint.md'] - 1, writable: true });
+    try {
+      await body();
+    } finally {
+      Object.defineProperty(window, 'innerWidth', { configurable: true, value: width, writable: true });
+    }
+  }
+
+  test('below md every item takes its own line across the list', async function () {
+    const wide = await renderBreadcrumb(registryFor('carbon'), { items: SAMPLE[0].props.items });
+    assert.equal(wide.list.style.flexDirection, 'row', 'one line at md and up');
+    await cleanup();
+    await belowMd(async function () {
+      const parts = await renderBreadcrumb(registryFor('carbon'), { items: SAMPLE[0].props.items });
+      assert.equal(parts.list.style.flexDirection, 'column', 'one item per line below md');
+      assert.equal(parts.list.style.alignItems, 'stretch', 'each item spans the list');
+    });
+  });
+
+  test('an icon item is the glyph alone, named by its label; a hidden item keeps its room', async function () {
+    const t = buildNative('carbon').tokens;
+    const parts = await renderBreadcrumb(registryFor('carbon'), {
+      items: [
+        { boxHeight: 17, href: '#back', icon: 'arrow_left', iconColorLeaf: 'icon_primary', label: 'Back', offsetTop: 2 },
+        { hidden: true, isCurrentPage: true, label: 'Title' }
+      ]
+    });
+    const back = parts.items[0];
+    const link = back.querySelector('[role="link"]');
+    assert.equal(link.getAttribute('aria-label'), 'Back');
+    assert.equal(link.getAttribute('href'), '#back');
+    assert.equal(back.textContent, '/', 'no label text, only the separator');
+    assert.equal(back.querySelector('svg').getAttribute('fill'), t['color.icon_primary'], 'the glyph in the leaf it is given');
+    assert.equal(back.style.marginTop, '2px');
+    assert.equal(back.style.height, '17px');
+    assert.equal(back.style.alignItems, 'flex-start', 'the glyph at the top of its box');
+    assert.equal(parts.items[1].style.opacity, '0');
+    assert.equal(parts.items[1].getAttribute('aria-hidden'), 'true');
+  });
+
+});
+
+describe('Breadcrumb: the stacked row height of the form classes', function () {
+
+  async function stacked (built) {
+    const width = window.innerWidth;
+    Object.defineProperty(window, 'innerWidth', { configurable: true, value: built.tokens['breakpoint.md'] - 1, writable: true });
+    try {
+      return await renderBreadcrumb(buildSystem('carbon', factories, { built: built }), { items: SAMPLE[0].props.items });
+    } finally {
+      Object.defineProperty(window, 'innerWidth', { configurable: true, value: width, writable: true });
+    }
+  }
+
+  test('base: a stacked item keeps its line and its link stays at the line', async function () {
+    const parts = await stacked(buildNative('carbon'));
+    assert.equal(buildNative('carbon').tokens['control.breadcrumb_stacked_item_min_height'], 0);
+    assert.equal(parts.items[0].style.minHeight, '', 'no row floor');
+  });
+
+  test('compact: every stacked item is a target-floor row, its content centered', async function () {
+    const compact = Lib.Themer.buildTheme(TEMPLATES.carbon, [], 'native', { variant: { form: 'compact' } });
+    const t = compact.tokens;
+    assert.equal(t['control.breadcrumb_stacked_item_min_height'], t['control.target_min']);
+    const parts = await stacked(compact);
+    for (const item of parts.items) {
+      assert.equal(item.style.minHeight, t['control.target_min'] + 'px');
+      assert.equal(item.style.alignItems, 'center');
+    }
   });
 
 });

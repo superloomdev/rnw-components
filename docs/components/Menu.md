@@ -64,6 +64,12 @@ no danger kind, no selected marks and leading icons in `start` slots.
 
 Measured residual: the trigger glyph sits half a point higher than the reference's, which offsets the glyph by one sixteenth of a rem and back.
 
+- **The upward connector.** Upstream's connector is 3 deep below a
+  downward panel and `$spacing-03` (8) deep above the trigger under an
+  upward one (`overflow-menu/_overflow-menu.scss:151-164`); ours drew the
+  3 for both, measured once the reference compared the connector's box
+  (`openTop` 3 against 8). Both directions have states (`open`, `openTop`).
+
 ## Menu
 
 Menu is a list of menu items and separators that opens at a point, roves focus over the arrows and closes on Escape, Tab, outside press or choice.
@@ -166,6 +172,7 @@ MenuButton is a button that opens a Menu of actions below or above it, its chevr
 | `onChange` | `function` | no | Called with the chosen entry's data. |
 | `onClose` | `function` | no | Called when the menu closes (Escape, Tab, outside press or after a choice). |
 | `accessibilityLabel` | `string` | no | Names the menu. |
+| `minWidth` | `number` | no | Composition prop: the trigger's width floor in place of `control.menu_button_min_width` (the page header's actions menu: 0). |
 | `testID` | `string` | no | Test identifier forwarded to the container. |
 
 ### Metrics
@@ -401,6 +408,7 @@ OverflowMenu is a square icon button that opens a panel of options joined to it,
 | `iconActiveLeaf` | `string` | no | Composition prop: the trigger glyph's color leaf on press. |
 | `triggerWidth` | `number` | no | Composition prop: the trigger box width; default the IconButton square (the breadcrumb reads `control.breadcrumb_overflow_width`). |
 | `triggerHeight` | `number` | no | Composition prop: the trigger box height; default the IconButton square (the breadcrumb reads `control.breadcrumb_overflow_height`). |
+| `triggerBlockExpansion` | `string` | no | Composition prop: the trigger target's block expansion, IconButton's `blockExpansion` (the breadcrumb below md: `none`). |
 | `fillLeaf` | `string` | no | Composition prop: overrides the trigger's rest fill leaf outright; `null` draws no fill (the breadcrumb). |
 | `fillHoverLeaf` | `string` | no | Composition prop: overrides the trigger's hover fill leaf outright; `null` draws no fill. |
 | `fillActiveLeaf` | `string` | no | Composition prop: overrides the trigger's active fill leaf outright; `null` draws no fill. |
@@ -418,6 +426,7 @@ OverflowMenu is a square icon button that opens a panel of options joined to it,
 |---|---|
 | `width` | `control.overflow_menu_width` |
 | `connectorSize` | `control.overflow_menu_connector_size` |
+| `connectorSizeTop` | `spacing.spacing_03` |
 | `iconSize` | `size.icon_01` |
 | `level` | `stacking.dropdown` |
 | `optionHeight` | `control.option_height` |

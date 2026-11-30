@@ -41,6 +41,22 @@ Samples cap the visible count so the accessibility tree is the same under every 
 - **A sized placeholder.** `SkeletonPlaceholder` at `control.tag_skeleton_width` wide, the tag's `control.tag_height` tall (`control.tag_height_small` at `sm`), in the tag's `control.tag_radius` corner - the primary's `.cds--tag.cds--skeleton` draws exactly that (60px wide, the skeleton fill, the pill radius).
 - **No second reference.** No skeleton primitive exists in the second system; the row's values are a Superloom decision, as the roster flag records.
 
+## TagSet's all-tags dialog (plan 0162 U7r)
+
+Upstream's dialog is the package's own `TagSetModal` (`TagSet/TagSetModal.tsx`): a `ComposedModal` of size `sm`
+whose header holds the title and the search field and whose body scrolls the tags (`hasScrollingContent`); from md
+its container is 90 % of the layer, at most 450 (`_tag-set.scss:89-94`): a height, not a maximum. Outcomes (E17),
+one state each: a long list on a stage of 500 or more, the 450 cap and the body scrolling (`allTags`, 40 tags, the
+row's 560 stage); a long list on a stage under 500, 90 % of it (`allTagsLow`, the state's own 400 stage through its
+`frame`: 360); a list shorter than the dialog, which keeps its height (`allTagsFew`, 4 tags: 450); below md, where
+that file sets nothing and the modal's own rule spans the layer at its content's height up to all of it (the row's
+`narrow` set, window 375, every state). Ours hands `control.tag_set_dialog_height_ratio` (0.9) and
+`control.tag_set_dialog_max_height` (450) to ComposedModal as `heightRatio` and `maxHeight` (contract v11 amendment 4),
+which draws them as a height from md; before them ours drew the `sm` size's maximum, 0.72 of the stage, and a short
+list's own height (U8t's reading: `allTagsLow` 288 against 360, `allTagsFew` 296 against 450).
+The first reading (U7r): ours is the passive `Modal` of size `md` with the search in the body, 192 x 470 against
+134.39 x 450, its body at y 84.8 against 172 and 429.4 tall against 332.
+
 ## Platform
 
 Both. The container, icon, label, close control, pressables and the skeleton render on iOS, Android and web; tooltips behave as the Tooltip component's own notes describe.

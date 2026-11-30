@@ -10,11 +10,15 @@ export default Object.freeze({
   kind: 'render-web',
   interactions: Object.freeze(['hover', 'focus', 'pressed']),
   body: Object.freeze({ width: 600, height: 200 }),
+  // Below md the list is inline around block-level items, read from the
+  // window (`_breadcrumb.scss:25-33`): the narrow set draws a 320 body in a
+  // 375 window (probe `Breadcrumb@375`)
+  narrow: Object.freeze({ window: 375, width: 320 }),
   mount: function (React, upstream, props) {
     const item = function (entry, index) {
       if (Array.isArray(entry.overflow)) {
         return React.createElement(upstream.BreadcrumbItem, { key: index },
-          React.createElement(upstream.OverflowMenu, { 'aria-label': 'More pages' },
+          React.createElement(upstream.OverflowMenu, { 'aria-label': 'More pages', iconDescription: 'More pages' },
             entry.overflow.map(function (option, optionIndex) {
               return React.createElement(upstream.OverflowMenuItem, { itemText: option.label !== undefined ? option.label : option, key: optionIndex });
             })));
@@ -42,15 +46,22 @@ export default Object.freeze({
     ours: '[role="listitem"] [role="button"]'
   }),
   parts: Object.freeze({
-    list: Object.freeze({ upstream: '.cds--breadcrumb', ours: '[role="navigation"]', measure: 'box', compare: ['fontSize', 'lineHeight', 'letterSpacing', 'fontWeight'] }),
-    items: Object.freeze({ upstream: '.cds--breadcrumb-item', all: true, ours: '[role="listitem"]', measure: 'box', compare: ['marginRight'] }),
-    separators: Object.freeze({ upstream: '.cds--breadcrumb-item', pseudo: '::after', all: true, ours: '[role="listitem"] > [dir="auto"]:last-child', measure: 'box', optional: true, compare: ['cssWidth', 'color', 'marginLeft'] }),
-    links: Object.freeze({ upstream: '.cds--breadcrumb-item .cds--link', all: true, ours: '[role="link"], [role="listitem"] [dir="auto"]', measure: 'box', compare: ['color', 'minWidth', 'fontSize'], optional: true }),
-    current: Object.freeze({ upstream: '.cds--breadcrumb-item--current .cds--link, [aria-current="page"]', ours: '[aria-current="page"]', measure: 'box', optional: true, compare: ['color'] }),
-    overflow: Object.freeze({ upstream: '.cds--breadcrumb-item .cds--overflow-menu', ours: '[role="listitem"] [data-testid="icon-button-face"]', measure: 'box', optional: true, compare: ['width', 'height', 'backgroundColor'] }),
-    overflowIcon: Object.freeze({ upstream: '.cds--breadcrumb-item .cds--overflow-menu__icon', ours: '[role="listitem"] [data-testid="icon-button-face"] svg', measure: 'box', optional: true, compare: ['width', 'height', 'fill', 'cssTop'] }),
-    overflowUnderline: Object.freeze({ upstream: '.cds--breadcrumb-item .cds--overflow-menu', pseudo: '::after', ours: '[data-part="focusUnderline"]', measure: 'box', optional: true, compare: ['cssWidth', 'cssHeight', 'backgroundColor'] }),
-    menu: Object.freeze({ upstream: '.cds--breadcrumb-menu-options', ours: '[role="menu"]', measure: 'box', optional: true, compare: ['x', 'y', 'width', 'backgroundColor', 'boxShadow'] }),
-    caret: Object.freeze({ upstream: '.cds--breadcrumb-menu-options', pseudo: '::after', ours: '[role="menu"] > div:first-child', measure: 'box', optional: true, compare: ['cssWidth', 'borderBottomWidth', 'borderBottomColor'] })
+    list: Object.freeze({ upstream: '.cds--breadcrumb', ours: '[role="navigation"]', measure: 'box', compare: ['x', 'y', 'width', 'height', 'fontSize', 'lineHeight', 'letterSpacing', 'fontWeight'] }),
+    items: Object.freeze({ upstream: '.cds--breadcrumb-item', all: true, ours: '[role="listitem"]', measure: 'box', compare: ['x', 'y', 'width', 'height', 'marginRight'] }),
+    // An in-flow pseudo-element is read at its host's padding box plus its
+    // margin, not after the link text it follows: the separator's x is the
+    // item's width, which `items` compares
+    separators: Object.freeze({ upstream: '.cds--breadcrumb-item', pseudo: '::after', all: true, ours: '[role="listitem"] > [dir="auto"]:last-child', measure: 'box', optional: true, compare: ['y', 'width', 'height', 'cssWidth', 'color', 'marginLeft'], except: ['x'] }),
+    // Ours is the link's face, the element that draws its ring and holds
+    // its minimum width as upstream's 18 inline link does; the pressable
+    // after it is held at the form class's 24 target floor, centred on the
+    // line, so its box reads its paint from the pressed ring's row
+    links: Object.freeze({ upstream: '.cds--breadcrumb-item .cds--link', all: true, ours: 'div:has(+ [role="link"]), [role="listitem"] [dir="auto"]', measure: 'box', compare: ['x', 'y', 'width', 'height', 'color', 'minWidth', 'fontSize'], optional: true }),
+    current: Object.freeze({ upstream: '.cds--breadcrumb-item--current .cds--link, [aria-current="page"]', ours: '[aria-current="page"]', measure: 'box', optional: true, compare: ['x', 'y', 'width', 'height', 'color'] }),
+    overflow: Object.freeze({ upstream: '.cds--breadcrumb-item .cds--overflow-menu', ours: '[role="listitem"] [data-testid="icon-button-face"]', measure: 'box', optional: true, compare: ['x', 'y', 'width', 'height', 'backgroundColor'] }),
+    overflowIcon: Object.freeze({ upstream: '.cds--breadcrumb-item .cds--overflow-menu__icon', ours: '[role="listitem"] [data-testid="icon-button-face"] svg', measure: 'box', optional: true, compare: ['x', 'y', 'width', 'height', 'fill', 'cssTop'] }),
+    overflowUnderline: Object.freeze({ upstream: '.cds--breadcrumb-item .cds--overflow-menu', pseudo: '::after', ours: '[data-part="focusUnderline"]', measure: 'box', optional: true, compare: ['x', 'y', 'width', 'height', 'cssWidth', 'cssHeight', 'backgroundColor'] }),
+    menu: Object.freeze({ upstream: '.cds--breadcrumb-menu-options', ours: '[role="menu"]', measure: 'box', optional: true, compare: ['x', 'y', 'width', 'height', 'backgroundColor', 'boxShadow'] }),
+    caret: Object.freeze({ upstream: '.cds--breadcrumb-menu-options', pseudo: '::after', ours: '[role="menu"] > div:first-child', measure: 'box', optional: true, compare: ['x', 'y', 'width', 'height', 'cssWidth', 'borderBottomWidth', 'borderBottomColor'] })
   })
 });
