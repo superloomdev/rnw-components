@@ -22,7 +22,10 @@ data shape (`headers` `{ key, header }`, `rows` `{ id, <key>: value }`) and keep
 A row is at least the `size.*` step of the table's size (xs 24, sm 32, md 40, lg 48, xl 64; probe MATCH at every
 size). The cell and head label paddings follow the size: none at lg with the text in the middle, xs 2 / 2, sm and md
 7 / 6 (labels 7 / 7), xl 16 / 16 with the text at the top (`:627-757`). A sortable label's line is as tall as its
-type (`sort/_data-table-sort.scss:39-56` `line-height: 1`).
+type (`sort/_data-table-sort.scss:39-56` `line-height: 1`) and its letters are not tracked: the label sits in a
+button, whose browser style `letter-spacing: normal` neither the button's `font: inherit` (`:47`) nor
+`utilities/_button-reset.scss:14-32` resets (probe: 'Name' 38.14, 'Protocol' 54.27, 'Port' 27.38 against the tracked
+38.78, 55.55, 28.02, which made every sortable column 0.6 off).
 
 Upstream collapses the rules: each cell's box holds half of the rule on either side and the upper cell's rule wins.
 Ours draws each rule inside its cell: the rule below in `color.data_table_border`, and on the first row only a rule

@@ -41,6 +41,7 @@ describe('TableHeader: every sample state under every template', function () {
         assert.equal(cell.getAttribute('aria-sort'), sorted ? (state.props.sortDirection === 'DESC' ? 'descending' : 'ascending') : 'none');
         assert.equal(sort.style.backgroundColor, color('backgroundColor', sorted ? 'data_table_sort_container_active' : 'data_table_head_container'));
         assert.equal(sort.style.paddingLeft, px('control.data_table_cell_padding_inline'));
+        assert.equal(label.style.letterSpacing, '0px', 'a sort button\'s label is not tracked');
         const arrow = cell.querySelector(sorted ? '[data-part="sortIcon"]' : '[data-part="sortIconUnsorted"]');
         assert.equal(arrow !== null, true, 'the arrow of its state');
         assert.equal(arrow.style.opacity, sorted ? '1' : '0');

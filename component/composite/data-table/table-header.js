@@ -8,7 +8,10 @@
 // the top at xl). Sortable (the table's `isSortable`, or its own) the cell
 // is one sort button (`sort/_data-table-sort.scss`): the label at
 // `control.data_table_cell_padding_inline` from the start with a line as
-// tall as its type (`:39-56` `line-height: 1`), then the arrow
+// tall as its type (`:39-56` `line-height: 1`) and no tracking (the
+// browser's `button { letter-spacing: normal }`, which the button's `font:
+// inherit` at `:47` and `utilities/_button-reset.scss:14-32` leave in
+// place; probe: 'Name' 38.14 against 38.78 tracked), then the arrow
 // (`control.data_table_sort_icon_size`, `control.data_table_sort_icon_gap`
 // either side, `control.data_table_sort_icon_top_xl` below the top at xl)
 // in `color.data_table_sort_icon` at the end: the up arrow while the
@@ -71,10 +74,11 @@ export default function TableHeader (ctx) {
     const iconGap = metric('iconGap');
     const interaction = useInteractionState({ disabled: !sortable, onPress: sortable ? props.onPress : undefined });
 
-    // The label: a sort button's line is as tall as its type
+    // The label: a sort button's line is as tall as its type and its
+    // letters untracked
     const text = Utils.isString(props.children) || Utils.isNumber(props.children) ? String(props.children) : null;
     const base = ctx.typeStyle('data_table_head');
-    const type = ctx.textPresentation(sortable ? Object.assign({}, base, { lineHeight: base.fontSize }) : base);
+    const type = ctx.textPresentation(sortable ? Object.assign({}, base, { letterSpacing: 0, lineHeight: base.fontSize }) : base);
     const sizer = useColumnReport(ctx, {
       column: place.column,
       inline: sortable ? inline + iconGap * 2 + iconSize : start + inline,
