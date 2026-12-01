@@ -53,6 +53,11 @@ const FACES = [
   ['IBM Plex Sans', 700, '/fonts/plex-sans/complete/woff2/IBMPlexSans-Bold.woff2'],
   ['IBM Plex Mono', 400, '/fonts/plex-mono/complete/woff2/IBMPlexMono-Regular.woff2'],
   ['IBM Plex Mono', 600, '/fonts/plex-mono/complete/woff2/IBMPlexMono-SemiBold.woff2'],
+  // The mobile upstream names each weight as its own family, as native font files do (`harness/serve.js`)
+  ['IBMPlexSans-Light', 300, '/fonts/plex-sans/complete/woff2/IBMPlexSans-Light.woff2'],
+  ['IBMPlexSans-Regular', 400, '/fonts/plex-sans/complete/woff2/IBMPlexSans-Regular.woff2'],
+  ['IBMPlexSans-SemiBold', 600, '/fonts/plex-sans/complete/woff2/IBMPlexSans-SemiBold.woff2'],
+  ['IBMPlexMono', 400, '/fonts/plex-mono/complete/woff2/IBMPlexMono-Regular.woff2'],
   ['Roboto', 400, '/fonts/roboto/roboto-latin-400-normal.woff2'],
   ['Roboto', 500, '/fonts/roboto/roboto-latin-500-normal.woff2'],
   ['Roboto', 700, '/fonts/roboto/roboto-latin-700-normal.woff2']
@@ -90,6 +95,27 @@ mount's `prepare(body, props)` for one cell.
 
 @return {String} - Entry source
 *********************************************************************/
+// The mobile upstream for a `parse-rn` mount (`upstream.native`): its
+// components through react-native-web, its colors, and `icon(name)`, a
+// semantic icon name's 20 asset from the icon set it draws
+const NATIVE_COMPONENTS = ['Text', 'BottomNavigationBar', 'TopNavigationBar', 'BottomToolbar', 'BottomToolbarPrimaryAction', 'ActionSheet', 'UiPanel', 'UiPanelItem', 'NavigationList', 'NavigationListItem'];
+const NATIVE_ICONS = ['home', 'search', 'notification', 'user', 'settings', 'arrow--left', 'menu', 'add', 'edit', 'share', 'download', 'favorite'];
+const NATIVE_IMPORTS = NATIVE_COMPONENTS.map(function (name) {
+  return 'import { ' + name + ' as Native' + name + ' } from \'@carbon/react-native/lib/module/components/' + name + '/index.js\';';
+}).concat(NATIVE_ICONS.map(function (name, index) {
+  return 'import NativeIcon' + index + ' from \'@carbon/icons/es/' + name + '/20.js\';';
+}), [
+  'import { getColor as nativeGetColor } from \'@carbon/react-native/lib/module/styles/colors.js\';',
+  'import { SafeAreaProvider as NativeSafeAreaProvider } from \'react-native-safe-area-context\';',
+  'const NATIVE_ICONS = { ' + NATIVE_ICONS.map(function (name, index) {
+    return JSON.stringify(name) + ': NativeIcon' + index;
+  }).join(', ') + ' };',
+  'const NATIVE = { ' + NATIVE_COMPONENTS.map(function (name) {
+    return name + ': Native' + name;
+  }).join(', ') + ', getColor: nativeGetColor, SafeAreaProvider: NativeSafeAreaProvider, SAFE_AREA: { frame: { x: 0, y: 0, width: 0, height: 0 }, insets: { top: 0, right: 0, bottom: 0, left: 0 } }, icon: function (name) { return NATIVE_ICONS[ICONS.icons[name].carbon]; } };'
+]).join('\n');
+
+
 function probeEntry (rows) {
 
   const imports = rows.map(function (row) {
@@ -105,6 +131,7 @@ import * as IbmProducts from '@carbon/ibm-products';
 import * as UpstreamIcons from '@carbon/icons-react';
 import { bodyCompact01, bodyCompact02, fontFamilies } from '@carbon/type';
 import ICONS from ${JSON.stringify(join(REPO, 'data', 'icons.json'))};
+${NATIVE_IMPORTS}
 ${imports}
 const MOUNTS = {
 ${mounts}
@@ -126,7 +153,7 @@ function fixtureTextStyle (name) {
     lineHeight: set.lineHeight
   };
 }
-const upstream = Object.assign({}, WebUpstream, { ibm: IbmProducts, Card: IbmProducts.ProductiveCard, EmptyState: IbmProducts.EmptyState, PageHeader: IbmProducts.PageHeader, icon: icon, fixtureTextStyle: fixtureTextStyle });
+const upstream = Object.assign({}, WebUpstream, { ibm: IbmProducts, Card: IbmProducts.ProductiveCard, EmptyState: IbmProducts.EmptyState, PageHeader: IbmProducts.PageHeader, icon: icon, fixtureTextStyle: fixtureTextStyle, native: NATIVE });
 window.prepareProbe = function (row, state) {
   const mount = MOUNTS[row];
   if (mount === undefined || typeof mount.prepare !== 'function') {
@@ -713,7 +740,10 @@ async function main () {
     outfile: join(HERE, 'probe-bundle.js'),
     platform: 'browser',
     alias: {
-      'react-native': 'react-native-web',
+      // The mobile upstream's colors read two theme files the installed theme package no longer ships (`bundle:raw`)
+      '@carbon/themes/src/g10.js': join(TEST, 'harness', 'upstream-theme-g10.cjs'),
+      '@carbon/themes/src/g100.js': join(TEST, 'harness', 'upstream-theme-g100.cjs'),
+      'react-native': join(TEST, 'harness', 'react-native-upstream-shim.js'),
       'node:module': './harness/node-module-stub.js',
       '@react-native/assets-registry/registry': 'react-native-web/dist/modules/AssetRegistry/index.js'
     },
@@ -729,6 +759,15 @@ async function main () {
   const browser = await chromium.launch();
   // The gate's own width (`playwright.config.js:22`): modal and notification widths are breakpoint rules
   const page = await browser.newPage({ viewport: { width: VIEWPORT === null ? 1280 : VIEWPORT, height: 2400 } });
+  // A mount that throws or logs an error is reported, not left to time out the page
+  page.on('pageerror', function (error) {
+    process.stderr.write('PAGE ERROR ' + String(error && error.message || error) + '\n');
+  });
+  page.on('console', function (message) {
+    if (message.type() === 'error') {
+      process.stderr.write('CONSOLE ERROR ' + message.text().split('\n')[0] + '\n');
+    }
+  });
   const mounts = {};
   for (const row of ROWS) {
     mounts[row] = (await import(join(RECIPES, 'probe', row + '.mount.js'))).default;
