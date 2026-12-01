@@ -5636,6 +5636,26 @@
       "why": "the fade takes 100 ms, which no other motion cell carries (UiPanel/index.tsx:78-92)"
     },
     {
+      "id": "composed-modal-enter-motion",
+      "file": "component/composite/modal/composed-modal.js",
+      "find": "    const reduced = useReducedMotion().state.reducedMotion;",
+      "replace": "    const reduced = useReducedMotion();",
+      "runner": "node",
+      "test": "composed-modal.test.js",
+      "testName": "the container enters over the transform and rests at 0",
+      "why": "the hook answers an object, which is always truthy: read as a Boolean the enter motion is never drawn (modal/_modal.scss:567-573)"
+    },
+    {
+      "id": "tearsheet-enter-motion",
+      "file": "component/composite/tearsheet/tearsheet.js",
+      "find": "    const reduced = useReducedMotion().state.reducedMotion;",
+      "replace": "    const reduced = useReducedMotion();",
+      "runner": "node",
+      "test": "tearsheet.test.js",
+      "testName": "the container enters over the transform and rests at 0",
+      "why": "the hook answers an object, which is always truthy: read as a Boolean the enter motion is never drawn (Tearsheet/_tearsheet.scss:34,44,62)"
+    },
+    {
       "id": "action-sheet-system-widget",
       "file": "component/composite/mobile/action-sheet.native.js",
       "find": "    const system = ctx.enum('anatomy.action_sheet_widget') === 'system';",

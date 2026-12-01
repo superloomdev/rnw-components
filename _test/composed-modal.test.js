@@ -6,11 +6,14 @@
 // with the end space; the bottom fade draws only where
 // `anatomy.dialog_scroll_fade` says `shown`. Danger lands the initial
 // focus on the secondary button, `onClose` returning `false` vetoes a
-// close, and outside press closes only a passive dialog.
+// close, and outside press closes only a passive dialog. The container
+// enters from `control.dialog_enter_offset` and rests at 0; reduced motion
+// draws it at rest with no transform.
 
 import { afterEach, describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { act } from 'react';
+import { AccessibilityInfo } from 'react-native-web';
 
 import * as factories from 'rnw-components/all';
 import SAMPLE from '../component/composite/modal/sample.composed-modal.js';
@@ -370,6 +373,38 @@ describe('ComposedModal: an unbounded dialog waits for its layer space', functio
     assert.equal(after.style.opacity, '', 'a measured host paints the dialog');
     assert.equal(after.style.width, (640 * t['control.dialog_width_ratio']) + 'px', 'the width follows the host ratio');
     await cleanup();
+  });
+
+});
+
+
+describe('ComposedModal: the enter motion', function () {
+
+  // The reduced-motion hook reads `AccessibilityInfo`, a singleton whose
+  // jsdom answer is always "reduced": stub the level under test
+  const REAL_IS_REDUCED = AccessibilityInfo.isReduceMotionEnabled;
+  function stubReducedMotion (value) {
+    AccessibilityInfo.isReduceMotionEnabled = function () {
+      return Promise.resolve(value);
+    };
+  }
+  afterEach(function () {
+    AccessibilityInfo.isReduceMotionEnabled = REAL_IS_REDUCED;
+  });
+
+  test('the container enters over the transform and rests at 0', async function () {
+    stubReducedMotion(false);
+    const t = buildNative('carbon').tokens;
+    const parts = await renderComposed(registryFor('carbon'), { open: true, header: { title: 'T' }, children: 'B' });
+    assert.equal(t['control.dialog_enter_offset'] > 0, true, 'carbon enters from an offset');
+    assert.equal(parts.dialog.style.transitionProperty, 'transform');
+    assert.equal(parts.dialog.style.transform, 'translateY(0px)');
+  });
+
+  test('under reduced motion the container rests with no transform', async function () {
+    stubReducedMotion(true);
+    const parts = await renderComposed(registryFor('carbon'), { open: true, header: { title: 'T' }, children: 'B' });
+    assert.equal(parts.dialog.style.transform, '');
   });
 
 });

@@ -153,7 +153,7 @@ export default function Tearsheet (ctx) {
     // The enter motion: from the enter offset below to rest; reduced
     // motion and the measurement mode draw it at rest
     const entered = React.useState(false);
-    const reduced = useReducedMotion();
+    const reduced = useReducedMotion().state.reducedMotion;
     React.useEffect(function () {
       if (open && !entered[0]) {
         entered[1](true);
