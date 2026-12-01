@@ -39,7 +39,6 @@ upstream component through react-native-web, so its published style objects are 
 | Sheet body (`ActionSheet:213-214`) | title alone (8 under it) / title and body (8 under the body) | ActionSheet `default` / `body` |
 | Option kinds (`:220-245`) | plain / danger / divider (not on the last) / with a glyph | ActionSheet `default` (one each) |
 | Sheet width (`:75-76`) | the layer less 32 / 480 / the whole layer (`fullBleed`) | ActionSheet `default` (320 layer) / `wide` (600 layer) / `fullBleed` |
-| Options height (`:107`) | fit / scroll past half the layer | ActionSheet `default` / `many` |
 | Sheet widget (`:177-179`) | drawn / the system sheet on iOS | every state on web and Android / iOS by the adapter |
 | Panel items (`UiPanel:130`) | shown / hidden | UiPanel `default` (one hidden) |
 | Item children (`UiPanelItem:205-207`) | none / closed (chevron down) / open (chevron up, fill, indicator, children) | UiPanelItem `default` / `children` / `open` |
@@ -75,3 +74,7 @@ wide inside its layer, which the `wide` state's layer passes.
 - The upstream's toolbars are a fixed 49 and 48 (`BottomToolbar/index.tsx:27-37`, `BottomToolbarPrimaryAction/index.tsx:44-53`),
   so a scaled text action overflows them. Ours keeps the fixed height at a text scale of 1 and makes it a minimum
   under a larger scale, where the structural gate requires no text to clip or overflow.
+- ActionSheet's options are at most half of their parent's height (`ActionSheet/index.tsx:106-108`), a percentage of
+  a sheet that sizes to its content, so no engine applies it: the sheet grows with its options. Ours draws them in a
+  scroll view with no cap, which is the same drawing; the probe's `many` state measured the upstream's 576 tall.
+

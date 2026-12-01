@@ -5554,6 +5554,56 @@
       "test": "bottom-toolbar-primary-action.test.js",
       "testName": "carbon / left: the bar and its action come from the theme",
       "why": "the left position draws the action first, then the end items (BottomToolbarPrimaryAction/index.tsx:131-156)"
+    },
+    {
+      "id": "ui-panel-item-open-indicator",
+      "file": "component/composite/mobile/ui-panel-item.js",
+      "find": "    }, open ? React.createElement(View, {",
+      "replace": "    }, false ? React.createElement(View, {",
+      "runner": "node",
+      "test": "ui-panel-item.test.js",
+      "testName": "carbon / open: the item comes from the theme",
+      "why": "an open item draws its start indicator (UiPanelItem/index.tsx:116-123,201)"
+    },
+    {
+      "id": "ui-panel-item-nested-start",
+      "file": "component/composite/mobile/ui-panel-item.js",
+      "find": "        paddingStart: Utils.isString(item.leftIcon) ? metric('nestedPaddingIcon') : metric('nestedPadding'),",
+      "replace": "        paddingStart: metric('nestedPadding'),",
+      "runner": "node",
+      "test": "ui-panel-item.test.js",
+      "testName": "carbon / open: the item comes from the theme",
+      "why": "a nested item with a start glyph starts at 24, one without at 72 (UiPanelItem/index.tsx:160)"
+    },
+    {
+      "id": "ui-panel-hidden-items",
+      "file": "component/composite/mobile/ui-panel.js",
+      "find": "      return item.hidden !== true;",
+      "replace": "      return true;",
+      "runner": "node",
+      "test": "ui-panel.test.js",
+      "testName": "carbon / default: the panel comes from the theme",
+      "why": "a hidden item is left out of the panel (UiPanel/index.tsx:130)"
+    },
+    {
+      "id": "action-sheet-divider-last",
+      "file": "component/composite/mobile/action-sheet.js",
+      "find": "    const divider = !props.cancel && item.divider === true && !props.last;",
+      "replace": "    const divider = !props.cancel && item.divider === true;",
+      "runner": "node",
+      "test": "action-sheet.test.js",
+      "testName": "carbon / default: the sheet comes from the theme",
+      "why": "a divider option draws its rule except on the last option (ActionSheet/index.tsx:234-237)"
+    },
+    {
+      "id": "action-sheet-full-bleed",
+      "file": "component/composite/mobile/action-sheet.js",
+      "find": "    const inset = props.fullBleed === true ? 0 : metric('inset');",
+      "replace": "    const inset = metric('inset');",
+      "runner": "node",
+      "test": "action-sheet.test.js",
+      "testName": "carbon / fullBleed: the sheet comes from the theme",
+      "why": "a full-bleed sheet draws to the layer's edges (ActionSheet/index.tsx:75)"
     }
   ]
 }

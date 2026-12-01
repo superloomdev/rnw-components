@@ -6219,6 +6219,95 @@
       "status": "built"
     },
     {
+      "name": "ActionSheet",
+      "family": "Mobile",
+      "tier": "composite",
+      "source": {
+        "package": "@carbon/react-native",
+        "version": "9.0.7",
+        "export": "ActionSheet"
+      },
+      "description": "ActionSheet is a sheet of options at the bottom of its layer under a title and an optional line, a danger option on its own fill and the cancel option last.",
+      "platform": {
+        "support": "both",
+        "fallback": "none"
+      },
+      "enums": [],
+      "behaviors": [
+        "overlay",
+        "focus-trap",
+        "press"
+      ],
+      "parent": null,
+      "reference": {
+        "kind": "parse-rn",
+        "package": "@carbon/react-native"
+      },
+      "carbon_twin": "ActionSheet",
+      "diff_budget": 2,
+      "flags": [],
+      "status": "built"
+    },
+    {
+      "name": "UiPanel",
+      "family": "Mobile",
+      "tier": "composite",
+      "source": {
+        "package": "@carbon/react-native",
+        "version": "9.0.7",
+        "export": "UiPanel"
+      },
+      "description": "UiPanel is a panel over its layer, short of its end, that scrolls its items and closes from the band above it or the scrim beside it.",
+      "platform": {
+        "support": "both",
+        "fallback": "none"
+      },
+      "enums": [],
+      "behaviors": [
+        "overlay",
+        "focus-trap",
+        "press"
+      ],
+      "parent": null,
+      "reference": {
+        "kind": "parse-rn",
+        "package": "@carbon/react-native"
+      },
+      "carbon_twin": "UiPanel",
+      "diff_budget": 2,
+      "flags": [],
+      "status": "built"
+    },
+    {
+      "name": "UiPanelItem",
+      "family": "Mobile",
+      "tier": "composite",
+      "source": {
+        "package": "@carbon/react-native",
+        "version": "9.0.7",
+        "export": "UiPanelItem"
+      },
+      "description": "UiPanelItem is one item of a UI panel: its text with optional start and end glyphs, opening and closing nested items under it.",
+      "platform": {
+        "support": "both",
+        "fallback": "none"
+      },
+      "enums": [],
+      "behaviors": [
+        "press",
+        "disclosure"
+      ],
+      "parent": null,
+      "reference": {
+        "kind": "parse-rn",
+        "package": "@carbon/react-native"
+      },
+      "carbon_twin": "UiPanelItem",
+      "diff_budget": 2,
+      "flags": [],
+      "status": "built"
+    },
+    {
       "name": "NavigationList",
       "family": "Mobile",
       "tier": "composite",
@@ -6629,18 +6718,6 @@
       "rule": "internal"
     },
     {
-      "name": "UiPanel",
-      "package": "@carbon/react-native",
-      "export": "UiPanel",
-      "rule": "mobile_system"
-    },
-    {
-      "name": "UiPanelItem",
-      "package": "@carbon/react-native",
-      "export": "UiPanelItem",
-      "rule": "mobile_system"
-    },
-    {
       "name": "Switcher",
       "package": "@carbon/react",
       "export": "Switcher",
@@ -6741,12 +6818,6 @@
       "package": "@carbon/react",
       "export": "preview_OverflowMenuV2",
       "rule": "release_stage"
-    },
-    {
-      "name": "ActionSheet",
-      "package": "@carbon/react-native",
-      "export": "ActionSheet",
-      "rule": "mobile_system"
     },
     {
       "name": "ModalWrapper",

@@ -43,7 +43,6 @@ upstream component through react-native-web, so its published style objects are 
 | Sheet body (`ActionSheet:213-214`) | title alone (8 under it) / title and body (8 under the body) | ActionSheet `default` / `body` |
 | Option kinds (`:220-245`) | plain / danger / divider (not on the last) / with a glyph | ActionSheet `default` (one each) |
 | Sheet width (`:75-76`) | the layer less 32 / 480 / the whole layer (`fullBleed`) | ActionSheet `default` (320 layer) / `wide` (600 layer) / `fullBleed` |
-| Options height (`:107`) | fit / scroll past half the layer | ActionSheet `default` / `many` |
 | Sheet widget (`:177-179`) | drawn / the system sheet on iOS | every state on web and Android / iOS by the adapter |
 | Panel items (`UiPanel:130`) | shown / hidden | UiPanel `default` (one hidden) |
 | Item children (`UiPanelItem:205-207`) | none / closed (chevron down) / open (chevron up, fill, indicator, children) | UiPanelItem `default` / `children` / `open` |
@@ -79,6 +78,59 @@ wide inside its layer, which the `wide` state's layer passes.
 - The upstream's toolbars are a fixed 49 and 48 (`BottomToolbar/index.tsx:27-37`, `BottomToolbarPrimaryAction/index.tsx:44-53`),
   so a scaled text action overflows them. Ours keeps the fixed height at a text scale of 1 and makes it a minimum
   under a larger scale, where the structural gate requires no text to clip or overflow.
+- ActionSheet's options are at most half of their parent's height (`ActionSheet/index.tsx:106-108`), a percentage of
+  a sheet that sizes to its content, so no engine applies it: the sheet grows with its options. Ours draws them in a
+  scroll view with no cap, which is the same drawing; the probe's `many` state measured the upstream's 576 tall.
+
+## ActionSheet
+
+ActionSheet is a sheet of options at the bottom of its layer under a title and an optional line, a danger option on its own fill and the cancel option last.
+
+| | |
+|---|---|
+| Tier | `composite` |
+| Platform | `both` |
+| Reference | `parse-rn` (`@carbon/react-native`) |
+| Enums | none |
+| Behaviors | `overlay`, `focus-trap`, `press` |
+| Flags | none |
+
+### Props
+
+| Prop | Type | Required | Description |
+|---|---|---|---|
+| `title` | `string` | yes | The sheet's title. |
+| `body` | `string` | no | A line under the title. |
+| `items` | `array` | yes | The options: `{ text, onPress, danger, divider, hidden, icon }` each; `icon` a semantic icon name drawn at the end; the item at `cancelButtonIndex` is the cancel option. |
+| `cancelButtonIndex` | `number` | yes | The index, among the shown items, of the cancel option: drawn last, called by a press outside the sheet or Escape. |
+| `open` | `boolean` | yes | Whether the sheet shows. |
+| `fullBleed` | `boolean` | no | Draws the sheet to the layer's edges, with no inset. |
+| `testID` | `string` | no | Test identifier forwarded to the sheet. |
+
+### Metrics
+
+| Metric | Rule |
+|---|---|
+| `focusWidth` | `border.width_02` |
+| `iconNudge` | `border.width_01` |
+| `iconSize` | `control.action_sheet_icon_size` |
+| `inset` | `control.action_sheet_inset` |
+| `maxWidth` | `control.action_sheet_max_width` |
+| `optionPaddingBlock` | `control.action_sheet_option_padding_block` |
+| `paddingInline` | `control.action_sheet_padding_inline` |
+| `paddingTop` | `control.action_sheet_padding_top` |
+| `ruleWidth` | `border.width_01` |
+| `stacking` | `stacking.overlay` |
+| `textGap` | `control.action_sheet_text_gap` |
+
+### States (sample.js)
+
+| State | Props |
+|---|---|
+| default | `{"open":true,"title":"Choose an action","items":[{"text":"Share","icon":"share"},{"text":"Download","icon":"download","divider":true},{"text":"Rename"},{"text":"Delete","danger":true},{"text":"Cancel"}],"cancelButtonIndex":4}` |
+| body | `{"open":true,"title":"Choose an action","body":"The file stays in the folder.","items":[{"text":"Share","icon":"share"},{"text":"Download","icon":"download","divider":true},{"text":"Rename"},{"text":"Delete","danger":true},{"text":"Cancel"}],"cancelButtonIndex":4}` |
+| wide | `{"open":true,"title":"Choose an action","items":[{"text":"Share","icon":"share"},{"text":"Download","icon":"download","divider":true},{"text":"Rename"},{"text":"Delete","danger":true},{"text":"Cancel"}],"cancelButtonIndex":4}` |
+| fullBleed | `{"open":true,"title":"Choose an action","items":[{"text":"Share","icon":"share"},{"text":"Download","icon":"download","divider":true},{"text":"Rename"},{"text":"Delete","danger":true},{"text":"Cancel"}],"cancelButtonIndex":4,"fullBleed":true}` |
 
 ## BottomNavigationBar
 
@@ -378,3 +430,95 @@ TopNavigationBar is the bar at the top of a screen: its title and second line be
 | links | `{"title":"Inbox","leftLink":{"text":"Cancel"},"rightLink":{"text":"Done"}}` |
 | headerMode | `{"title":"Inbox","subTitle":"12 unread","headerMode":true,"leftItems":[{"text":"Back","icon":"arrow_left"}]}` |
 | content | `{"title":"Inbox","headerMode":true,"children":"Filtered by sender"}` |
+
+## UiPanel
+
+UiPanel is a panel over its layer, short of its end, that scrolls its items and closes from the band above it or the scrim beside it.
+
+| | |
+|---|---|
+| Tier | `composite` |
+| Platform | `both` |
+| Reference | `parse-rn` (`@carbon/react-native`) |
+| Enums | none |
+| Behaviors | `overlay`, `focus-trap`, `press` |
+| Flags | none |
+
+### Props
+
+| Prop | Type | Required | Description |
+|---|---|---|---|
+| `open` | `boolean` | yes | Whether the panel shows. |
+| `onClose` | `function` | yes | Called when the band above the panel or the scrim beside it is pressed, or Escape. |
+| `items` | `array` | yes | The items, each the props of one UiPanelItem; `hidden` items are left out. |
+| `onCloseText` | `string` | no | The accessible name of the closing band and scrim. Default `Close`. |
+| `closeOnNoChildrenPress` | `boolean` | no | Closes the panel when an item without nested items, or a nested item, is pressed. |
+| `testID` | `string` | no | Test identifier forwarded to the panel. |
+
+### Metrics
+
+| Metric | Rule |
+|---|---|
+| `endInset` | `control.ui_panel_end_inset` |
+| `paddingBottom` | `control.ui_panel_padding_bottom` |
+| `ruleWidth` | `border.width_01` |
+| `stacking` | `stacking.overlay` |
+| `topInset` | `control.ui_panel_top_inset` |
+
+### States (sample.js)
+
+| State | Props |
+|---|---|
+| default | `{"open":true,"items":[{"text":"Home","leftIcon":"home"},{"text":"Settings","leftIcon":"settings","items":[{"text":"Account"},{"text":"Privacy"}]},{"text":"Archive","hidden":true},{"text":"Profile","leftIcon":"user"}]}` |
+
+## UiPanelItem
+
+UiPanelItem is one item of a UI panel: its text with optional start and end glyphs, opening and closing nested items under it.
+
+| | |
+|---|---|
+| Tier | `composite` |
+| Platform | `both` |
+| Reference | `parse-rn` (`@carbon/react-native`) |
+| Enums | none |
+| Behaviors | `press`, `disclosure` |
+| Flags | none |
+
+### Props
+
+| Prop | Type | Required | Description |
+|---|---|---|---|
+| `text` | `string` | yes | The item text; it names the item. |
+| `textBreakMode` | `string` | no | `head`, `middle` or `tail` cut the text to one line there; absent wraps it. |
+| `leftIcon` | `string` | no | A semantic icon name drawn before the text. |
+| `rightIcon` | `string` | no | A semantic icon name drawn after the text. |
+| `items` | `array` | no | Nested items the item opens and closes: `{ text, textBreakMode, leftIcon, rightIcon, onPress, onLongPress, hidden, disabled, testID }` each. |
+| `openOnLoad` | `boolean` | no | Opens the nested items when the item mounts. |
+| `onPress` | `function` | no | Called when the item is pressed (it also opens or closes its nested items). |
+| `onLongPress` | `function` | no | Called on a long press. |
+| `disabled` | `boolean` | no | Disables the item: its text and glyphs in the disabled color, no press. |
+| `testID` | `string` | no | Test identifier forwarded to the item. |
+
+### Metrics
+
+| Metric | Rule |
+|---|---|
+| `focusWidth` | `border.width_02` |
+| `iconPadding` | `control.ui_panel_item_icon_padding` |
+| `iconSize` | `control.ui_panel_item_icon_size` |
+| `indicatorWidth` | `control.ui_panel_item_indicator_width` |
+| `minHeight` | `control.ui_panel_item_min_height` |
+| `nestedPadding` | `control.ui_panel_item_nested_padding` |
+| `nestedPaddingIcon` | `control.ui_panel_item_nested_padding_icon` |
+| `paddingBlock` | `control.ui_panel_item_padding_block` |
+| `paddingInline` | `control.ui_panel_item_padding_inline` |
+
+### States (sample.js)
+
+| State | Props |
+|---|---|
+| default | `{"text":"Home"}` |
+| children | `{"text":"Settings","items":[{"text":"Account","leftIcon":"user"},{"text":"Privacy"}]}` |
+| open | `{"text":"Settings","items":[{"text":"Account","leftIcon":"user"},{"text":"Privacy"}],"openOnLoad":true}` |
+| icons | `{"text":"Home","leftIcon":"home","rightIcon":"favorite"}` |
+| disabled | `{"text":"Home","leftIcon":"home","disabled":true}` |

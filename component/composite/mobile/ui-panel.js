@@ -1,0 +1,122 @@
+// Info: UiPanel composite. A panel over its layer (`UiPanel/index.tsx`): a
+// `control.ui_panel_top_inset` band at the top and a scrim in
+// `color.ui_panel_scrim` below it, both closing the panel; the panel
+// `control.ui_panel_end_inset` short of the layer's end, in
+// `color.ui_panel_container` under a `border.width_01` rule in
+// `color.ui_panel_border`, scrolling its UiPanelItems with
+// `control.ui_panel_padding_bottom` under the last. The layer renders
+// through an overlay host where one is mounted and covers its space.
+// The upstream fades it in over 100 ms; ours draws it at rest.
+
+import SPEC from './spec.ui-panel.js';
+
+
+/********************************************************************
+UiPanel factory.
+
+@param {Object} ctx - Component context
+
+@return {Function} - The UiPanel component
+*********************************************************************/
+export default function UiPanel (ctx) {
+
+  const React = ctx.React;
+  const Utils = ctx.Utils;
+  const { Pressable, ScrollView, View } = ctx.ReactNative;
+  const { useFocusTrap, useOverlay, useViewportLayer } = ctx.behaviors;
+  const metric = function (name) {
+    return ctx.metric('UiPanel', name);
+  };
+
+
+  /********************************************************************
+  UiPanel component.
+
+  @param {Object} props - See `api.ui-panel.js`
+
+  @return {Object} - React element
+  *********************************************************************/
+  function UiPanelComponent (props) {
+
+    // Init the open state, the closing name and the shown items
+    const open = props.open === true;
+    const label = Utils.isString(props.onCloseText) ? props.onCloseText : 'Close';
+    const close = function () {
+      if (typeof props.onClose === 'function') {
+        props.onClose();
+      }
+    };
+    const items = (Utils.isArray(props.items) ? props.items : []).filter(function (item) {
+      return item.hidden !== true;
+    });
+    const trap = useFocusTrap({ isOpen: open, onClose: close });
+    const layerStyle = useViewportLayer();
+
+    // The layer: the closing band, the scrim beside the panel, the panel (`:124-137`)
+    const layer = React.createElement(View, {
+      dataSet: { part: 'layer' },
+      style: [layerStyle, { zIndex: metric('stacking') }]
+    }, React.createElement(Pressable, {
+      accessibilityLabel: label,
+      accessibilityRole: 'button',
+      dataSet: { part: 'band' },
+      key: 'band',
+      onPress: close,
+      style: { height: metric('topInset') }
+    }), React.createElement(Pressable, {
+      accessibilityLabel: label,
+      accessibilityRole: 'button',
+      dataSet: { part: 'scrim' },
+      key: 'scrim',
+      onPress: close,
+      style: { backgroundColor: ctx.color('ui_panel_scrim'), bottom: 0, end: 0, position: 'absolute', start: 0, top: metric('topInset') + metric('ruleWidth') }
+    }), React.createElement(View, {
+      dataSet: { part: 'panelFrame' },
+      key: 'panel',
+      ref: trap.containerRef,
+      style: { flexBasis: 0, flexGrow: 1, flexShrink: 1 }
+    }, React.createElement(ScrollView, {
+      contentContainerStyle: { paddingBottom: metric('paddingBottom') },
+      dataSet: { part: 'panel' },
+      role: 'menu',
+      testID: props.testID,
+      style: {
+        backgroundColor: ctx.color('ui_panel_container'),
+        borderTopColor: ctx.color('ui_panel_border'),
+        borderTopWidth: metric('ruleWidth'),
+        flexBasis: 0,
+        flexGrow: 1,
+        flexShrink: 1,
+        marginEnd: metric('endInset')
+      }
+    }, items.map(function (item, index) {
+      return React.createElement(ctx.Registry.UiPanelItem, Object.assign({}, item, {
+        key: index,
+        noChildrenPressCallback: props.closeOnNoChildrenPress === true ? close : undefined
+      }));
+    }))));
+
+    // The layer renders through an overlay host where one is mounted
+    const overlay = useOverlay({
+      isOpen: open,
+      name: 'UiPanel',
+      onClose: close,
+      render: function () {
+        return layer;
+      },
+      trap: true
+    });
+    if (!open) {
+      return null;
+    }
+
+    return overlay.hosted ? null : layer;
+
+  }
+
+  UiPanelComponent.displayName = 'UiPanel';
+  return UiPanelComponent;
+
+}
+
+UiPanel.spec = SPEC;

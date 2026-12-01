@@ -214,5 +214,8 @@ export { default as BottomNavigationBar } from './component/composite/mobile/bot
 export { default as TopNavigationBar } from './component/composite/mobile/top-navigation-bar.js';
 export { default as BottomToolbar } from './component/composite/mobile/bottom-toolbar.js';
 export { default as BottomToolbarPrimaryAction } from './component/composite/mobile/bottom-toolbar-primary-action.js';
+export { default as ActionSheet } from './component/composite/mobile/action-sheet.js';
+export { default as UiPanel } from './component/composite/mobile/ui-panel.js';
+export { default as UiPanelItem } from './component/composite/mobile/ui-panel-item.js';
 export { default as NavigationList } from './component/composite/mobile/navigation-list.js';
 export { default as NavigationListItem } from './component/composite/mobile/navigation-list-item.js';

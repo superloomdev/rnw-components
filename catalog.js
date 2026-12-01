@@ -211,6 +211,9 @@ import BottomNavigationBarSample, { FRAME as BottomNavigationBarFrame } from './
 import TopNavigationBarSample, { FRAME as TopNavigationBarFrame } from './component/composite/mobile/sample.top-navigation-bar.js';
 import BottomToolbarSample, { FRAME as BottomToolbarFrame } from './component/composite/mobile/sample.bottom-toolbar.js';
 import BottomToolbarPrimaryActionSample, { FRAME as BottomToolbarPrimaryActionFrame } from './component/composite/mobile/sample.bottom-toolbar-primary-action.js';
+import ActionSheetSample, { FRAME as ActionSheetFrame } from './component/composite/mobile/sample.action-sheet.js';
+import UiPanelSample, { FRAME as UiPanelFrame } from './component/composite/mobile/sample.ui-panel.js';
+import UiPanelItemSample, { FRAME as UiPanelItemFrame } from './component/composite/mobile/sample.ui-panel-item.js';
 import NavigationListSample, { FRAME as NavigationListFrame } from './component/composite/mobile/sample.navigation-list.js';
 import NavigationListItemSample, { FRAME as NavigationListItemFrame } from './component/composite/mobile/sample.navigation-list-item.js';
 
@@ -425,6 +428,9 @@ export const catalog = Object.freeze([
   Object.freeze({ name: 'TopNavigationBar', family: 'Mobile', tier: 'composite', platform: 'both', flags: Object.freeze([]), widget: null, frame: TopNavigationBarFrame, sample: TopNavigationBarSample }),
   Object.freeze({ name: 'BottomToolbar', family: 'Mobile', tier: 'composite', platform: 'both', flags: Object.freeze([]), widget: null, frame: BottomToolbarFrame, sample: BottomToolbarSample }),
   Object.freeze({ name: 'BottomToolbarPrimaryAction', family: 'Mobile', tier: 'composite', platform: 'both', flags: Object.freeze([]), widget: null, frame: BottomToolbarPrimaryActionFrame, sample: BottomToolbarPrimaryActionSample }),
+  Object.freeze({ name: 'ActionSheet', family: 'Mobile', tier: 'composite', platform: 'both', flags: Object.freeze([]), widget: null, frame: ActionSheetFrame, sample: ActionSheetSample }),
+  Object.freeze({ name: 'UiPanel', family: 'Mobile', tier: 'composite', platform: 'both', flags: Object.freeze([]), widget: null, frame: UiPanelFrame, sample: UiPanelSample }),
+  Object.freeze({ name: 'UiPanelItem', family: 'Mobile', tier: 'composite', platform: 'both', flags: Object.freeze([]), widget: null, frame: UiPanelItemFrame, sample: UiPanelItemSample }),
   Object.freeze({ name: 'NavigationList', family: 'Mobile', tier: 'composite', platform: 'both', flags: Object.freeze([]), widget: null, frame: NavigationListFrame, sample: NavigationListSample }),
   Object.freeze({ name: 'NavigationListItem', family: 'Mobile', tier: 'composite', platform: 'both', flags: Object.freeze([]), widget: null, frame: NavigationListItemFrame, sample: NavigationListItemSample })
 ]);

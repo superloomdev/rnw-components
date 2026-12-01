@@ -324,6 +324,12 @@ import bottomToolbarApi from './composite/mobile/api.bottom-toolbar.js';
 import bottomToolbarSpec from './composite/mobile/spec.bottom-toolbar.js';
 import bottomToolbarPrimaryActionApi from './composite/mobile/api.bottom-toolbar-primary-action.js';
 import bottomToolbarPrimaryActionSpec from './composite/mobile/spec.bottom-toolbar-primary-action.js';
+import actionSheetApi from './composite/mobile/api.action-sheet.js';
+import actionSheetSpec from './composite/mobile/spec.action-sheet.js';
+import uiPanelApi from './composite/mobile/api.ui-panel.js';
+import uiPanelSpec from './composite/mobile/spec.ui-panel.js';
+import uiPanelItemApi from './composite/mobile/api.ui-panel-item.js';
+import uiPanelItemSpec from './composite/mobile/spec.ui-panel-item.js';
 import navigationListApi from './composite/mobile/api.navigation-list.js';
 import navigationListSpec from './composite/mobile/spec.navigation-list.js';
 import navigationListItemApi from './composite/mobile/api.navigation-list-item.js';
@@ -633,7 +639,7 @@ const STRUCTURED_LIST_CELL_REQUIRED = [].concat(structuredListCellApi.tokens, sp
 const STRUCTURED_LIST_INPUT_REQUIRED = [].concat(structuredListInputApi.tokens, specTokens(structuredListInputSpec));
 const STRUCTURED_LIST_SKELETON_REQUIRED = [].concat(structuredListSkeletonApi.tokens, specTokens(structuredListSkeletonSpec));
 const DATA_TABLE_REQUIRED = [].concat(dataTableApi.tokens, specTokens(dataTableSpec), dataTableSkeletonApi.tokens, specTokens(dataTableSkeletonSpec), tableApi.tokens, specTokens(tableSpec), tableContainerApi.tokens, specTokens(tableContainerSpec), tableHeadApi.tokens, specTokens(tableHeadSpec), tableHeaderApi.tokens, specTokens(tableHeaderSpec), tableBodyApi.tokens, specTokens(tableBodySpec), tableRowApi.tokens, specTokens(tableRowSpec), tableCellApi.tokens, specTokens(tableCellSpec), tableExpandHeaderApi.tokens, specTokens(tableExpandHeaderSpec), tableExpandRowApi.tokens, specTokens(tableExpandRowSpec), tableExpandedRowApi.tokens, specTokens(tableExpandedRowSpec), tableSelectAllApi.tokens, specTokens(tableSelectAllSpec), tableSelectRowApi.tokens, specTokens(tableSelectRowSpec), tableBatchActionsApi.tokens, specTokens(tableBatchActionsSpec), tableBatchActionApi.tokens, specTokens(tableBatchActionSpec), tableActionListApi.tokens, specTokens(tableActionListSpec), tableToolbarApi.tokens, specTokens(tableToolbarSpec), tableToolbarContentApi.tokens, specTokens(tableToolbarContentSpec), tableToolbarSearchApi.tokens, specTokens(tableToolbarSearchSpec), tableToolbarActionApi.tokens, specTokens(tableToolbarActionSpec), tableToolbarMenuApi.tokens, specTokens(tableToolbarMenuSpec));
-const MOBILE_REQUIRED = [].concat(bottomNavigationBarApi.tokens, specTokens(bottomNavigationBarSpec), topNavigationBarApi.tokens, specTokens(topNavigationBarSpec), bottomToolbarApi.tokens, specTokens(bottomToolbarSpec), bottomToolbarPrimaryActionApi.tokens, specTokens(bottomToolbarPrimaryActionSpec), navigationListApi.tokens, specTokens(navigationListSpec), navigationListItemApi.tokens, specTokens(navigationListItemSpec));
+const MOBILE_REQUIRED = [].concat(bottomNavigationBarApi.tokens, specTokens(bottomNavigationBarSpec), topNavigationBarApi.tokens, specTokens(topNavigationBarSpec), bottomToolbarApi.tokens, specTokens(bottomToolbarSpec), bottomToolbarPrimaryActionApi.tokens, specTokens(bottomToolbarPrimaryActionSpec), actionSheetApi.tokens, specTokens(actionSheetSpec), uiPanelApi.tokens, specTokens(uiPanelSpec), uiPanelItemApi.tokens, specTokens(uiPanelItemSpec), navigationListApi.tokens, specTokens(navigationListSpec), navigationListItemApi.tokens, specTokens(navigationListItemSpec));
 
 // The hue cells a Tag `type` reads on demand - the variants' hover, border
 // and glyph cells ride the same on-demand rule
@@ -661,4 +667,4 @@ export const REQUIRED_TOKENS = join(CONTEXT_TOKENS, ICON_REQUIRED, TEXT_REQUIRED
 
 export const SUPPORTED_TOKENS = join(REQUIRED_TOKENS, ICON_SUPPORTED, TEXT_SUPPORTED, VIEW_SUPPORTED, FIELD_SURFACES, TAG_SUPPORTED);
 
-export const REQUIRED_ICONS = Object.freeze(['checked_indicator', 'mixed_indicator', 'invalid', 'dropdown_indicator', 'checkmark_filled', 'error_filled', 'switch_checked_indicator', 'selected_indicator', 'close', 'information_filled', 'info', 'warning_filled', 'chevron_down', 'warning', 'incomplete', 'checkmark_outline', 'circle_dash', 'checkbox', 'checkbox_unchecked', 'search', 'subtract', 'add', 'visibility_on', 'visibility_off', 'menu', 'chevron_right', 'radio_button', 'radio_button_checked', 'arrow_up', 'arrows_vertical', 'settings', 'add_filled']);
+export const REQUIRED_ICONS = Object.freeze(['checked_indicator', 'mixed_indicator', 'invalid', 'dropdown_indicator', 'checkmark_filled', 'error_filled', 'switch_checked_indicator', 'selected_indicator', 'close', 'information_filled', 'info', 'warning_filled', 'chevron_down', 'warning', 'incomplete', 'checkmark_outline', 'circle_dash', 'checkbox', 'checkbox_unchecked', 'search', 'subtract', 'add', 'visibility_on', 'visibility_off', 'menu', 'chevron_right', 'radio_button', 'radio_button_checked', 'arrow_up', 'arrows_vertical', 'settings', 'add_filled', 'chevron_up']);
