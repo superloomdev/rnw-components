@@ -134,13 +134,15 @@ export default function TableHeader (ctx) {
         transform: direction === 'DESC' ? [{ rotate: '180deg' }] : undefined
       }
     }, React.createElement(ctx.Registry.Icon, { color: 'data_table_sort_icon', name: sorted ? 'arrow_up' : 'arrows_vertical', size: iconSize }));
-    const ring = state.focused === true ? React.createElement(View, {
+    // The ring is mounted at rest, clear until focus paints it, and the
+    // button draws no browser outline of its own
+    const ring = React.createElement(View, {
       'aria-hidden': true,
       dataSet: { part: 'ring' },
       key: 'ring',
       pointerEvents: 'none',
-      style: { borderColor: ctx.color('focus'), borderWidth: metric('focusWidth'), bottom: 0, end: 0, position: 'absolute', start: 0, top: 0 }
-    }) : null;
+      style: { borderColor: state.focused === true ? ctx.color('focus') : 'transparent', borderWidth: metric('focusWidth'), bottom: 0, end: 0, position: 'absolute', start: 0, top: 0 }
+    });
     // A sort button fills its row, and the collapsed rule under the head
     // lends the cell half of its width (probe: the sortable head 48.5)
     return React.createElement(View, {
@@ -159,6 +161,7 @@ export default function TableHeader (ctx) {
         flexDirection: 'row',
         flexGrow: 1,
         justifyContent: 'space-between',
+        outlineStyle: 'none',
         paddingStart: inline,
         position: 'relative'
       }

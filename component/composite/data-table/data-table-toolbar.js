@@ -127,13 +127,15 @@ export function createBatchButton (ctx) {
         width: edge
       }
     }) : null;
-    const ring = state.focused === true ? React.createElement(View, {
+    // The ring is mounted at rest, clear until focus paints it, and the
+    // action draws no browser outline of its own
+    const ring = React.createElement(View, {
       'aria-hidden': true,
       dataSet: { part: 'ring' },
       key: 'ring',
       pointerEvents: 'none',
-      style: { borderColor: ctx.color('data_table_batch_focus'), borderWidth: metric('batchFocusWidth'), bottom: -edge, end: -edge, position: 'absolute', start: -edge, top: -edge }
-    }) : null;
+      style: { borderColor: state.focused === true ? ctx.color('data_table_batch_focus') : 'transparent', borderWidth: metric('batchFocusWidth'), bottom: -edge, end: -edge, position: 'absolute', start: -edge, top: -edge }
+    });
     return React.createElement(Pressable, Object.assign({}, interaction.rootProps, {
       dataSet: { part: Utils.isString(props.part) ? props.part : 'action' },
       role: 'button',
@@ -146,6 +148,7 @@ export function createBatchButton (ctx) {
         flexDirection: 'row',
         flexShrink: 0,
         minHeight: height,
+        outlineStyle: 'none',
         paddingEnd: metric('batchPaddingInline'),
         paddingStart: metric('batchPaddingInline'),
         position: 'relative'

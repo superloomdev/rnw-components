@@ -268,13 +268,14 @@ export function createExpandButton (ctx) {
         key: 'icon',
         style: { transform: [{ rotate: props.expanded ? '270deg' : '90deg' }] }
       }, React.createElement(ctx.Registry.Icon, { color: 'data_table_expand_icon', name: 'chevron_right', size: metric('expandIconSize') })),
-      focused ? React.createElement(View, {
+      // The ring is mounted at rest, clear until focus paints it
+      React.createElement(View, {
         'aria-hidden': true,
         dataSet: { part: 'ring' },
         key: 'ring',
         pointerEvents: 'none',
-        style: { borderColor: ctx.color('focus'), borderWidth: metric('focusWidth'), bottom: 0, end: 0, position: 'absolute', start: 0, top: 0 }
-      }) : null),
+        style: { borderColor: focused ? ctx.color('focus') : 'transparent', borderWidth: metric('focusWidth'), bottom: 0, end: 0, position: 'absolute', start: 0, top: 0 }
+      })),
       React.createElement(Pressable, Object.assign({}, interaction.rootProps, {
         'aria-expanded': props.expanded,
         'aria-label': props.accessibilityLabel,

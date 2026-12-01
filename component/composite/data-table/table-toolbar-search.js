@@ -89,16 +89,18 @@ export default function TableToolbarSearch (ctx) {
             backgroundColor: state.hovered === true ? ctx.color('data_table_search_container_hover') : 'transparent',
             height: height,
             justifyContent: 'center',
+            outlineStyle: 'none',
             width: height
           }
         }), React.createElement(View, { 'aria-hidden': true, dataSet: { part: 'toolbarSearchIcon' }, key: 'icon' },
           React.createElement(ctx.Registry.Icon, { color: 'field_leading_icon', name: 'search', size: metric('iconSize') })),
-        state.focused === true ? React.createElement(View, {
+        // The ring is mounted at rest, clear until focus paints it
+        React.createElement(View, {
           'aria-hidden': true,
           key: 'ring',
           pointerEvents: 'none',
-          style: { borderColor: ctx.color('focus'), borderWidth: metric('focusWidth'), bottom: 0, end: 0, position: 'absolute', start: 0, top: 0 }
-        }) : null));
+          style: { borderColor: state.focused === true ? ctx.color('focus') : 'transparent', borderWidth: metric('focusWidth'), bottom: 0, end: 0, position: 'absolute', start: 0, top: 0 }
+        })));
     }
 
     // The open field across the free width

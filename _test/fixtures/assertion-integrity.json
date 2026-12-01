@@ -5434,6 +5434,26 @@
       "test": "tag-set.test.js",
       "testName": "the header ends spacing_05 from the container, its close seat given up",
       "why": "an all-tags dialog header that keeps the close seat draws the search field 32 narrower than upstream's (_tag-set.scss:100-103)"
+    },
+    {
+      "id": "data-table-sort-outline",
+      "file": "component/composite/data-table/table-header.js",
+      "find": "        outlineStyle: 'none',\n        paddingStart: inline,",
+      "replace": "        paddingStart: inline,",
+      "runner": "node",
+      "test": "data-table-focus.test.js",
+      "testName": "carbon / DataTable: every focusable part",
+      "why": "a sort button without outlineStyle none draws the browser's own focus ring beside its own (the demo's brand reach check)"
+    },
+    {
+      "id": "data-table-expand-ring-at-rest",
+      "file": "component/composite/data-table/data-table-layout.js",
+      "find": "      React.createElement(View, {\n        'aria-hidden': true,\n        dataSet: { part: 'ring' },",
+      "replace": "      focused && React.createElement(View, {\n        'aria-hidden': true,\n        dataSet: { part: 'ring' },",
+      "runner": "node",
+      "test": "data-table-focus.test.js",
+      "testName": "carbon / TableExpandRow: every focusable part",
+      "why": "a ring mounted only on focus is new content to a host's focus check, which then reads that focus draws nothing"
     }
   ]
 }

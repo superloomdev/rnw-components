@@ -118,6 +118,14 @@ label, the ring 2 inside the box. The cancel's rule hides while the cancel or th
 pointer or focused; upstream names the third child (`nth-child(3)`), which is the action before the cancel with
 three actions, as every state draws.
 
+### Focus
+
+The sort button, the batch actions, the collapsed toolbar search and the expand button draw their ring as an element
+of their own (upstream's `focus-outline('outline')`, inside the box): it is mounted at rest with a clear border and
+focus paints it, and the pressable draws no browser outline (`outlineStyle: 'none'`). A ring mounted on focus reads
+to a host's focus check as content focus opened, and the browser's own outline then shows beside it (the demo's brand
+reach check, U11: every one of these parts read `focus draws the browser ring` or `focus draws nothing`).
+
 ### Members
 
 TableContainer, Table, TableHead, TableHeader, TableBody, TableRow, TableCell, TableExpandHeader, TableExpandRow,
