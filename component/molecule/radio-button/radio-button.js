@@ -40,6 +40,8 @@ export default function RadioButton (ctx) {
     // bottom insets and the row picks up the top padding, so the member is
     // the vertical row height with the ring one inset lower
     const groupVertical = props.groupVertical === true;
+    // A hidden label names the ring itself (upstream `hideLabel`)
+    const hidden = props.hideLabel === true;
     const [checked, setChecked] = useControllableState({ value: props.checked, defaultValue: false, onChange: props.onChange });
     const selected = checked === true;
 
@@ -86,22 +88,26 @@ export default function RadioButton (ctx) {
     return React.createElement(View, {
       onLayout: onLayout,
       // The focus ring is drawn on the ring, so the row itself shows none
+      // A hidden label leaves the ring in the middle of its row
+      // (`radio-button/_radio-button.scss` `.cds--radio-button-wrapper
+      // .cds--radio-button__label` `justify-content: center`)
       style: groupVertical
         ? { alignItems: 'center', flexDirection: 'row', paddingTop: ctx.metric('RadioButton', 'ringInsetBottom'), position: 'relative' }
-        : { alignItems: 'center', flexDirection: 'row', position: 'relative' }
+        : { alignItems: 'center', flexDirection: 'row', justifyContent: hidden ? 'center' : 'flex-start', position: 'relative' }
     },
     React.createElement(View, {
       style: {
         flexShrink: 0,
         height: ringSize,
         marginBottom: groupVertical ? 0 : ctx.metric('RadioButton', 'ringInsetBottom'),
-        marginEnd: ctx.metric('RadioButton', 'labelGap'),
+        marginEnd: hidden ? 0 : ctx.metric('RadioButton', 'labelGap'),
         marginStart: ctx.metric('RadioButton', 'ringInsetStart'),
         marginTop: groupVertical ? 0 : ctx.metric('RadioButton', 'ringInsetTop'),
         width: ringSize
       }
     },
     React.createElement(View, Object.assign({
+      dataSet: { part: 'radioRing' },
       style: [{
         borderColor: ctx.color(edge),
         borderRadius: radius,
@@ -135,7 +141,7 @@ export default function RadioButton (ctx) {
         width: dotSize
       }
     })),
-    React.createElement(Text, {
+    hidden ? null : React.createElement(Text, {
       nativeID: labelId,
       style: [ctx.typeStyle('selection_label'), {
         alignSelf: 'flex-start',
@@ -149,7 +155,7 @@ export default function RadioButton (ctx) {
         minWidth: 0
       }]
     }, props.label),
-    React.createElement(Pressable, Object.assign({}, interaction.rootProps, getA11yState({ checked: selected, disabled: disabled || undefined, invalid: invalid || undefined }), getA11yRelation({ labelledby: labelId }), {
+    React.createElement(Pressable, Object.assign({}, interaction.rootProps, getA11yState({ checked: selected, disabled: disabled || undefined, invalid: invalid || undefined }), hidden ? { 'aria-label': props.label } : getA11yRelation({ labelledby: labelId }), {
       accessibilityRole: 'radio',
       disabled: disabled,
       // A group receives the member's root to move DOM focus on arrows

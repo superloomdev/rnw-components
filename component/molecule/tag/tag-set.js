@@ -186,7 +186,8 @@ export default function TagSet (ctx) {
     // a passive small dialog, the search under the heading, the tags in a
     // scrolling form body; from md its height is the layer's
     // `tag_set_dialog_height_ratio`, at most `tag_set_dialog_max_height`
-    // (`_tag-set.scss:89-94`)
+    // (`_tag-set.scss:89-94`); its header ends `spacing.spacing_05` from
+    // the container, the close seat given up (`:100-103`)
     modalOpen === true ? React.createElement(ctx.Registry.ComposedModal, {
       body: { hasForm: true, hasScrollingContent: true },
       heightRatio: ctx.metric('TagSet', 'dialogHeightRatio'),
@@ -198,6 +199,7 @@ export default function TagSet (ctx) {
             onChangeText: setQuery,
             size: 'lg'
           })),
+        endMargin: ctx.token('spacing.spacing_05'),
         title: Utils.isString(props.allTagsModalTitle) ? props.allTagsModalTitle : 'All tags'
       },
       onClose: function () {

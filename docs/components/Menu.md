@@ -412,6 +412,8 @@ OverflowMenu is a square icon button that opens a panel of options joined to it,
 | `fillLeaf` | `string` | no | Composition prop: overrides the trigger's rest fill leaf outright; `null` draws no fill (the breadcrumb). |
 | `fillHoverLeaf` | `string` | no | Composition prop: overrides the trigger's hover fill leaf outright; `null` draws no fill. |
 | `fillActiveLeaf` | `string` | no | Composition prop: overrides the trigger's active fill leaf outright; `null` draws no fill. |
+| `fillOpenLeaf` | `string` | no | Composition prop: the trigger's fill leaf while the panel shows, at rest, on hover and on press (the data table's toolbar menu). |
+| `panelLeaf` | `string` | no | Composition prop: the panel's and the connector's fill leaf; default `list_container` and `overflow_menu_trigger_open` (the data table's toolbar menu). |
 | `focusRingLeaf` | `string` | no | Composition prop: the color leaf the trigger's focus ring draws (the breadcrumb rings `focus`). |
 | `focusRingOffset` | `number` | no | Composition prop: the ring offset a composing parent draws instead of the button cell - the breadcrumb overflow's 1 px link ring at offset 0. |
 | `focusRingWidth` | `number` | no | Composition prop: the ring width a composing parent draws instead of the button cell - the breadcrumb overflow's 1 px link ring. |

@@ -16,7 +16,8 @@ export default Object.freeze({
     testID: { type: 'string', required: false, description: 'Test identifier forwarded to the pressable root.' }
   }),
   composition: Object.freeze({
-    presentationOnly: { type: 'boolean', required: false, description: 'Composition prop: keeps the checked paint but removes every interaction handler and takes the box out of the accessibility tree and tab order, so a host can draw it inside its own interactive row (the multi-select option). Default `false`.' }
+    presentationOnly: { type: 'boolean', required: false, description: 'Composition prop: keeps the checked paint but removes every interaction handler and takes the box out of the accessibility tree and tab order, so a host can draw it inside its own interactive row (the multi-select option). Default `false`.' },
+    hideLabel: { type: 'boolean', required: false, description: 'Composition prop: draws the box alone, with no label beside it; `label` names the checkbox as its accessible name (the data table\'s selection cells). Default `false`.' }
   }),
   kinds: Object.freeze([]),
   variants: Object.freeze([]),

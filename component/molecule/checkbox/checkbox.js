@@ -52,6 +52,9 @@ export default function Checkbox (ctx) {
         tabIndex: -1
       }
       : checkbox.rootProps;
+    // A hidden label names the box itself: nothing to point at
+    const hidden = props.hideLabel === true;
+    const nameProps = hidden ? { 'aria-label': props.label, 'aria-labelledby': undefined } : {};
 
     // Read the geometry through the spec sheet
     const boxSize = ctx.metric('Checkbox', 'boxSize');
@@ -110,6 +113,7 @@ export default function Checkbox (ctx) {
         style: { alignSelf: 'flex-start', height: boxSize, marginStart: ctx.metric('Checkbox', 'boxInsetStart'), marginTop: ctx.metric('Checkbox', 'boxInsetTop'), width: boxSize }
       },
       React.createElement(View, {
+        dataSet: { part: 'checkboxBox' },
         style: {
           backgroundColor: marked ? ctx.color(fill) : 'transparent',
           borderColor: ctx.color(edge),
@@ -136,7 +140,7 @@ export default function Checkbox (ctx) {
         style: { alignItems: 'center', height: boxSize, justifyContent: 'center', left: 0, pointerEvents: 'none', position: 'absolute', top: 0, width: boxSize }
       }, mark)
       ),
-      React.createElement(Text, Object.assign({}, checkbox.labelProps, {
+      hidden ? null : React.createElement(Text, Object.assign({}, checkbox.labelProps, {
         style: [ctx.typeStyle('selection_label'), {
           color: ctx.color(state.disabled ? 'selection_label_disabled' : 'selection_label'),
           marginStart: ctx.metric('Checkbox', 'labelGap')
@@ -145,7 +149,7 @@ export default function Checkbox (ctx) {
       // The transparent press layer covers the whole row on both axes at
       // the theme's target floor; the row's own paint stays visible
       // beneath it
-      React.createElement(Pressable, Object.assign({}, rootProps, getA11yState({ invalid: invalid ? true : undefined }), {
+      React.createElement(Pressable, Object.assign({}, rootProps, nameProps, getA11yState({ invalid: invalid ? true : undefined }), {
         testID: props.testID,
         style: ctx.pressTarget(faceSize)
       }))),

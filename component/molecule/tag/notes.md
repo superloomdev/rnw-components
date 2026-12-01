@@ -57,6 +57,13 @@ list's own height (U8t's reading: `allTagsLow` 288 against 360, `allTagsFew` 296
 The first reading (U7r): ours is the passive `Modal` of size `md` with the search in the body, 192 x 470 against
 134.39 x 450, its body at y 84.8 against 172 and 429.4 tall against 332.
 
+The header gives up the close seat: upstream's `__header` has `margin-inline-end: $spacing-05` and
+`padding-inline-end: 0` (`_tag-set.scss:100-103`) where a modal header's end padding is the 48 seat, so its search
+field runs to 16 from the container's end. Ours hands `spacing.spacing_05` to ComposedModal as `header.endMargin`.
+Before it the reference's `search` part read 68.39 against 100.39 in the 134.39 dialog and 254 against 286 in the
+narrow set (U11). The dialog's 134.39 width in a 320 stage at a 1280 window is upstream's own: the `sm` size's lg
+ratio of the stage, the breakpoint read from the window.
+
 ## Platform
 
 Both. The container, icon, label, close control, pressables and the skeleton render on iOS, Android and web; tooltips behave as the Tooltip component's own notes describe.

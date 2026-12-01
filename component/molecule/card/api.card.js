@@ -28,8 +28,7 @@ export default Object.freeze({
     'type.card_title', 'type.card_title_large', 'control.card_text_gap', 'type.card_body', 'control.card_body_padding_top',
     'color.card_divider', 'control.card_divider_width', 'control.card_actions_height', 'control.card_action_padding_inline',
     'control.card_actions_offset', 'control.card_action_divider_height', 'control.card_action_divider_width',
-    'color.card_action_divider', 'control.card_icon_padding', 'control.card_icon_gap', 'color.card_icon_container_hover',
-    'color.card_icon_active', 'font.family.sans'
+    'color.card_action_divider', 'font.family.sans'
   ]),
   colors: Object.freeze([])
 });

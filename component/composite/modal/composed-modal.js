@@ -177,6 +177,7 @@ export default function ComposedModal (ctx) {
     React.createElement(ctx.Registry.ModalHeader, {
       buttonOnClick: typeof header.buttonOnClick === 'function' ? header.buttonOnClick : requestClose,
       closeRef: closeRef,
+      endMargin: header.endMargin,
       headingId: headingId,
       iconDescription: header.iconDescription,
       label: header.label,

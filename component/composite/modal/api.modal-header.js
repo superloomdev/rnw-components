@@ -12,7 +12,8 @@ export default Object.freeze({
     children: { type: 'node', required: false, description: 'Content under the heading, inside the header (the all-tags dialog\'s search field).' }
   }),
   composition: Object.freeze({
-    maxHeight: { type: 'number', description: 'Composition prop: the most the header may take inside a height-bounded dialog; past it the header scrolls, as upstream\'s `overflow-y: auto` header row.' }
+    maxHeight: { type: 'number', description: 'Composition prop: the most the header may take inside a height-bounded dialog; past it the header scrolls, as upstream\'s `overflow-y: auto` header row.' },
+    endMargin: { type: 'number', description: 'Composition prop: the header\'s end margin in place of its close seat, its end padding 0, as a caller whose upstream header lets its content run to that margin (the all-tags dialog, `_tag-set.scss:100-103`).' }
   }),
   kinds: Object.freeze([]),
   variants: Object.freeze([]),

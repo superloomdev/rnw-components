@@ -54,6 +54,8 @@ export default Object.freeze({
     // The all-tags dialog's box and its scrolling body (`_tag-set.scss:89-94`)
     dialog: Object.freeze({ upstream: '.c4p--tag-set-modal__container', ours: '[role="dialog"]', measure: 'box', optional: true, compare: ['x', 'y', 'width', 'height'] }),
     dialogBody: Object.freeze({ upstream: '.c4p--tag-set-modal__body', ours: '[role="dialog"] [data-part="modalBody"]', measure: 'box', optional: true, compare: ['x', 'y', 'width', 'height'] }),
+    // The search field under the heading (`TagSetModal.js:60-68`)
+    search: Object.freeze({ upstream: '.c4p--tag-set-modal__search', ours: '[role="dialog"] [role="search"]', measure: 'box', optional: true, compare: ['x', 'y', 'width', 'height'] }),
     overflowLabel: Object.freeze({ upstream: '.c4p--tag-set-overflow:not(.c4p--tag-set-overflow--hidden) .cds--tag__label', ours: 'div:has(> [role="button"]) [dir="auto"]', measure: 'text', optional: true })
   })
 });

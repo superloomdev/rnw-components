@@ -29,6 +29,8 @@ export default Object.freeze({
     fillLeaf: { type: 'string', required: false, description: 'Composition prop: overrides the trigger\'s rest fill leaf outright; `null` draws no fill (the breadcrumb).' },
     fillHoverLeaf: { type: 'string', required: false, description: 'Composition prop: overrides the trigger\'s hover fill leaf outright; `null` draws no fill.' },
     fillActiveLeaf: { type: 'string', required: false, description: 'Composition prop: overrides the trigger\'s active fill leaf outright; `null` draws no fill.' },
+    fillOpenLeaf: { type: 'string', required: false, description: 'Composition prop: the trigger\'s fill leaf while the panel shows, at rest, on hover and on press (the data table\'s toolbar menu).' },
+    panelLeaf: { type: 'string', required: false, description: 'Composition prop: the panel\'s and the connector\'s fill leaf; default `list_container` and `overflow_menu_trigger_open` (the data table\'s toolbar menu).' },
     focusRingLeaf: { type: 'string', required: false, description: 'Composition prop: the color leaf the trigger\'s focus ring draws (the breadcrumb rings `focus`).' },
     focusRingOffset: { type: 'number', required: false, description: 'Composition prop: the ring offset a composing parent draws instead of the button cell - the breadcrumb overflow\'s 1 px link ring at offset 0.' },
     focusRingWidth: { type: 'number', required: false, description: 'Composition prop: the ring width a composing parent draws instead of the button cell - the breadcrumb overflow\'s 1 px link ring.' },

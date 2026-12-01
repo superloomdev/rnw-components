@@ -185,6 +185,28 @@ import StructuredListInputSample, { FRAME as StructuredListInputFrame } from './
 import StructuredListRowSample, { FRAME as StructuredListRowFrame } from './component/composite/structured-list/sample.structured-list-row.js';
 import StructuredListSkeletonSample, { FRAME as StructuredListSkeletonFrame } from './component/composite/structured-list/sample.structured-list-skeleton.js';
 import StructuredListWrapperSample, { FRAME as StructuredListWrapperFrame } from './component/composite/structured-list/sample.structured-list-wrapper.js';
+import DataTableSample, { FRAME as DataTableFrame } from './component/composite/data-table/sample.data-table.js';
+import DataTableSkeletonSample, { FRAME as DataTableSkeletonFrame } from './component/composite/data-table/sample.data-table-skeleton.js';
+import TableSample, { FRAME as TableFrame } from './component/composite/data-table/sample.table.js';
+import TableActionListSample, { FRAME as TableActionListFrame } from './component/composite/data-table/sample.table-action-list.js';
+import TableBatchActionSample, { FRAME as TableBatchActionFrame } from './component/composite/data-table/sample.table-batch-action.js';
+import TableBatchActionsSample, { FRAME as TableBatchActionsFrame } from './component/composite/data-table/sample.table-batch-actions.js';
+import TableBodySample, { FRAME as TableBodyFrame } from './component/composite/data-table/sample.table-body.js';
+import TableCellSample, { FRAME as TableCellFrame } from './component/composite/data-table/sample.table-cell.js';
+import TableContainerSample, { FRAME as TableContainerFrame } from './component/composite/data-table/sample.table-container.js';
+import TableExpandedRowSample, { FRAME as TableExpandedRowFrame } from './component/composite/data-table/sample.table-expanded-row.js';
+import TableExpandHeaderSample, { FRAME as TableExpandHeaderFrame } from './component/composite/data-table/sample.table-expand-header.js';
+import TableExpandRowSample, { FRAME as TableExpandRowFrame } from './component/composite/data-table/sample.table-expand-row.js';
+import TableHeadSample, { FRAME as TableHeadFrame } from './component/composite/data-table/sample.table-head.js';
+import TableHeaderSample, { FRAME as TableHeaderFrame } from './component/composite/data-table/sample.table-header.js';
+import TableRowSample, { FRAME as TableRowFrame } from './component/composite/data-table/sample.table-row.js';
+import TableSelectAllSample, { FRAME as TableSelectAllFrame } from './component/composite/data-table/sample.table-select-all.js';
+import TableSelectRowSample, { FRAME as TableSelectRowFrame } from './component/composite/data-table/sample.table-select-row.js';
+import TableToolbarSample, { FRAME as TableToolbarFrame } from './component/composite/data-table/sample.table-toolbar.js';
+import TableToolbarActionSample, { FRAME as TableToolbarActionFrame } from './component/composite/data-table/sample.table-toolbar-action.js';
+import TableToolbarContentSample, { FRAME as TableToolbarContentFrame } from './component/composite/data-table/sample.table-toolbar-content.js';
+import TableToolbarMenuSample, { FRAME as TableToolbarMenuFrame } from './component/composite/data-table/sample.table-toolbar-menu.js';
+import TableToolbarSearchSample, { FRAME as TableToolbarSearchFrame } from './component/composite/data-table/sample.table-toolbar-search.js';
 
 export const catalog = Object.freeze([
   Object.freeze({ name: 'Icon', family: 'Icon', tier: 'atom', platform: 'both', flags: Object.freeze(['no_reference', 'superloom_decision']), widget: null, frame: null, sample: IconSample }),
@@ -370,5 +392,27 @@ export const catalog = Object.freeze([
   Object.freeze({ name: 'StructuredListInput', family: 'StructuredList', tier: 'composite', platform: 'both', flags: Object.freeze(['requires_parent']), widget: null, frame: StructuredListInputFrame, sample: StructuredListInputSample }),
   Object.freeze({ name: 'StructuredListRow', family: 'StructuredList', tier: 'composite', platform: 'both', flags: Object.freeze(['requires_parent']), widget: null, frame: StructuredListRowFrame, sample: StructuredListRowSample }),
   Object.freeze({ name: 'StructuredListSkeleton', family: 'StructuredList', tier: 'composite', platform: 'both', flags: Object.freeze([]), widget: null, frame: StructuredListSkeletonFrame, sample: StructuredListSkeletonSample }),
-  Object.freeze({ name: 'StructuredListWrapper', family: 'StructuredList', tier: 'composite', platform: 'both', flags: Object.freeze([]), widget: null, frame: StructuredListWrapperFrame, sample: StructuredListWrapperSample })
+  Object.freeze({ name: 'StructuredListWrapper', family: 'StructuredList', tier: 'composite', platform: 'both', flags: Object.freeze([]), widget: null, frame: StructuredListWrapperFrame, sample: StructuredListWrapperSample }),
+  Object.freeze({ name: 'DataTable', family: 'DataTable', tier: 'composite', platform: 'both', flags: Object.freeze([]), widget: null, frame: DataTableFrame, sample: DataTableSample }),
+  Object.freeze({ name: 'DataTableSkeleton', family: 'DataTable', tier: 'composite', platform: 'both', flags: Object.freeze([]), widget: null, frame: DataTableSkeletonFrame, sample: DataTableSkeletonSample }),
+  Object.freeze({ name: 'Table', family: 'DataTable', tier: 'composite', platform: 'both', flags: Object.freeze(['requires_parent']), widget: null, frame: TableFrame, sample: TableSample }),
+  Object.freeze({ name: 'TableActionList', family: 'DataTable', tier: 'composite', platform: 'both', flags: Object.freeze(['requires_parent']), widget: null, frame: TableActionListFrame, sample: TableActionListSample }),
+  Object.freeze({ name: 'TableBatchAction', family: 'DataTable', tier: 'composite', platform: 'both', flags: Object.freeze(['requires_parent']), widget: null, frame: TableBatchActionFrame, sample: TableBatchActionSample }),
+  Object.freeze({ name: 'TableBatchActions', family: 'DataTable', tier: 'composite', platform: 'both', flags: Object.freeze(['requires_parent']), widget: null, frame: TableBatchActionsFrame, sample: TableBatchActionsSample }),
+  Object.freeze({ name: 'TableBody', family: 'DataTable', tier: 'composite', platform: 'both', flags: Object.freeze(['requires_parent']), widget: null, frame: TableBodyFrame, sample: TableBodySample }),
+  Object.freeze({ name: 'TableCell', family: 'DataTable', tier: 'composite', platform: 'both', flags: Object.freeze(['requires_parent']), widget: null, frame: TableCellFrame, sample: TableCellSample }),
+  Object.freeze({ name: 'TableContainer', family: 'DataTable', tier: 'composite', platform: 'both', flags: Object.freeze(['requires_parent']), widget: null, frame: TableContainerFrame, sample: TableContainerSample }),
+  Object.freeze({ name: 'TableExpandedRow', family: 'DataTable', tier: 'composite', platform: 'both', flags: Object.freeze(['requires_parent']), widget: null, frame: TableExpandedRowFrame, sample: TableExpandedRowSample }),
+  Object.freeze({ name: 'TableExpandHeader', family: 'DataTable', tier: 'composite', platform: 'both', flags: Object.freeze(['requires_parent']), widget: null, frame: TableExpandHeaderFrame, sample: TableExpandHeaderSample }),
+  Object.freeze({ name: 'TableExpandRow', family: 'DataTable', tier: 'composite', platform: 'both', flags: Object.freeze(['requires_parent']), widget: null, frame: TableExpandRowFrame, sample: TableExpandRowSample }),
+  Object.freeze({ name: 'TableHead', family: 'DataTable', tier: 'composite', platform: 'both', flags: Object.freeze(['requires_parent']), widget: null, frame: TableHeadFrame, sample: TableHeadSample }),
+  Object.freeze({ name: 'TableHeader', family: 'DataTable', tier: 'composite', platform: 'both', flags: Object.freeze(['requires_parent']), widget: null, frame: TableHeaderFrame, sample: TableHeaderSample }),
+  Object.freeze({ name: 'TableRow', family: 'DataTable', tier: 'composite', platform: 'both', flags: Object.freeze(['requires_parent']), widget: null, frame: TableRowFrame, sample: TableRowSample }),
+  Object.freeze({ name: 'TableSelectAll', family: 'DataTable', tier: 'composite', platform: 'both', flags: Object.freeze(['requires_parent']), widget: null, frame: TableSelectAllFrame, sample: TableSelectAllSample }),
+  Object.freeze({ name: 'TableSelectRow', family: 'DataTable', tier: 'composite', platform: 'both', flags: Object.freeze(['requires_parent']), widget: null, frame: TableSelectRowFrame, sample: TableSelectRowSample }),
+  Object.freeze({ name: 'TableToolbar', family: 'DataTable', tier: 'composite', platform: 'both', flags: Object.freeze(['requires_parent']), widget: null, frame: TableToolbarFrame, sample: TableToolbarSample }),
+  Object.freeze({ name: 'TableToolbarAction', family: 'DataTable', tier: 'composite', platform: 'both', flags: Object.freeze(['requires_parent']), widget: null, frame: TableToolbarActionFrame, sample: TableToolbarActionSample }),
+  Object.freeze({ name: 'TableToolbarContent', family: 'DataTable', tier: 'composite', platform: 'both', flags: Object.freeze(['requires_parent']), widget: null, frame: TableToolbarContentFrame, sample: TableToolbarContentSample }),
+  Object.freeze({ name: 'TableToolbarMenu', family: 'DataTable', tier: 'composite', platform: 'both', flags: Object.freeze(['requires_parent']), widget: null, frame: TableToolbarMenuFrame, sample: TableToolbarMenuSample }),
+  Object.freeze({ name: 'TableToolbarSearch', family: 'DataTable', tier: 'composite', platform: 'both', flags: Object.freeze(['requires_parent']), widget: null, frame: TableToolbarSearchFrame, sample: TableToolbarSearchSample })
 ]);

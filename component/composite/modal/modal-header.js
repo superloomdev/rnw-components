@@ -54,8 +54,11 @@ export default function ModalHeader (ctx) {
           // The header sits in flow, its bottom margin above the content's
           // top padding, as upstream; a bounded dialog caps it and lets it
           // scroll (`overflow-y: auto`), like upstream's grid row
+          // A caller's `endMargin` gives up the close seat for that margin
+          // (the all-tags dialog, `_tag-set.scss:100-103`)
           marginBottom: metrics.headerSpace,
-          paddingEnd: closeShown ? metrics.closeSize : metrics.paddingInline,
+          marginEnd: Utils.isNumber(props.endMargin) ? props.endMargin : undefined,
+          paddingEnd: Utils.isNumber(props.endMargin) ? 0 : closeShown ? metrics.closeSize : metrics.paddingInline,
           paddingStart: metrics.paddingInline,
           paddingTop: metrics.paddingTop
         }, Utils.isNumber(props.maxHeight) ? { flexGrow: 0, flexShrink: 0, maxHeight: props.maxHeight } : null]

@@ -5254,6 +5254,206 @@
       "test": "structured-list-cell.test.js",
       "testName": "a body cell's max-content share is capped at structured_list_cell_max_width; a head cell's is not",
       "why": "a body cell's share of its column is capped"
+    },
+    {
+      "id": "data-table-sort-cycle",
+      "file": "component/composite/data-table/data-table.js",
+      "find": "const NEXT = Object.freeze({ ASC: 'DESC', DESC: 'NONE', NONE: 'ASC' });",
+      "replace": "const NEXT = Object.freeze({ ASC: 'NONE', DESC: 'NONE', NONE: 'ASC' });",
+      "runner": "node",
+      "test": "data-table.test.js",
+      "testName": "carbon / sortable: ascending, descending, none",
+      "why": "the same column cycles ascending, descending, none (state/sorting.js getNextSortDirection)"
+    },
+    {
+      "id": "data-table-row-border-selected",
+      "file": "component/composite/data-table/data-table-rows.js",
+      "find": "bottom = options.last === true ? 'data_table_row_container_selected' : 'data_table_row_border_selected';",
+      "replace": "bottom = 'data_table_row_container_selected';",
+      "runner": "node",
+      "test": "table-body.test.js",
+      "testName": "carbon / selected: the body comes from the theme",
+      "why": "a selected row that is not last draws its rule in $layer-active (_data-table.scss:539-548)"
+    },
+    {
+      "id": "data-table-expand-column-width",
+      "file": "component/composite/data-table/data-table-layout.js",
+      "find": "const width = start + metric('expandButtonPadding') * 2 + metric('expandIconSize');",
+      "replace": "const width = start + metric('expandButtonPadding') + metric('expandIconSize');",
+      "runner": "node",
+      "test": "table-expand-header.test.js",
+      "testName": "carbon / default: the expand head cell comes from the theme",
+      "why": "the expand column is as wide as its button: padding either side of the glyph (expandable/_data-table-expandable.scss:259-270)"
+    },
+    {
+      "id": "data-table-cell-top-xl",
+      "file": "component/composite/data-table/data-table-layout.js",
+      "find": "return { atTop: true, bottom: metric(prefix + 'BlockXl'), top: metric(prefix + 'BlockXl') };",
+      "replace": "return { atTop: false, bottom: metric(prefix + 'BlockXl'), top: metric(prefix + 'BlockXl') };",
+      "runner": "node",
+      "test": "table-cell.test.js",
+      "testName": "carbon / xl: the cell comes from the theme",
+      "why": "at xl the cells draw their text at the top (_data-table.scss:754-757)"
+    },
+    {
+      "id": "data-table-description-cap-md",
+      "file": "component/composite/data-table/table-container.js",
+      "find": "cap = metric('descriptionMaxWidthMd');",
+      "replace": "cap = metric('descriptionMaxWidth');",
+      "runner": "node",
+      "test": "table-container.test.js",
+      "testName": "carbon: none below md, the md cap from md, the lg cap from lg",
+      "why": "from md the description is capped at 50ch, from lg at 80ch (_data-table.scss:109-121)"
+    },
+    {
+      "id": "data-table-sort-descending-turn",
+      "file": "component/composite/data-table/table-header.js",
+      "find": "transform: direction === 'DESC' ? [{ rotate: '180deg' }] : undefined",
+      "replace": "transform: undefined",
+      "runner": "node",
+      "test": "table-header.test.js",
+      "testName": "carbon / sortDescending: the head cell comes from the theme",
+      "why": "the descending arrow is the up arrow turned (sort/_data-table-sort.scss:196-198)"
+    },
+    {
+      "id": "data-table-select-radio-column",
+      "file": "component/composite/data-table/data-table-layout.js",
+      "find": "width: metric(radio ? 'radioColumn' : 'checkboxColumn')",
+      "replace": "width: metric('checkboxColumn')",
+      "runner": "node",
+      "test": "table-select-row.test.js",
+      "testName": "carbon / radio: the selection cell comes from the theme",
+      "why": "a radio selection cell is the radio column's 48 wide (_data-table.scss:530-532)"
+    },
+    {
+      "id": "data-table-select-after-expand",
+      "file": "component/composite/data-table/data-table-layout.js",
+      "find": "start: metric(inset ? 'selectionPaddingExpand' : 'selectionPaddingStart'),",
+      "replace": "start: metric('selectionPaddingStart'),",
+      "runner": "node",
+      "test": "table-select-all.test.js",
+      "testName": "carbon / expand: the head checkbox comes from the theme",
+      "why": "after the expand cell the selection cell's padding is 6 / 6 (expandable/_data-table-expandable.scss:214-221)"
+    },
+    {
+      "id": "data-table-follows-selection",
+      "file": "component/composite/data-table/data-table-layout.js",
+      "find": "followsSelection: isSelection(typeAt(index - 1)) && isExpand(typeAt(index - 2))",
+      "replace": "followsSelection: false",
+      "runner": "node",
+      "test": "table-select-row.test.js",
+      "testName": "carbon / expand: the selection cell comes from the theme",
+      "why": "the cell after an expand and a selection cell starts 8 in (expandable/_data-table-expandable.scss:232-240)"
+    },
+    {
+      "id": "data-table-child-row-selection-start",
+      "file": "component/composite/data-table/table-expanded-row.js",
+      "find": "paddingStart: metric(table !== null && table.selection ? 'paddingStartSelection' : 'paddingStart'),",
+      "replace": "paddingStart: metric('paddingStart'),",
+      "runner": "node",
+      "test": "table-expanded-row.test.js",
+      "testName": "carbon / selection: the child row comes from the theme",
+      "why": "a child row under a selection column starts at 88 (expandable/_data-table-expandable.scss:81-92)"
+    },
+    {
+      "id": "data-table-toolbar-size",
+      "file": "component/composite/data-table/data-table-toolbar.js",
+      "find": "return TOOLBAR_SIZES.includes(value) ? value : 'lg';",
+      "replace": "return 'lg';",
+      "runner": "node",
+      "test": "table-toolbar.test.js",
+      "testName": "carbon / sm: the toolbar comes from the theme",
+      "why": "the toolbar is as tall as its size (action/_data-table-action.scss:16-27)"
+    },
+    {
+      "id": "data-table-toolbar-content-batch",
+      "file": "component/composite/data-table/table-toolbar-content.js",
+      "find": "display: toolbar.batch ? 'none' : 'flex',",
+      "replace": "display: 'flex',",
+      "runner": "node",
+      "test": "table-toolbar-content.test.js",
+      "testName": "carbon / batch: the content comes from the theme",
+      "why": "the content hides while the batch bar shows (action/_data-table-action.scss:322-330)"
+    },
+    {
+      "id": "data-table-batch-one-item",
+      "file": "component/composite/data-table/table-batch-actions.js",
+      "find": "selected + (selected === 1 ? ' item selected' : ' items selected')",
+      "replace": "selected + ' items selected'",
+      "runner": "node",
+      "test": "table-batch-actions.test.js",
+      "testName": "carbon / one: the batch bar comes from the theme",
+      "why": "one selected row reads 1 item selected (TableBatchActions.js translateWithId)"
+    },
+    {
+      "id": "data-table-batch-select-all",
+      "file": "component/composite/data-table/table-batch-actions.js",
+      "find": "const selectAll = typeof props.onSelectAll === 'function' ? [",
+      "replace": "const selectAll = Utils.isObject(props) ? [",
+      "runner": "node",
+      "test": "table-batch-actions.test.js",
+      "testName": "carbon / default: the batch bar comes from the theme",
+      "why": "select all draws only with onSelectAll (TableBatchActions.js)"
+    },
+    {
+      "id": "data-table-toolbar-menu-panel",
+      "file": "component/composite/data-table/table-toolbar-menu.js",
+      "find": "panelLeaf: 'data_table_toolbar_menu_container',",
+      "replace": "panelLeaf: undefined,",
+      "runner": "node",
+      "test": "table-toolbar-menu.test.js",
+      "testName": "carbon / open: the menu comes from the theme",
+      "why": "the toolbar menu's panel is $layer-02 (action/_data-table-action.scss:282-285)"
+    },
+    {
+      "id": "data-table-search-expandable",
+      "file": "component/composite/data-table/table-toolbar-search.js",
+      "find": "const open = persistent || expanded;",
+      "replace": "const open = true;",
+      "runner": "node",
+      "test": "table-toolbar-search.test.js",
+      "testName": "carbon / expandable: the search comes from the theme",
+      "why": "an expandable toolbar search starts as its magnifier square (action/_data-table-action.scss:64-80)"
+    },
+    {
+      "id": "medium-window-fidelity",
+      "file": "component/composite/data-table/table-container.js",
+      "find": "      cap = metric('descriptionMaxWidthMd');",
+      "replace": "      cap = metric('descriptionMaxWidth');",
+      "runner": "pw",
+      "test": "fidelity.spec.js",
+      "testName": "TableContainer / medium / light: matches the reference in every state",
+      "why": "a description that keeps its lg cap from md to below lg draws 80ch where upstream draws 50ch (_data-table.scss:114-116; probe 420 at an 800 window) and must fail the medium set"
+    },
+    {
+      "id": "tag-set-dialog-header-end",
+      "file": "component/molecule/tag/tag-set.js",
+      "find": "        endMargin: ctx.token('spacing.spacing_05'),\n",
+      "replace": "",
+      "runner": "node",
+      "test": "tag-set.test.js",
+      "testName": "the header ends spacing_05 from the container, its close seat given up",
+      "why": "an all-tags dialog header that keeps the close seat draws the search field 32 narrower than upstream's (_tag-set.scss:100-103)"
+    },
+    {
+      "id": "data-table-sort-outline",
+      "file": "component/composite/data-table/table-header.js",
+      "find": "        outlineStyle: 'none',\n        paddingStart: inline,",
+      "replace": "        paddingStart: inline,",
+      "runner": "node",
+      "test": "data-table-focus.test.js",
+      "testName": "carbon / DataTable: every focusable part",
+      "why": "a sort button without outlineStyle none draws the browser's own focus ring beside its own (the demo's brand reach check)"
+    },
+    {
+      "id": "data-table-expand-ring-at-rest",
+      "file": "component/composite/data-table/data-table-layout.js",
+      "find": "      React.createElement(View, {\n        'aria-hidden': true,\n        dataSet: { part: 'ring' },",
+      "replace": "      focused && React.createElement(View, {\n        'aria-hidden': true,\n        dataSet: { part: 'ring' },",
+      "runner": "node",
+      "test": "data-table-focus.test.js",
+      "testName": "carbon / TableExpandRow: every focusable part",
+      "why": "a ring mounted only on focus is new content to a host's focus check, which then reads that focus draws nothing"
     }
   ]
 }

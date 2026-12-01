@@ -198,6 +198,9 @@ export default function OverflowMenu (ctx) {
     // Render the container (the panel's anchor and its upstream mounting
     // block) and the trigger; the panel mounts once the anchor is measured
     const triggerFill = open === true ? 'overflow_menu_trigger_open' : undefined;
+    // A composing parent's open fill holds while the panel shows, whatever
+    // the pointer does (the data table's toolbar menu)
+    const openFill = open === true && Utils.isString(props.fillOpenLeaf) ? props.fillOpenLeaf : undefined;
     const triggerSize = ctx.metric('IconButton', { xs: 'sizeXsmall', sm: 'sizeSmall', md: 'sizeMedium', lg: 'size' }[size]);
     const panel = open === true && anchor !== null ? React.createElement(View, {
       ref: panelRef,
@@ -209,7 +212,7 @@ export default function OverflowMenu (ctx) {
       role: 'menu',
       tabIndex: -1,
       style: [positioned.layerStyle, {
-        backgroundColor: ctx.color('list_container'),
+        backgroundColor: ctx.color(Utils.isString(props.panelLeaf) ? props.panelLeaf : 'list_container'),
         boxShadow: ctx.token('shadow.list') !== null && ctx.token('shadow.list').boxShadow !== undefined ? ctx.token('shadow.list').boxShadow : undefined,
         width: ctx.metric('OverflowMenu', 'width')
       }]
@@ -238,7 +241,7 @@ export default function OverflowMenu (ctx) {
     React.createElement(View, {
       'aria-hidden': 'true',
       style: {
-        backgroundColor: ctx.enum('anatomy.overflow_menu_connector') === 'shown' && props.connector !== false ? ctx.color('overflow_menu_trigger_open') : 'transparent',
+        backgroundColor: ctx.enum('anatomy.overflow_menu_connector') === 'shown' && props.connector !== false ? ctx.color(Utils.isString(props.panelLeaf) ? props.panelLeaf : 'overflow_menu_trigger_open') : 'transparent',
         opacity: ctx.enum('anatomy.overflow_menu_connector') === 'shown' && props.connector !== false ? 1 : 0,
         bottom: direction === 'top' ? -ctx.metric('OverflowMenu', 'connectorSizeTop') : undefined,
         height: ctx.metric('OverflowMenu', direction === 'top' ? 'connectorSizeTop' : 'connectorSize'),
@@ -286,9 +289,9 @@ export default function OverflowMenu (ctx) {
       'aria-haspopup': true,
       align: props.align,
       disabled: props.disabled === true,
-      fillActiveLeaf: props.fillActiveLeaf !== undefined ? props.fillActiveLeaf : (open === true ? 'overflow_menu_trigger_open' : 'overflow_menu_trigger_hover'),
-      fillHoverLeaf: props.fillHoverLeaf !== undefined ? props.fillHoverLeaf : (open === true ? 'overflow_menu_trigger_open' : 'overflow_menu_trigger_hover'),
-      fillLeaf: props.fillLeaf !== undefined ? props.fillLeaf : triggerFill,
+      fillActiveLeaf: openFill !== undefined ? openFill : props.fillActiveLeaf !== undefined ? props.fillActiveLeaf : (open === true ? 'overflow_menu_trigger_open' : 'overflow_menu_trigger_hover'),
+      fillHoverLeaf: openFill !== undefined ? openFill : props.fillHoverLeaf !== undefined ? props.fillHoverLeaf : (open === true ? 'overflow_menu_trigger_open' : 'overflow_menu_trigger_hover'),
+      fillLeaf: openFill !== undefined ? openFill : props.fillLeaf !== undefined ? props.fillLeaf : triggerFill,
       focusRingLeaf: props.focusRingLeaf,
       focusRingOffset: props.focusRingOffset,
       focusRingWidth: props.focusRingWidth,
