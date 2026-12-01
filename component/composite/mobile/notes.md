@@ -35,6 +35,7 @@ upstream component through react-native-web, so its published style objects are 
 | Disabled item (`:55-57`) | enabled / disabled | BottomToolbar `icons` (one disabled) |
 | Action position (`BottomToolbarPrimaryAction:131-156`) | centre / start / end | BottomToolbarPrimaryAction `default` / `left` / `right` |
 | Action disabled (`:117-119`) | enabled / disabled | BottomToolbarPrimaryAction `default` / `disabled` |
+| Item kind (`BottomToolbarPrimaryAction:84-104`) | glyph (48) / text (its share) | BottomToolbarPrimaryAction `default` / `text` |
 | Sheet body (`ActionSheet:213-214`) | title alone (8 under it) / title and body (8 under the body) | ActionSheet `default` / `body` |
 | Option kinds (`:220-245`) | plain / danger / divider (not on the last) / with a glyph | ActionSheet `default` (one each) |
 | Sheet width (`:75-76`) | the layer less 32 / 480 / the whole layer (`fullBleed`) | ActionSheet `default` (320 layer) / `wide` (600 layer) / `fullBleed` |
@@ -71,3 +72,6 @@ wide inside its layer, which the `wide` state's layer passes.
 - The upstream draws no focus at all. Ours draws the `border.width_02` ring in `color.focus` inside each pressable on
   keyboard focus only (a decision: keyboard users must see where they are), so a press, which focuses the pressable,
   draws the upstream's pressed fill and nothing else.
+- The upstream's toolbars are a fixed 49 and 48 (`BottomToolbar/index.tsx:27-37`, `BottomToolbarPrimaryAction/index.tsx:44-53`),
+  so a scaled text action overflows them. Ours keeps the fixed height at a text scale of 1 and makes it a minimum
+  under a larger scale, where the structural gate requires no text to clip or overflow.

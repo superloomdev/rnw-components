@@ -5504,6 +5504,56 @@
       "test": "navigation-list-item.test.js",
       "testName": "keyboard focus draws the ring; the focus a pointer press brings does not",
       "why": "a ring drawn on the focus a press brings puts it over the pressed state the upstream draws with its fill alone"
+    },
+    {
+      "id": "mobile-bar-height-scaled",
+      "file": "component/composite/mobile/mobile-parts.js",
+      "find": "    return { minHeight: height };",
+      "replace": "    return { height: height };",
+      "runner": "node",
+      "test": "bottom-toolbar.test.js",
+      "testName": "under a host text scale above 1 the height is a minimum",
+      "why": "a scaled text action overflows a fixed toolbar height; the bar grows from it under a host text scale"
+    },
+    {
+      "id": "top-navigation-bar-seat-single",
+      "file": "component/composite/mobile/top-navigation-bar.js",
+      "find": "        seatWidth = metric('seatWidthSingle');",
+      "replace": "        seatWidth = metric('seatWidth');",
+      "runner": "node",
+      "test": "top-navigation-bar.test.js",
+      "testName": "carbon / items: the bar comes from the theme",
+      "why": "one action a side takes the single seat width (TopNavigationBar/index.tsx:171-173)"
+    },
+    {
+      "id": "top-navigation-bar-header-mode",
+      "file": "component/composite/mobile/top-navigation-bar.js",
+      "find": "    const headerMode = props.headerMode === true;",
+      "replace": "    const headerMode = false;",
+      "runner": "node",
+      "test": "top-navigation-bar.test.js",
+      "testName": "carbon / headerMode: the bar comes from the theme",
+      "why": "headerMode draws the title as the page's heading under the row, not in its middle (:157-158,210)"
+    },
+    {
+      "id": "bottom-toolbar-alignment",
+      "file": "component/composite/mobile/mobile-parts.js",
+      "find": "  if (align === 'left') {\n    return { marginEnd: 'auto' };",
+      "replace": "  if (align === 'left') {\n    return { marginEnd: 'auto', marginStart: 'auto' };",
+      "runner": "node",
+      "test": "bottom-toolbar.test.js",
+      "testName": "carbon / text: the toolbar comes from the theme",
+      "why": "an item aligned left keeps to the start of its space (BottomToolbar/index.tsx:59-71)"
+    },
+    {
+      "id": "bottom-toolbar-primary-action-position",
+      "file": "component/composite/mobile/bottom-toolbar-primary-action.js",
+      "find": "      content = [action, group(props.rightItems, 'end')];",
+      "replace": "      content = [group(props.rightItems, 'end'), action];",
+      "runner": "node",
+      "test": "bottom-toolbar-primary-action.test.js",
+      "testName": "carbon / left: the bar and its action come from the theme",
+      "why": "the left position draws the action first, then the end items (BottomToolbarPrimaryAction/index.tsx:131-156)"
     }
   ]
 }

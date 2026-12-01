@@ -318,6 +318,12 @@ import tableToolbarMenuApi from './composite/data-table/api.table-toolbar-menu.j
 import tableToolbarMenuSpec from './composite/data-table/spec.table-toolbar-menu.js';
 import bottomNavigationBarApi from './composite/mobile/api.bottom-navigation-bar.js';
 import bottomNavigationBarSpec from './composite/mobile/spec.bottom-navigation-bar.js';
+import topNavigationBarApi from './composite/mobile/api.top-navigation-bar.js';
+import topNavigationBarSpec from './composite/mobile/spec.top-navigation-bar.js';
+import bottomToolbarApi from './composite/mobile/api.bottom-toolbar.js';
+import bottomToolbarSpec from './composite/mobile/spec.bottom-toolbar.js';
+import bottomToolbarPrimaryActionApi from './composite/mobile/api.bottom-toolbar-primary-action.js';
+import bottomToolbarPrimaryActionSpec from './composite/mobile/spec.bottom-toolbar-primary-action.js';
 import navigationListApi from './composite/mobile/api.navigation-list.js';
 import navigationListSpec from './composite/mobile/spec.navigation-list.js';
 import navigationListItemApi from './composite/mobile/api.navigation-list-item.js';
@@ -627,7 +633,7 @@ const STRUCTURED_LIST_CELL_REQUIRED = [].concat(structuredListCellApi.tokens, sp
 const STRUCTURED_LIST_INPUT_REQUIRED = [].concat(structuredListInputApi.tokens, specTokens(structuredListInputSpec));
 const STRUCTURED_LIST_SKELETON_REQUIRED = [].concat(structuredListSkeletonApi.tokens, specTokens(structuredListSkeletonSpec));
 const DATA_TABLE_REQUIRED = [].concat(dataTableApi.tokens, specTokens(dataTableSpec), dataTableSkeletonApi.tokens, specTokens(dataTableSkeletonSpec), tableApi.tokens, specTokens(tableSpec), tableContainerApi.tokens, specTokens(tableContainerSpec), tableHeadApi.tokens, specTokens(tableHeadSpec), tableHeaderApi.tokens, specTokens(tableHeaderSpec), tableBodyApi.tokens, specTokens(tableBodySpec), tableRowApi.tokens, specTokens(tableRowSpec), tableCellApi.tokens, specTokens(tableCellSpec), tableExpandHeaderApi.tokens, specTokens(tableExpandHeaderSpec), tableExpandRowApi.tokens, specTokens(tableExpandRowSpec), tableExpandedRowApi.tokens, specTokens(tableExpandedRowSpec), tableSelectAllApi.tokens, specTokens(tableSelectAllSpec), tableSelectRowApi.tokens, specTokens(tableSelectRowSpec), tableBatchActionsApi.tokens, specTokens(tableBatchActionsSpec), tableBatchActionApi.tokens, specTokens(tableBatchActionSpec), tableActionListApi.tokens, specTokens(tableActionListSpec), tableToolbarApi.tokens, specTokens(tableToolbarSpec), tableToolbarContentApi.tokens, specTokens(tableToolbarContentSpec), tableToolbarSearchApi.tokens, specTokens(tableToolbarSearchSpec), tableToolbarActionApi.tokens, specTokens(tableToolbarActionSpec), tableToolbarMenuApi.tokens, specTokens(tableToolbarMenuSpec));
-const MOBILE_REQUIRED = [].concat(bottomNavigationBarApi.tokens, specTokens(bottomNavigationBarSpec), navigationListApi.tokens, specTokens(navigationListSpec), navigationListItemApi.tokens, specTokens(navigationListItemSpec));
+const MOBILE_REQUIRED = [].concat(bottomNavigationBarApi.tokens, specTokens(bottomNavigationBarSpec), topNavigationBarApi.tokens, specTokens(topNavigationBarSpec), bottomToolbarApi.tokens, specTokens(bottomToolbarSpec), bottomToolbarPrimaryActionApi.tokens, specTokens(bottomToolbarPrimaryActionSpec), navigationListApi.tokens, specTokens(navigationListSpec), navigationListItemApi.tokens, specTokens(navigationListItemSpec));
 
 // The hue cells a Tag `type` reads on demand - the variants' hover, border
 // and glyph cells ride the same on-demand rule

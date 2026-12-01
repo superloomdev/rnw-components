@@ -39,6 +39,7 @@ upstream component through react-native-web, so its published style objects are 
 | Disabled item (`:55-57`) | enabled / disabled | BottomToolbar `icons` (one disabled) |
 | Action position (`BottomToolbarPrimaryAction:131-156`) | centre / start / end | BottomToolbarPrimaryAction `default` / `left` / `right` |
 | Action disabled (`:117-119`) | enabled / disabled | BottomToolbarPrimaryAction `default` / `disabled` |
+| Item kind (`BottomToolbarPrimaryAction:84-104`) | glyph (48) / text (its share) | BottomToolbarPrimaryAction `default` / `text` |
 | Sheet body (`ActionSheet:213-214`) | title alone (8 under it) / title and body (8 under the body) | ActionSheet `default` / `body` |
 | Option kinds (`:220-245`) | plain / danger / divider (not on the last) / with a glyph | ActionSheet `default` (one each) |
 | Sheet width (`:75-76`) | the layer less 32 / 480 / the whole layer (`fullBleed`) | ActionSheet `default` (320 layer) / `wide` (600 layer) / `fullBleed` |
@@ -75,6 +76,9 @@ wide inside its layer, which the `wide` state's layer passes.
 - The upstream draws no focus at all. Ours draws the `border.width_02` ring in `color.focus` inside each pressable on
   keyboard focus only (a decision: keyboard users must see where they are), so a press, which focuses the pressable,
   draws the upstream's pressed fill and nothing else.
+- The upstream's toolbars are a fixed 49 and 48 (`BottomToolbar/index.tsx:27-37`, `BottomToolbarPrimaryAction/index.tsx:44-53`),
+  so a scaled text action overflows them. Ours keeps the fixed height at a text scale of 1 and makes it a minimum
+  under a larger scale, where the structural gate requires no text to clip or overflow.
 
 ## BottomNavigationBar
 
@@ -115,6 +119,108 @@ BottomNavigationBar is the row of three to five destinations at the bottom of a 
 | default | `{"items":[{"text":"Home","icon":"home","active":true},{"text":"Search","icon":"search"},{"text":"Alerts","icon":"notification"},{"text":"Profile","icon":"user"},{"text":"Settings","icon":"settings","disabled":true}]}` |
 | three | `{"items":[{"text":"Home","icon":"home","active":true},{"text":"Search","icon":"search"},{"text":"Profile","icon":"user"}]}` |
 | longLabel | `{"items":[{"text":"Home","icon":"home","active":true},{"text":"Notifications and messages","icon":"notification"},{"text":"Profile","icon":"user"}]}` |
+
+## BottomToolbar
+
+BottomToolbar is the row of glyph and text actions at the bottom of a screen, each kept at the start, the end or the middle of its space.
+
+| | |
+|---|---|
+| Tier | `composite` |
+| Platform | `both` |
+| Reference | `parse-rn` (`@carbon/react-native`) |
+| Enums | none |
+| Behaviors | `press` |
+| Flags | none |
+
+### Props
+
+| Prop | Type | Required | Description |
+|---|---|---|---|
+| `items` | `array` | yes | The actions: `{ text, icon, disabled, alignItem, onPress, onLongPress, testID }` each; with `icon` (a semantic icon name) a glyph button named by `text`, without it a text action; `alignItem` `left`, `right` or `center` (default). |
+| `testID` | `string` | no | Test identifier forwarded to the toolbar. |
+
+### Metrics
+
+| Metric | Rule |
+|---|---|
+| `focusWidth` | `border.width_02` |
+| `height` | `control.bottom_toolbar_height` |
+| `iconSize` | `control.bottom_toolbar_icon_size` |
+| `itemSize` | `control.bottom_toolbar_item_size` |
+| `linkPadding` | `control.bottom_toolbar_link_padding` |
+| `ruleWidth` | `border.width_01` |
+
+### States (sample.js)
+
+| State | Props |
+|---|---|
+| icons | `{"items":[{"text":"Add","icon":"add"},{"text":"Edit","icon":"edit"},{"text":"Share","icon":"share"},{"text":"Download","icon":"download","disabled":true}]}` |
+| text | `{"items":[{"text":"Cancel","alignItem":"left"},{"text":"Save","alignItem":"right"}]}` |
+| aligned | `{"items":[{"text":"Back","alignItem":"left"},{"text":"Add","icon":"add","alignItem":"center"},{"text":"Next","alignItem":"right"}]}` |
+
+## BottomToolbarPrimaryAction
+
+BottomToolbarPrimaryAction is a bottom toolbar with one raised round primary action at its centre, start or end and the other actions beside it.
+
+| | |
+|---|---|
+| Tier | `composite` |
+| Platform | `both` |
+| Reference | `parse-rn` (`@carbon/react-native`) |
+| Enums | none |
+| Behaviors | `press` |
+| Flags | none |
+
+### Props
+
+| Prop | Type | Required | Description |
+|---|---|---|---|
+| `text` | `string` | yes | The primary action's accessible name. |
+| `icon` | `string` | yes | The primary action's semantic icon name. |
+| `position` | `string` | no | `center` (default), `left` or `right`: where the raised action sits; `left` draws only the end items, `right` only the start items. |
+| `disabled` | `boolean` | no | Disables the primary action. |
+| `onPress` | `function` | no | Called when the primary action is pressed. |
+| `onLongPress` | `function` | no | Called on a long press of the primary action. |
+| `leftItems` | `array` | no | The actions before it, kept at the start: BottomToolbar items without `alignItem`. |
+| `rightItems` | `array` | no | The actions after it, kept at the end. |
+| `testID` | `string` | no | Test identifier forwarded to the toolbar. |
+
+### Metrics
+
+| Metric | Rule |
+|---|---|
+| `actionIconSize` | `control.bottom_toolbar_primary_action_icon_size` |
+| `actionMargin` | `control.bottom_toolbar_primary_action_margin` |
+| `actionPadding` | `control.bottom_toolbar_primary_action_padding` |
+| `actionRaise` | `control.bottom_toolbar_primary_action_raise` |
+| `actionSize` | `control.bottom_toolbar_primary_action_size` |
+| `focusWidth` | `border.width_02` |
+| `height` | `control.bottom_toolbar_primary_action_bar_height` |
+| `iconSize` | `control.bottom_toolbar_icon_size` |
+| `itemSize` | `control.bottom_toolbar_item_size` |
+| `linkPadding` | `control.bottom_toolbar_link_padding` |
+| `ruleWidth` | `border.width_01` |
+
+### States (sample.js)
+
+| State | Props |
+|---|---|
+| default | `{"text":"Add","icon":"add","leftItems":[{"text":"Edit","icon":"edit"},{"text":"Share","icon":"share"}],"rightItems":[{"text":"Favorite","icon":"favorite"},{"text":"Download","icon":"download"}]}` |
+| left | `{"text":"Add","icon":"add","position":"left","rightItems":[{"text":"Favorite","icon":"favorite"},{"text":"Download","icon":"download"}]}` |
+| right | `{"text":"Add","icon":"add","position":"right","leftItems":[{"text":"Edit","icon":"edit"},{"text":"Share","icon":"share"}]}` |
+| text | `{"text":"Add","icon":"add","leftItems":[{"text":"Cancel"}],"rightItems":[{"text":"Save"}]}` |
+| disabled | `{"text":"Add","icon":"add","disabled":true,"leftItems":[{"text":"Edit","icon":"edit"},{"text":"Share","icon":"share"}],"rightItems":[{"text":"Favorite","icon":"favorite"},{"text":"Download","icon":"download"}]}` |
+
+`default` mounts inside View wrapper (sample composition, not a prop).
+
+`left` mounts inside View wrapper (sample composition, not a prop).
+
+`right` mounts inside View wrapper (sample composition, not a prop).
+
+`text` mounts inside View wrapper (sample composition, not a prop).
+
+`disabled` mounts inside View wrapper (sample composition, not a prop).
 
 ## NavigationList
 
@@ -215,3 +321,60 @@ NavigationListItem is one row of a navigation list: its text with an optional se
 | checkbox | `{"text":"Notifications","selectableType":"checkbox","id":"one"}` |
 | radio | `{"text":"Notifications","selectableType":"radio","selectableSide":"right","id":"two"}` |
 | disabled | `{"text":"Notifications","subText":"Sound and badges","leftIcon":"notification","disabled":true}` |
+
+## TopNavigationBar
+
+TopNavigationBar is the bar at the top of a screen: its title and second line between a start and an end seat of glyph or text actions, or the title drawn as the page's heading under it.
+
+| | |
+|---|---|
+| Tier | `composite` |
+| Platform | `both` |
+| Reference | `parse-rn` (`@carbon/react-native`) |
+| Enums | none |
+| Behaviors | `press` |
+| Flags | none |
+
+### Props
+
+| Prop | Type | Required | Description |
+|---|---|---|---|
+| `title` | `string` | yes | The screen's title. |
+| `subTitle` | `string` | no | A second line under the title. |
+| `headerMode` | `boolean` | no | Draws the title as the page's large heading under the bar instead of in its middle. |
+| `leftLink` | `object` | no | A text action at the start: `{ text, onPress, onLongPress, disabled }`; it replaces `leftItems`. |
+| `rightLink` | `object` | no | A text action at the end; it replaces `rightItems`. |
+| `leftItems` | `array` | no | Glyph actions at the start: `{ text, icon, active, disabled, onPress, onLongPress, testID }` each; `text` names the glyph. |
+| `rightItems` | `array` | no | Glyph actions at the end. |
+| `children` | `node` | no | Content under the bar (a string is drawn as text). |
+| `testID` | `string` | no | Test identifier forwarded to the bar. |
+
+### Metrics
+
+| Metric | Rule |
+|---|---|
+| `contentPadding` | `control.top_navigation_bar_content_padding` |
+| `focusWidth` | `border.width_02` |
+| `height` | `control.top_navigation_bar_height` |
+| `iconSize` | `control.bottom_toolbar_icon_size` |
+| `itemSize` | `control.bottom_toolbar_item_size` |
+| `linkPaddingBlock` | `control.top_navigation_bar_link_padding_block` |
+| `linkPaddingInner` | `control.top_navigation_bar_link_padding_inner` |
+| `linkPaddingOuter` | `control.top_navigation_bar_link_padding_outer` |
+| `pageGap` | `control.top_navigation_bar_page_gap` |
+| `pagePaddingInline` | `control.top_navigation_bar_page_padding_inline` |
+| `ruleWidth` | `border.width_01` |
+| `seatWidth` | `control.top_navigation_bar_seat_width` |
+| `seatWidthSingle` | `control.top_navigation_bar_seat_width_single` |
+
+### States (sample.js)
+
+| State | Props |
+|---|---|
+| title | `{"title":"Inbox"}` |
+| subtitle | `{"title":"Inbox","subTitle":"12 unread"}` |
+| items | `{"title":"Inbox","leftItems":[{"text":"Back","icon":"arrow_left"}],"rightItems":[{"text":"Search","icon":"search"}]}` |
+| manyItems | `{"title":"Inbox","leftItems":[{"text":"Back","icon":"arrow_left"},{"text":"Menu","icon":"menu","active":true}],"rightItems":[{"text":"Search","icon":"search"},{"text":"Alerts","icon":"notification"}]}` |
+| links | `{"title":"Inbox","leftLink":{"text":"Cancel"},"rightLink":{"text":"Done"}}` |
+| headerMode | `{"title":"Inbox","subTitle":"12 unread","headerMode":true,"leftItems":[{"text":"Back","icon":"arrow_left"}]}` |
+| content | `{"title":"Inbox","headerMode":true,"children":"Filtered by sender"}` |

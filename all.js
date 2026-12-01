@@ -211,5 +211,8 @@ export { default as TableToolbarSearch } from './component/composite/data-table/
 export { default as TableToolbarAction } from './component/composite/data-table/table-toolbar-action.js';
 export { default as TableToolbarMenu } from './component/composite/data-table/table-toolbar-menu.js';
 export { default as BottomNavigationBar } from './component/composite/mobile/bottom-navigation-bar.js';
+export { default as TopNavigationBar } from './component/composite/mobile/top-navigation-bar.js';
+export { default as BottomToolbar } from './component/composite/mobile/bottom-toolbar.js';
+export { default as BottomToolbarPrimaryAction } from './component/composite/mobile/bottom-toolbar-primary-action.js';
 export { default as NavigationList } from './component/composite/mobile/navigation-list.js';
 export { default as NavigationListItem } from './component/composite/mobile/navigation-list-item.js';

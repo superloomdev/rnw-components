@@ -430,9 +430,11 @@ async function collect (page, component, reference, side, masks) {
   // a breakpoint hides) has no target to drive, unless the sample declares
   // it hidden at rest (shown by its interaction); its rest read is still
   // compared, so a part one side draws and the other does not fails there
+  // A state that draws no target (`interactive: false`, a bar with no
+  // action) is compared at rest only
   const enabled = component.sample.filter(function (entry) {
     const read = rest[entry.label];
-    return !(entry.props && entry.props.disabled === true) && read !== undefined && (entry.restHidden === true || Object.keys(read).some(function (name) {
+    return !(entry.props && entry.props.disabled === true) && entry.interactive !== false && read !== undefined && (entry.restHidden === true || Object.keys(read).some(function (name) {
       return read[name] !== null && read[name].visible === true;
     }));
   });
