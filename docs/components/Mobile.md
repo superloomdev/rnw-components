@@ -41,7 +41,8 @@ upstream component through react-native-web, so its published style objects are 
 | Action disabled (`:117-119`) | enabled / disabled | BottomToolbarPrimaryAction `default` / `disabled` |
 | Item kind (`BottomToolbarPrimaryAction:84-104`) | glyph (48) / text (its share) | BottomToolbarPrimaryAction `default` / `text` |
 | Sheet body (`ActionSheet:213-214`) | title alone (8 under it) / title and body (8 under the body) | ActionSheet `default` / `body` |
-| Option kinds (`:220-245`) | plain / danger / divider (not on the last) / with a glyph | ActionSheet `default` (one each) |
+| Option kinds (`:220-245`) | plain / danger / divider / with a glyph | ActionSheet `default` (one each) |
+| Divider on the last option (`:234-237`) | drawn / not drawn | ActionSheet `default` / `lastDivider` |
 | Sheet width (`:75-76`) | the layer less 32 / 480 / the whole layer (`fullBleed`) | ActionSheet `default` (320 layer) / `wide` (600 layer) / `fullBleed` |
 | Sheet widget (`:177-179`) | drawn / the system sheet on iOS | every state on web and Android / iOS by the adapter |
 | Panel items (`UiPanel:130`) | shown / hidden | UiPanel `default` (one hidden) |
@@ -129,6 +130,7 @@ ActionSheet is a sheet of options at the bottom of its layer under a title and a
 |---|---|
 | default | `{"open":true,"title":"Choose an action","items":[{"text":"Share","icon":"share"},{"text":"Download","icon":"download","divider":true},{"text":"Rename"},{"text":"Delete","danger":true},{"text":"Cancel"}],"cancelButtonIndex":4}` |
 | body | `{"open":true,"title":"Choose an action","body":"The file stays in the folder.","items":[{"text":"Share","icon":"share"},{"text":"Download","icon":"download","divider":true},{"text":"Rename"},{"text":"Delete","danger":true},{"text":"Cancel"}],"cancelButtonIndex":4}` |
+| lastDivider | `{"open":true,"title":"Choose an action","items":[{"text":"Share","icon":"share"},{"text":"Rename","divider":true},{"text":"Cancel"}],"cancelButtonIndex":2}` |
 | wide | `{"open":true,"title":"Choose an action","items":[{"text":"Share","icon":"share"},{"text":"Download","icon":"download","divider":true},{"text":"Rename"},{"text":"Delete","danger":true},{"text":"Cancel"}],"cancelButtonIndex":4}` |
 | fullBleed | `{"open":true,"title":"Choose an action","items":[{"text":"Share","icon":"share"},{"text":"Download","icon":"download","divider":true},{"text":"Rename"},{"text":"Delete","danger":true},{"text":"Cancel"}],"cancelButtonIndex":4,"fullBleed":true}` |
 

@@ -37,7 +37,8 @@ upstream component through react-native-web, so its published style objects are 
 | Action disabled (`:117-119`) | enabled / disabled | BottomToolbarPrimaryAction `default` / `disabled` |
 | Item kind (`BottomToolbarPrimaryAction:84-104`) | glyph (48) / text (its share) | BottomToolbarPrimaryAction `default` / `text` |
 | Sheet body (`ActionSheet:213-214`) | title alone (8 under it) / title and body (8 under the body) | ActionSheet `default` / `body` |
-| Option kinds (`:220-245`) | plain / danger / divider (not on the last) / with a glyph | ActionSheet `default` (one each) |
+| Option kinds (`:220-245`) | plain / danger / divider / with a glyph | ActionSheet `default` (one each) |
+| Divider on the last option (`:234-237`) | drawn / not drawn | ActionSheet `default` / `lastDivider` |
 | Sheet width (`:75-76`) | the layer less 32 / 480 / the whole layer (`fullBleed`) | ActionSheet `default` (320 layer) / `wide` (600 layer) / `fullBleed` |
 | Sheet widget (`:177-179`) | drawn / the system sheet on iOS | every state on web and Android / iOS by the adapter |
 | Panel items (`UiPanel:130`) | shown / hidden | UiPanel `default` (one hidden) |

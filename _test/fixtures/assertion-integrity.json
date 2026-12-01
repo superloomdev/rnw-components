@@ -5592,7 +5592,7 @@
       "replace": "    const divider = !props.cancel && item.divider === true;",
       "runner": "node",
       "test": "action-sheet.test.js",
-      "testName": "carbon / default: the sheet comes from the theme",
+      "testName": "carbon / lastDivider: the sheet comes from the theme",
       "why": "a divider option draws its rule except on the last option (ActionSheet/index.tsx:234-237)"
     },
     {
