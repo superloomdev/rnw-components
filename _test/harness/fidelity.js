@@ -22,7 +22,7 @@ import { PNG } from 'pngjs';
 import pixelmatch from 'pixelmatch';
 
 import { findDisagreements } from './compare.js';
-import { enterInteraction, leaveInteraction, openReference, openShowcase, readParts, readSampleBox, refocusPanel, reopenPanel, settleLayout, shootCell, shootPart } from './page.js';
+import { enterInteraction, leaveInteraction, lightSchemeOf, openReference, openShowcase, readParts, readSampleBox, refocusPanel, reopenPanel, settleLayout, shootCell, shootPart } from './page.js';
 import { pad, perceptualRatio, sampleWindow } from './perceptual.js';
 import { decode } from './pixels.js';
 
@@ -561,6 +561,8 @@ export async function runFidelity (page, component, set, scheme) {
   // The showcase opens with the form variants off (decision 62): the
   // reference has no form class
   const narrow = set === 'narrow' || set === 'medium' ? reference[set] : null;
+  // A parse-rn row's light scheme is the mobile upstream's own (`lightSchemeOf`)
+  const pageScheme = scheme === 'light' ? lightSchemeOf(reference) : scheme;
   if (narrow !== null) {
     await page.setViewportSize({ width: narrow.window, height: 720 });
   }
@@ -570,7 +572,7 @@ export async function runFidelity (page, component, set, scheme) {
   const status = { cells: 0, errors: [], unmeasured: [] };
   const upstream = {};
   for (const isoLabel of isoLabels) {
-    const ref = await openReference(page, component.name, set, scheme, isoLabel, narrow === null ? undefined : narrow.width);
+    const ref = await openReference(page, component.name, set, pageScheme, isoLabel, narrow === null ? undefined : narrow.width);
     status.cells += ref.cells;
     status.errors.push.apply(status.errors, ref.errors);
     status.unmeasured.push.apply(status.unmeasured, ref.unmeasured || []);
@@ -585,7 +587,7 @@ export async function runFidelity (page, component, set, scheme) {
       }
     }
   }
-  const opened = await openShowcase(page, TEMPLATE[set], component.name, { measure: true, scheme: scheme, hosted: false, width: narrow === null ? undefined : narrow.width, adaptive: narrow === null ? undefined : 'fixed' });
+  const opened = await openShowcase(page, TEMPLATE[set], component.name, { measure: true, scheme: pageScheme, hosted: false, width: narrow === null ? undefined : narrow.width, adaptive: narrow === null ? undefined : 'fixed' });
   const ours = await collect(page, component, reference, 'ours', masks);
   const anchor = ANCHOR[component.name];
   // An additional target's interaction keys anchor their own painted

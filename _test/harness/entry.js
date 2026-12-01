@@ -28,12 +28,14 @@ import { measuredProps } from './sample-props.js';
 // Template -> scheme name -> scheme
 const TEMPLATES = {
   default: { light: defaultProfile.schemes.light, dark: defaultProfile.schemes.dark },
-  carbon: { light: carbonProfile.schemes.white, dark: carbonProfile.schemes.g100 }
+  carbon: { light: carbonProfile.schemes.white, dark: carbonProfile.schemes.g100, g10: carbonProfile.schemes.g10 }
 };
 
 const params = new URLSearchParams(window.location.search);
 const templateName = params.get('template') || 'default';
-const schemeName = params.get('scheme') === 'dark' ? 'dark' : 'light';
+// `g10` is the light scheme a `parse-rn` row is compared under: the mobile
+// upstream's own light theme (a template without it draws its light scheme)
+const schemeName = params.get('scheme') === 'dark' || params.get('scheme') === 'g10' ? params.get('scheme') : 'light';
 const only = params.get('component');
 // Measurement mode lays each cell body out as the reference page does
 const measuring = params.get('measure') === '1';
@@ -70,7 +72,7 @@ window.addEventListener('error', function (event) {
 
 let Registry;
 try {
-  const built = Themer.buildTheme(TEMPLATES[templateName][schemeName], params.get('pins') === 'lessons' ? [LESSONS_LAYER] : [], 'native', {
+  const built = Themer.buildTheme(TEMPLATES[templateName][schemeName] || TEMPLATES[templateName].light, params.get('pins') === 'lessons' ? [LESSONS_LAYER] : [], 'native', {
     adaptive: adaptive,
     variant: { form: form, platform: 'web' }
   });

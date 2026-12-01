@@ -207,6 +207,9 @@ import TableToolbarActionSample, { FRAME as TableToolbarActionFrame } from './co
 import TableToolbarContentSample, { FRAME as TableToolbarContentFrame } from './component/composite/data-table/sample.table-toolbar-content.js';
 import TableToolbarMenuSample, { FRAME as TableToolbarMenuFrame } from './component/composite/data-table/sample.table-toolbar-menu.js';
 import TableToolbarSearchSample, { FRAME as TableToolbarSearchFrame } from './component/composite/data-table/sample.table-toolbar-search.js';
+import BottomNavigationBarSample, { FRAME as BottomNavigationBarFrame } from './component/composite/mobile/sample.bottom-navigation-bar.js';
+import NavigationListSample, { FRAME as NavigationListFrame } from './component/composite/mobile/sample.navigation-list.js';
+import NavigationListItemSample, { FRAME as NavigationListItemFrame } from './component/composite/mobile/sample.navigation-list-item.js';
 
 export const catalog = Object.freeze([
   Object.freeze({ name: 'Icon', family: 'Icon', tier: 'atom', platform: 'both', flags: Object.freeze(['no_reference', 'superloom_decision']), widget: null, frame: null, sample: IconSample }),
@@ -414,5 +417,8 @@ export const catalog = Object.freeze([
   Object.freeze({ name: 'TableToolbarAction', family: 'DataTable', tier: 'composite', platform: 'both', flags: Object.freeze(['requires_parent']), widget: null, frame: TableToolbarActionFrame, sample: TableToolbarActionSample }),
   Object.freeze({ name: 'TableToolbarContent', family: 'DataTable', tier: 'composite', platform: 'both', flags: Object.freeze(['requires_parent']), widget: null, frame: TableToolbarContentFrame, sample: TableToolbarContentSample }),
   Object.freeze({ name: 'TableToolbarMenu', family: 'DataTable', tier: 'composite', platform: 'both', flags: Object.freeze(['requires_parent']), widget: null, frame: TableToolbarMenuFrame, sample: TableToolbarMenuSample }),
-  Object.freeze({ name: 'TableToolbarSearch', family: 'DataTable', tier: 'composite', platform: 'both', flags: Object.freeze(['requires_parent']), widget: null, frame: TableToolbarSearchFrame, sample: TableToolbarSearchSample })
+  Object.freeze({ name: 'TableToolbarSearch', family: 'DataTable', tier: 'composite', platform: 'both', flags: Object.freeze(['requires_parent']), widget: null, frame: TableToolbarSearchFrame, sample: TableToolbarSearchSample }),
+  Object.freeze({ name: 'BottomNavigationBar', family: 'Mobile', tier: 'composite', platform: 'both', flags: Object.freeze([]), widget: null, frame: BottomNavigationBarFrame, sample: BottomNavigationBarSample }),
+  Object.freeze({ name: 'NavigationList', family: 'Mobile', tier: 'composite', platform: 'both', flags: Object.freeze([]), widget: null, frame: NavigationListFrame, sample: NavigationListSample }),
+  Object.freeze({ name: 'NavigationListItem', family: 'Mobile', tier: 'composite', platform: 'both', flags: Object.freeze([]), widget: null, frame: NavigationListItemFrame, sample: NavigationListItemSample })
 ]);

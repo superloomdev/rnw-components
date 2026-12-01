@@ -21,7 +21,7 @@ import React from 'react';
 import { discoverComponents } from '../scripts/lib/components.js';
 import { findDisagreements } from './harness/compare.js';
 import { drawnOutsideNarrow, targetInteractions } from './harness/fidelity.js';
-import { enterInteraction, leaveInteraction, openReference, openShowcase, readParts, reopenPanel } from './harness/page.js';
+import { enterInteraction, leaveInteraction, lightSchemeOf, openReference, openShowcase, readParts, reopenPanel } from './harness/page.js';
 import { explainDisagreements } from './harness/expected-gaps.js';
 
 const GAPS = JSON.parse(readFileSync(new URL('./fixtures/expected-gaps.json', import.meta.url), 'utf8')).gaps;
@@ -255,7 +255,7 @@ test.describe('measure: primary reference', function () {
       const upstream = {};
       const upstreamDrawn = { drawn: new Set(), failures: [] };
       for (const isoLabel of isoLabels) {
-        const ref = await openReference(page, name, undefined, undefined, isoLabel);
+        const ref = await openReference(page, name, undefined, lightSchemeOf(component.reference), isoLabel);
         reference.cells += ref.cells;
         reference.errors.push.apply(reference.errors, ref.errors);
         reference.unmeasured.push.apply(reference.unmeasured, ref.unmeasured || []);
@@ -278,7 +278,7 @@ test.describe('measure: primary reference', function () {
 
       // Ours under the template that shares the reference's values,
       // unhosted as the upstream is
-      const opened = await openShowcase(page, REFERENCE_TEMPLATE, name, { measure: true, hosted: false });
+      const opened = await openShowcase(page, REFERENCE_TEMPLATE, name, { measure: true, hosted: false, scheme: lightSchemeOf(component.reference) });
       expect(opened.status.errors).toEqual([]);
       const ours = await readParts(page, name, parts, 'ours', undefined, { pauseAnimations: component.reference.pauseAnimations === true });
       await rereadReopened(page, component, component.reference, 'ours', false, ours);

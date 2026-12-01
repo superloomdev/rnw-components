@@ -17,7 +17,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { discoverComponents } from '../scripts/lib/components.js';
-import { enterInteraction, leaveInteraction, openReference, openShowcase, pauseCellAnimations, readParts, readSampleBox, refocusPanel, reopenPanel, settleLayout } from './harness/page.js';
+import { enterInteraction, leaveInteraction, lightSchemeOf, openReference, openShowcase, pauseCellAnimations, readParts, readSampleBox, refocusPanel, reopenPanel, settleLayout } from './harness/page.js';
 import { cropRect, perceptualRatio, ratio, sampleWindow } from './harness/perceptual.js';
 import { drawnOutsideNarrow, restHiddenStates } from './harness/fidelity.js';
 import { PNG } from 'pngjs';
@@ -206,7 +206,7 @@ test.describe('perceptual', function () {
       const narrowOnly = componentReference !== undefined && Array.isArray(componentReference.narrowOnly);
       const upstreamParts = {};
       for (const isoLabel of isoLabels) {
-        const ref = await openReference(page, row.name, undefined, undefined, isoLabel);
+        const ref = await openReference(page, row.name, undefined, lightSchemeOf(componentReference), isoLabel);
         reference.cells += ref.cells;
         reference.errors.push.apply(reference.errors, ref.errors);
         reference.unmeasured.push.apply(reference.unmeasured, ref.unmeasured || []);
@@ -216,7 +216,7 @@ test.describe('perceptual', function () {
         }
       }
       expect(reference.cells, row.name + ': the reference page drew no state').toBeGreaterThanOrEqual(1);
-      await openShowcase(page, REFERENCE_TEMPLATE, row.name, { measure: true, hosted: false });
+      await openShowcase(page, REFERENCE_TEMPLATE, row.name, { measure: true, hosted: false, scheme: lightSchemeOf(componentReference) });
       const ours = await shootBodies(page, row.name, pauseAnimations(row.name), componentReference, 'ours');
       if (narrowOnly) {
         const oursParts = await readParts(page, row.name, componentReference.parts, 'ours');

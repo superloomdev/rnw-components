@@ -95,25 +95,9 @@ mount's `prepare(body, props)` for one cell.
 
 @return {String} - Entry source
 *********************************************************************/
-// The mobile upstream for a `parse-rn` mount (`upstream.native`): its
-// components through react-native-web, its colors, and `icon(name)`, a
-// semantic icon name's 20 asset from the icon set it draws
-const NATIVE_COMPONENTS = ['Text', 'BottomNavigationBar', 'TopNavigationBar', 'BottomToolbar', 'BottomToolbarPrimaryAction', 'ActionSheet', 'UiPanel', 'UiPanelItem', 'NavigationList', 'NavigationListItem'];
-const NATIVE_ICONS = ['home', 'search', 'notification', 'user', 'settings', 'arrow--left', 'menu', 'add', 'edit', 'share', 'download', 'favorite'];
-const NATIVE_IMPORTS = NATIVE_COMPONENTS.map(function (name) {
-  return 'import { ' + name + ' as Native' + name + ' } from \'@carbon/react-native/lib/module/components/' + name + '/index.js\';';
-}).concat(NATIVE_ICONS.map(function (name, index) {
-  return 'import NativeIcon' + index + ' from \'@carbon/icons/es/' + name + '/20.js\';';
-}), [
-  'import { getColor as nativeGetColor } from \'@carbon/react-native/lib/module/styles/colors.js\';',
-  'import { SafeAreaProvider as NativeSafeAreaProvider } from \'react-native-safe-area-context\';',
-  'const NATIVE_ICONS = { ' + NATIVE_ICONS.map(function (name, index) {
-    return JSON.stringify(name) + ': NativeIcon' + index;
-  }).join(', ') + ' };',
-  'const NATIVE = { ' + NATIVE_COMPONENTS.map(function (name) {
-    return name + ': Native' + name;
-  }).join(', ') + ', getColor: nativeGetColor, SafeAreaProvider: NativeSafeAreaProvider, SAFE_AREA: { frame: { x: 0, y: 0, width: 0, height: 0 }, insets: { top: 0, right: 0, bottom: 0, left: 0 } }, icon: function (name) { return NATIVE_ICONS[ICONS.icons[name].carbon]; } };'
-]).join('\n');
+// The mobile upstream for a `parse-rn` mount (`upstream.native`): one
+// module for this page and the reference page (`harness/native-upstream.js`)
+const NATIVE_IMPORTS = 'import NATIVE from ' + JSON.stringify(join(TEST, 'harness', 'native-upstream.js')) + ';';
 
 
 function probeEntry (rows) {

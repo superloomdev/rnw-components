@@ -19,7 +19,7 @@ Open the showcase for a template and wait until it reports ready.
 @param {String} template   - Template name
 @param {String} [component] - Restrict to one component
 @param {Object} [options]   - { measure }: lay cell bodies out as the reference page does;
-                              { scheme }: 'light' (default) or 'dark';
+                              { scheme }: 'light' (default), 'dark' or 'g10';
                               { hosted }: false renders a staged cell without its
                               overlay host, the way a measurement page compares
                               against a viewport-relative upstream;
@@ -42,7 +42,7 @@ export async function openShowcase (page, template, component, options) {
 
   const query = '?template=' + template + (component ? '&component=' + component : '') +
     (options && options.measure ? '&measure=1' : '') + (options && options.sheet ? '&sheet=1' : '') +
-    (options && options.scheme === 'dark' ? '&scheme=dark' : '') +
+    (options && (options.scheme === 'dark' || options.scheme === 'g10') ? '&scheme=' + options.scheme : '') +
     (options && options.hosted === false ? '&hosted=0' : '') +
     (options && options.rootHost === true ? '&rootHost=1' : '') +
     (options && options.adaptive ? '&adaptive=' + options.adaptive : '') +
@@ -80,13 +80,29 @@ export async function openShowcase (page, template, component, options) {
 
 
 /********************************************************************
+The light scheme a reference is compared under: a `parse-rn` row's is the
+mobile upstream's own light theme, `g10`; every other row's is `light`.
+
+@param {Object} [reference] - The component's reference
+
+@return {String} - 'g10' | 'light'
+*********************************************************************/
+export function lightSchemeOf (reference) {
+
+  // A parse-rn reference draws the mobile upstream's light theme
+  return reference !== null && reference !== undefined && reference.kind === 'parse-rn' ? 'g10' : 'light';
+
+}
+
+
+/********************************************************************
 Open the reference page for one component and wait until it reports
 ready.
 
 @param {Object} page      - Playwright page
 @param {String} component - Component name
 @param {String} set       - 'primary' (default) | 'second': which reference set the page mounts
-@param {String} [scheme]  - 'light' (default) | 'dark'
+@param {String} [scheme]  - 'light' (default) | 'dark' | 'g10' (a `parse-rn` row's light scheme, `lightSchemeOf`)
 @param {String} [state]   - D61: an isolating reference renders only this state label
 @param {Number} [width]   - The body's width (a narrow set)
 
@@ -96,7 +112,7 @@ export async function openReference (page, component, set, scheme, state, width)
 
   // The mobile upstream follows the platform's color scheme, so a dark reference asks for it
   await page.emulateMedia({ colorScheme: scheme === 'dark' ? 'dark' : 'light' });
-  await page.goto('/reference?component=' + component + '&measure=1&set=' + (set || 'primary') + (scheme === 'dark' ? '&scheme=dark' : '') + (typeof state === 'string' ? '&state=' + encodeURIComponent(state) : '') + (typeof width === 'number' ? '&width=' + width : ''));
+  await page.goto('/reference?component=' + component + '&measure=1&set=' + (set || 'primary') + (scheme === 'dark' || scheme === 'g10' ? '&scheme=' + scheme : '') + (typeof state === 'string' ? '&state=' + encodeURIComponent(state) : '') + (typeof width === 'number' ? '&width=' + width : ''));
   await page.waitForFunction(function () {
     return window.referenceStatus && window.referenceStatus.ready === true;
   }, null, { timeout: 30000 });
@@ -388,7 +404,11 @@ export async function readParts (page, name, parts, side, origin, options) {
           measured.y = box.y - origin.y;
           measured.width = box.width;
           measured.height = box.height;
-          measured.fontFamily = style.fontFamily.split(',')[0].replace(/["']/g, '').trim();
+          // The mobile upstream names each weight of a family as a family of
+          // its own, drawn from the same files (`serve.js` FACES): its family
+          // is the one compared, its weight is compared on its own
+          const face = style.fontFamily.split(',')[0].replace(/["']/g, '').trim();
+          measured.fontFamily = { 'IBMPlexSans-Light': 'IBM Plex Sans', 'IBMPlexSans-Regular': 'IBM Plex Sans', 'IBMPlexSans-SemiBold': 'IBM Plex Sans', 'IBMPlexMono': 'IBM Plex Mono' }[face] || face;
           measured.characters = nodes.map(function (node) {
             return node.textContent;
           }).join('').trim().length;

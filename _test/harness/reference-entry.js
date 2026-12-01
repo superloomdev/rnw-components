@@ -20,8 +20,7 @@ import { TagSet as IbmTagSet } from '@carbon/ibm-products';
 // The all-tags dialog is internal to the package; its sample state mounts it open
 import { TagSetModal as IbmTagSetModal } from '@carbon/ibm-products/es/components/TagSet/TagSetModal.js';
 import * as UpstreamIcons from '@carbon/icons-react';
-import { Text as NativeText } from '@carbon/react-native/lib/module/components/Text/index.js';
-import { getColor } from '@carbon/react-native/lib/module/styles/colors.js';
+import NATIVE from './native-upstream.js';
 import { bodyCompact01, bodyCompact02, fontFamilies } from '@carbon/type';
 import utils from 'helper-utils';
 import debug from 'helper-debug';
@@ -79,7 +78,7 @@ function fixtureTextStyle (name) {
 
 const UPSTREAM = {
   'render-web': Object.assign({}, WebUpstream, { ibm: IbmProducts, Card: IbmProducts.ProductiveCard, EmptyState: IbmProducts.EmptyState, PageHeader: IbmProducts.PageHeader, Tearsheet: IbmProducts.Tearsheet, icon: icon, fixtureTextStyle: fixtureTextStyle, TagSet: IbmTagSet, TagSetModal: IbmTagSetModal }),
-  'parse-rn': { Text: NativeText, getColor: getColor }
+  'parse-rn': NATIVE
 };
 
 const params = new URLSearchParams(window.location.search);
@@ -87,7 +86,9 @@ const only = params.get('component');
 // D61: an isolating reference (`isolate: true`) renders only this state
 const stateOnly = params.get('state');
 const set = 'primary';
-const schemeName = params.get('scheme') === 'dark' ? 'dark' : 'light';
+// `g10` is the light scheme of a `parse-rn` row: the mobile upstream's own
+// light theme (`styles/colors.ts:2-3,202`), on its own page background
+const schemeName = params.get('scheme') === 'dark' || params.get('scheme') === 'g10' ? params.get('scheme') : 'light';
 // A narrow fidelity set (`reference.narrow`) draws the body at its own width
 const bodyWidth = params.get('width') === null ? null : Number(params.get('width'));
 // The primary's darkest zone, and the mobile upstream's own dark theme
@@ -95,7 +96,7 @@ const PRIMARY_DARK_ZONE = 'cds--g100';
 if (schemeName === 'dark') {
   UPSTREAM['parse-rn'] = Object.assign({}, UPSTREAM['parse-rn'], {
     getColor: function (token) {
-      return getColor(token, 'dark');
+      return NATIVE.getColor(token, 'dark');
     }
   });
 }
@@ -288,6 +289,10 @@ requestAnimationFrame(function () {
           // A dark primary paints the page in its zone's background
           if (set === 'primary' && schemeName === 'dark') {
             document.body.style.background = getComputedStyle(document.getElementById('reference')).backgroundColor;
+          }
+          // The mobile upstream's light theme paints its own background
+          if (schemeName === 'g10') {
+            document.body.style.background = NATIVE.getColor('background');
           }
           status.cells = document.querySelectorAll('.cell').length;
           status.ready = true;

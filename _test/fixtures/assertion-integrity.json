@@ -5454,6 +5454,56 @@
       "test": "data-table-focus.test.js",
       "testName": "carbon / TableExpandRow: every focusable part",
       "why": "a ring mounted only on focus is new content to a host's focus check, which then reads that focus draws nothing"
+    },
+    {
+      "id": "bottom-navigation-bar-indicator",
+      "file": "component/composite/mobile/bottom-navigation-bar.js",
+      "find": "    let rule = active ? 'bottom_navigation_bar_indicator' : 'bottom_navigation_bar_container';",
+      "replace": "    let rule = 'bottom_navigation_bar_container';",
+      "runner": "node",
+      "test": "bottom-navigation-bar.test.js",
+      "testName": "carbon / default: the bar comes from the theme",
+      "why": "the active tab draws its top rule in the indicator color (BottomNavigationBar/index.tsx:66-68)"
+    },
+    {
+      "id": "bottom-navigation-bar-text-scale",
+      "file": "component/composite/mobile/bottom-navigation-bar.js",
+      "find": "    const showLabel = !(Utils.isNumber(scale) && scale > 1);",
+      "replace": "    const showLabel = true;",
+      "runner": "node",
+      "test": "bottom-navigation-bar.test.js",
+      "testName": "under a host text scale above 1 the labels give way to the glyphs",
+      "why": "under a host text scale above 1 the upstream draws the glyphs alone (BottomNavigationBar/index.tsx:84, fontScalingActive)"
+    },
+    {
+      "id": "navigation-list-item-seat-top-reverse",
+      "file": "component/composite/mobile/navigation-list-item.js",
+      "find": "    const seatTop = reversed ? metric('seatTopReverse') : metric('paddingBlock');",
+      "replace": "    const seatTop = metric('paddingBlock');",
+      "runner": "node",
+      "test": "navigation-list-item.test.js",
+      "testName": "carbon / reverseSubText: the item comes from the theme",
+      "why": "a second line above the text moves the seats down to it (NavigationListItem/index.tsx:87)"
+    },
+    {
+      "id": "navigation-list-last-rule",
+      "file": "component/composite/mobile/navigation-list.js",
+      "find": "lastItem: index === items.length - 1",
+      "replace": "lastItem: false",
+      "runner": "node",
+      "test": "navigation-list.test.js",
+      "testName": "carbon / default: the items in order, the last without its rule",
+      "why": "the list's last item draws no rule under it (NavigationListItem/index.tsx:235-237)"
+    },
+    {
+      "id": "navigation-list-item-focus-on-press",
+      "file": "component/composite/mobile/navigation-list-item.js",
+      "find": "        outlineStyle: state.focusVisible === true ? 'solid' : 'none',",
+      "replace": "        outlineStyle: state.focused === true ? 'solid' : 'none',",
+      "runner": "node",
+      "test": "navigation-list-item.test.js",
+      "testName": "keyboard focus draws the ring; the focus a pointer press brings does not",
+      "why": "a ring drawn on the focus a press brings puts it over the pressed state the upstream draws with its fill alone"
     }
   ]
 }

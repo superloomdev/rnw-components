@@ -2,7 +2,7 @@
 
 ## The family
 
-Nine navigation and sheet patterns of the mobile upstream (`@carbon/react-native` 9.0.7) with no web twin, built for
+Nine navigation and sheet patterns of the mobile upstream (the roster rows' pinned package) with no web twin, built for
 every platform, the web included (`DECISIONS.md` 27), and measured as `parse-rn` rows: the reference page mounts the
 upstream component through react-native-web, so its published style objects are what is drawn. Each upstream file is
 `src/components/<Name>/index.tsx`; the line numbers below are that file's.
@@ -57,3 +57,17 @@ upstream component through react-native-web, so its published style objects are 
 `python3 wip/0162-width-census.py list` over the nine folders prints no line: no rule reads the window. Two rules
 read a room: TopNavigationBar's seats take the wider link's measured width, and ActionSheet's sheet is at most 480
 wide inside its layer, which the `wide` state's layer passes.
+
+## Reading the reference
+
+- The mobile upstream names each weight of a family as a family of its own (the semibold face as one family), drawn
+  from the same font files; the gates compare its family and its weight apart.
+- Its light theme is g10 (`styles/colors.ts:2-3,202`), so a `parse-rn` row's light set draws ours under the primary
+  template's g10 scheme, on the upstream's own page background.
+- NavigationListItem's start glyph seat is 48 tall with 29 at its top and 14 at its bottom under a second line above
+  the text (`:87,110-115`), 5 for a 20 glyph: a native layout lets the glyph overflow at 20, react-native-web shrinks
+  it to about 4.5. Ours draws it at 20, as a device does; the `reverseSubText` state draws the moved seats with the end
+  glyph and chevron, whose seats have no height.
+- The upstream draws no focus at all. Ours draws the `border.width_02` ring in `color.focus` inside each pressable on
+  keyboard focus only (a decision: keyboard users must see where they are), so a press, which focuses the pressable,
+  draws the upstream's pressed fill and nothing else.

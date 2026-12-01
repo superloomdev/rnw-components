@@ -6105,6 +6105,88 @@
         "requires_parent"
       ],
       "status": "built"
+    },
+    {
+      "name": "BottomNavigationBar",
+      "family": "Mobile",
+      "tier": "composite",
+      "source": {
+        "package": "@carbon/react-native",
+        "version": "9.0.7",
+        "export": "BottomNavigationBar"
+      },
+      "description": "BottomNavigationBar is the row of three to five destinations at the bottom of a screen, each a glyph over its label with the current one marked by a rule along its top.",
+      "platform": {
+        "support": "both",
+        "fallback": "none"
+      },
+      "enums": [],
+      "behaviors": [
+        "press"
+      ],
+      "parent": null,
+      "reference": {
+        "kind": "parse-rn",
+        "package": "@carbon/react-native"
+      },
+      "carbon_twin": "BottomNavigationBar",
+      "diff_budget": 2,
+      "flags": [],
+      "status": "built"
+    },
+    {
+      "name": "NavigationList",
+      "family": "Mobile",
+      "tier": "composite",
+      "source": {
+        "package": "@carbon/react-native",
+        "version": "9.0.7",
+        "export": "NavigationList"
+      },
+      "description": "NavigationList is a column of NavigationListItems, the last drawn without its rule.",
+      "platform": {
+        "support": "both",
+        "fallback": "none"
+      },
+      "enums": [],
+      "behaviors": [],
+      "parent": null,
+      "reference": {
+        "kind": "parse-rn",
+        "package": "@carbon/react-native"
+      },
+      "carbon_twin": "NavigationList",
+      "diff_budget": 2,
+      "flags": [],
+      "status": "built"
+    },
+    {
+      "name": "NavigationListItem",
+      "family": "Mobile",
+      "tier": "composite",
+      "source": {
+        "package": "@carbon/react-native",
+        "version": "9.0.7",
+        "export": "NavigationListItem"
+      },
+      "description": "NavigationListItem is one row of a navigation list: its text with an optional second line, start glyph, unread dot, end value, glyph and chevron, and an optional checkbox or radio in its own seat.",
+      "platform": {
+        "support": "both",
+        "fallback": "none"
+      },
+      "enums": [],
+      "behaviors": [
+        "press"
+      ],
+      "parent": null,
+      "reference": {
+        "kind": "parse-rn",
+        "package": "@carbon/react-native"
+      },
+      "carbon_twin": "NavigationListItem",
+      "diff_budget": 2,
+      "flags": [],
+      "status": "built"
     }
   ],
   "excluded": [
@@ -6605,24 +6687,6 @@
       "package": "@carbon/react",
       "export": "ModalWrapper",
       "rule": "deprecated"
-    },
-    {
-      "name": "BottomNavigationBar",
-      "package": "@carbon/react-native",
-      "export": "BottomNavigationBar",
-      "rule": "mobile_system"
-    },
-    {
-      "name": "NavigationList",
-      "package": "@carbon/react-native",
-      "export": "NavigationList",
-      "rule": "mobile_system"
-    },
-    {
-      "name": "NavigationListItem",
-      "package": "@carbon/react-native",
-      "export": "NavigationListItem",
-      "rule": "mobile_system"
     },
     {
       "name": "SideNavSwitcher",
