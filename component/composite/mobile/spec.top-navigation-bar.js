@@ -9,6 +9,7 @@ export default Object.freeze({
   linkPaddingBlock: 'control.top_navigation_bar_link_padding_block',
   linkPaddingInner: 'control.top_navigation_bar_link_padding_inner',
   linkPaddingOuter: 'control.top_navigation_bar_link_padding_outer',
+  linkPressedOpacity: 'control.navigation_link_pressed_opacity',
   pageGap: 'control.top_navigation_bar_page_gap',
   pagePaddingInline: 'control.top_navigation_bar_page_padding_inline',
   ruleWidth: 'border.width_01',

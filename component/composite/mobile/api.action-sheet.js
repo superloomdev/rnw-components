@@ -20,7 +20,8 @@ export default Object.freeze({
     'color.action_sheet_body', 'color.action_sheet_option', 'color.action_sheet_option_active', 'color.action_sheet_option_danger',
     'color.action_sheet_option_danger_label', 'color.action_sheet_divider', 'color.action_sheet_icon',
     'color.action_sheet_cancel_container', 'color.action_sheet_cancel_container_active', 'color.action_sheet_cancel_label',
-    'color.focus', 'type.action_sheet_title', 'type.action_sheet_body', 'type.action_sheet_option'
+    'color.focus', 'type.action_sheet_title', 'type.action_sheet_body', 'type.action_sheet_option',
+    'anatomy.action_sheet_widget'
   ]),
   colors: Object.freeze([])
 });

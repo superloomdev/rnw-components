@@ -14,6 +14,6 @@ export default Object.freeze({
   }),
   kinds: Object.freeze([]),
   variants: Object.freeze([]),
-  tokens: Object.freeze(['color.ui_panel_scrim', 'color.ui_panel_container', 'color.ui_panel_border']),
+  tokens: Object.freeze(['color.ui_panel_scrim', 'color.ui_panel_container', 'color.ui_panel_border', 'motion.ui_panel_fade']),
   colors: Object.freeze([])
 });

@@ -3,7 +3,8 @@
 // with its glyph in the toolbar's icon color (disabled in its own), a text
 // item is a text action in the toolbar's link cells with its padding; each
 // item keeps to the start, the end or the middle of its space; a press
-// calls the item, a disabled item calls nothing.
+// calls the item, a disabled item calls nothing; a pressed text action
+// fades to the link opacity, a disabled one never does.
 
 import { afterEach, describe, test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -18,6 +19,21 @@ import { TEMPLATE_NAMES, renderState } from './data-table-shared.js';
 afterEach(cleanup);
 
 const MARGINS = Object.freeze({ left: ['', 'auto'], right: ['auto', ''], center: ['auto', 'auto'] });
+
+
+/********************************************************************
+Dispatch one DOM event on an element inside act.
+
+@param {HTMLElement} element - Target
+@param {Event}       event   - Event
+*********************************************************************/
+async function fire (element, event) {
+
+  await act(async function () {
+    element.dispatchEvent(event);
+  });
+
+}
 
 describe('BottomToolbar: every sample state under every template', function () {
 
@@ -71,6 +87,21 @@ describe('BottomToolbar: press', function () {
       });
     });
     assert.deepEqual(calls, ['add', 'save']);
+  });
+
+  test('a pressed text action fades to the link opacity; released or disabled, it does not', async function () {
+    const t = buildNative('carbon').tokens;
+    const Registry = buildSystem('carbon', factories);
+    const container = await render(React.createElement(Registry.BottomToolbar, { items: [{ text: 'Save', alignItem: 'left' }, { text: 'Off', alignItem: 'right', disabled: true }] }));
+    const actions = container.querySelectorAll('[data-part="textAction"]');
+    assert.equal(actions[0].style.opacity, '');
+    await fire(actions[0], new MouseEvent('mousedown', { bubbles: true, button: 0 }));
+    assert.equal(actions[0].style.opacity, String(t['control.navigation_link_pressed_opacity']));
+    assert.equal(t['control.navigation_link_pressed_opacity'], 0.8);
+    await fire(actions[0], new MouseEvent('mouseup', { bubbles: true, button: 0 }));
+    assert.equal(actions[0].style.opacity, '');
+    await fire(actions[1], new MouseEvent('mousedown', { bubbles: true, button: 0 }));
+    assert.equal(actions[1].style.opacity, '');
   });
 
 });

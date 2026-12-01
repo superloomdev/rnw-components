@@ -5587,7 +5587,7 @@
     },
     {
       "id": "action-sheet-divider-last",
-      "file": "component/composite/mobile/action-sheet.js",
+      "file": "component/composite/mobile/action-sheet.web.js",
       "find": "    const divider = !props.cancel && item.divider === true && !props.last;",
       "replace": "    const divider = !props.cancel && item.divider === true;",
       "runner": "node",
@@ -5597,13 +5597,63 @@
     },
     {
       "id": "action-sheet-full-bleed",
-      "file": "component/composite/mobile/action-sheet.js",
+      "file": "component/composite/mobile/action-sheet.web.js",
       "find": "    const inset = props.fullBleed === true ? 0 : metric('inset');",
       "replace": "    const inset = metric('inset');",
       "runner": "node",
       "test": "action-sheet.test.js",
       "testName": "carbon / fullBleed: the sheet comes from the theme",
       "why": "a full-bleed sheet draws to the layer's edges (ActionSheet/index.tsx:75)"
+    },
+    {
+      "id": "mobile-link-pressed-fade",
+      "file": "component/composite/mobile/mobile-parts.js",
+      "find": "    const opacity = state.pressed === true && !disabled ? ctx.metric(props.owner, 'linkPressedOpacity') : undefined;",
+      "replace": "    const opacity = undefined;",
+      "runner": "node",
+      "test": "bottom-toolbar.test.js",
+      "testName": "a pressed text action fades to the link opacity; released or disabled, it does not",
+      "why": "the bars' links fade to 0.8 while pressed (helpers/index.tsx:67-76, Link/index.tsx:110)"
+    },
+    {
+      "id": "ui-panel-fade-opacity",
+      "file": "component/composite/mobile/ui-panel.js",
+      "find": "        opacity: fading ? 0 : 1,",
+      "replace": "        opacity: 0,",
+      "runner": "node",
+      "test": "ui-panel.test.js",
+      "testName": "the layer fades its opacity in over motion.ui_panel_fade and rests shown",
+      "why": "the panel's layer fades in to rest shown (UiPanel/index.tsx:78-85)"
+    },
+    {
+      "id": "ui-panel-fade-duration",
+      "file": "component/composite/mobile/ui-panel.js",
+      "find": "        transitionDuration: reduced ? undefined : String(ctx.token('motion.ui_panel_fade')) + 'ms',",
+      "replace": "        transitionDuration: reduced ? undefined : String(ctx.token('motion.duration_fast_02')) + 'ms',",
+      "runner": "node",
+      "test": "ui-panel.test.js",
+      "testName": "the layer fades its opacity in over motion.ui_panel_fade and rests shown",
+      "why": "the fade takes 100 ms, which no other motion cell carries (UiPanel/index.tsx:78-92)"
+    },
+    {
+      "id": "action-sheet-system-widget",
+      "file": "component/composite/mobile/action-sheet.native.js",
+      "find": "    const system = ctx.enum('anatomy.action_sheet_widget') === 'system';",
+      "replace": "    const system = false;",
+      "runner": "node",
+      "test": "action-sheet.test.js",
+      "testName": "the host adapter takes the shown options, the cancel and danger indexes, and nothing is drawn",
+      "why": "on iOS the system sheet is the sheet where the theme hands it over (ActionSheet/index.tsx:177-179)"
+    },
+    {
+      "id": "action-sheet-destructive-index",
+      "file": "component/composite/mobile/action-sheet.native.js",
+      "find": "      destructiveButtonIndex: danger > -1 ? danger : undefined,",
+      "replace": "      destructiveButtonIndex: undefined,",
+      "runner": "node",
+      "test": "action-sheet.test.js",
+      "testName": "the host adapter takes the shown options, the cancel and danger indexes, and nothing is drawn",
+      "why": "the system sheet marks the first danger option destructive (ActionSheet/index.tsx:153-158)"
     }
   ]
 }

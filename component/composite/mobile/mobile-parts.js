@@ -2,7 +2,9 @@
 // with its own ghost icon button and its own link (`Button/index.tsx`,
 // `Link/index.tsx`), which neither the library's IconButton nor its Link
 // draws: a glyph square that takes `color.bottom_toolbar_item_active`
-// pressed, and a text action in the bar's link cells. Both draw the
+// pressed, and a text action in the bar's link cells that fades to
+// `control.navigation_link_pressed_opacity` while pressed
+// (`helpers/index.tsx:67-76`, `Link/index.tsx:110`). Both draw the
 // `border.width_02` ring in `color.focus` on keyboard focus only.
 
 
@@ -91,11 +93,12 @@ export function createTextAction (ctx) {
   *********************************************************************/
   function TextAction (props) {
 
-    // Init the action's state
+    // Init the action's state; a pressed action fades
     const disabled = props.disabled === true;
     const interaction = useButton({ accessibilityLabel: props.text, disabled: disabled, onPress: props.onPress });
     const state = interaction.state;
     const focusWidth = ctx.metric(props.owner, 'focusWidth');
+    const opacity = state.pressed === true && !disabled ? ctx.metric(props.owner, 'linkPressedOpacity') : undefined;
 
     // The action and its text
     return React.createElement(Pressable, Object.assign({}, interaction.rootProps, {
@@ -105,6 +108,7 @@ export function createTextAction (ctx) {
       onLongPress: disabled ? undefined : props.onLongPress,
       testID: props.testID,
       style: Object.assign({
+        opacity: opacity,
         outlineColor: state.focusVisible === true ? ctx.color('focus') : undefined,
         outlineOffset: state.focusVisible === true ? -focusWidth : undefined,
         outlineStyle: state.focusVisible === true ? 'solid' : 'none',

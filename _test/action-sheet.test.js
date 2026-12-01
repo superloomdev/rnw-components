@@ -4,6 +4,10 @@
 // the options in order without the cancel, a danger option's fill, a divider
 // option's rule (never on the last), a glyph at an option's end; the cancel
 // option last on its fill; the cancel's press and the scrim's call the cancel.
+// On a native platform under a `system` widget the host's adapter is the
+// sheet and nothing is drawn; a drawn widget leaves the adapter unused; a
+// missing adapter falls back to the drawn sheet and reports it (the drawn
+// sheet's native focus trap needs a device, so these render it closed).
 
 import { afterEach, describe, test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -11,7 +15,7 @@ import { act } from 'react';
 
 import * as factories from 'rnw-components/all';
 import SAMPLE from '../component/composite/mobile/sample.action-sheet.js';
-import { buildSystem } from './harness/system.js';
+import { Lib, TEMPLATES, buildSystem } from './harness/system.js';
 import { cleanup, render, React } from './harness/render.js';
 import { TEMPLATE_NAMES, renderState } from './data-table-shared.js';
 
@@ -82,6 +86,72 @@ describe('ActionSheet: the cancel', function () {
       container.querySelector('[data-part="scrim"]').click();
     });
     assert.deepEqual(calls, ['share', 'cancel', 'cancel']);
+  });
+
+});
+
+describe('ActionSheet: the native system sheet', function () {
+
+  // A stub system sheet that records the props it receives
+  function StubSheet (props) {
+    StubSheet.calls.push(props);
+    return null;
+  }
+  StubSheet.calls = [];
+
+  // A template on iOS: carbon asks for the system sheet, the default draws it
+  function nativeRegistry (template, adapters, config) {
+    const built = Lib.Themer.buildTheme(TEMPLATES[template], [], 'native', { variant: { form: 'expanded', platform: 'ios' } });
+    const lib = Object.assign({}, Lib, {
+      ReactNative: Object.assign({}, Lib.ReactNative, { Platform: { OS: 'ios' } }),
+      adapters: adapters
+    });
+    return buildSystem(template, factories, { built: built, config: config || {}, lib: lib });
+  }
+
+  const noop = function () {};
+  const ITEMS = [{ text: 'Share', onPress: noop }, { text: 'Hidden', hidden: true, onPress: noop }, { text: 'Delete', danger: true, onPress: noop }, { text: 'Cancel', onPress: noop }];
+
+  test('the host adapter takes the shown options, the cancel and danger indexes, and nothing is drawn', async function () {
+    StubSheet.calls = [];
+    const Registry = nativeRegistry('carbon', { ActionSheet: StubSheet });
+    const container = await render(React.createElement(Registry.ActionSheet, { open: true, title: 'Choose', body: 'A line', items: ITEMS, cancelButtonIndex: 2 }));
+    assert.equal(container.querySelector('[data-part="sheet"]') === null, true);
+    assert.equal(container.querySelector('[data-part="scrim"]') === null, true);
+    const last = StubSheet.calls[StubSheet.calls.length - 1];
+    assert.deepEqual(last.items.map(function (item) {
+      return item.text;
+    }), ['Share', 'Delete', 'Cancel']);
+    assert.equal(last.cancelButtonIndex, 2);
+    assert.equal(last.destructiveButtonIndex, 1);
+    assert.equal(last.title, 'Choose');
+    assert.equal(last.body, 'A line');
+    assert.equal(last.open, true);
+  });
+
+  test('a sheet with no danger option passes no destructive index', async function () {
+    StubSheet.calls = [];
+    const Registry = nativeRegistry('carbon', { ActionSheet: StubSheet });
+    await render(React.createElement(Registry.ActionSheet, { open: false, title: 'Choose', items: [ITEMS[0], ITEMS[3]], cancelButtonIndex: 1 }));
+    const last = StubSheet.calls[StubSheet.calls.length - 1];
+    assert.equal(last.destructiveButtonIndex === undefined, true);
+    assert.equal(last.open, false);
+  });
+
+  test('a drawn widget leaves the adapter unused', async function () {
+    StubSheet.calls = [];
+    const Registry = nativeRegistry('default', { ActionSheet: StubSheet });
+    await render(React.createElement(Registry.ActionSheet, { open: false, title: 'Choose', items: ITEMS, cancelButtonIndex: 2 }));
+    assert.equal(StubSheet.calls.length, 0);
+  });
+
+  test('without the adapter the drawn sheet stands in and adapter_missing is reported', async function () {
+    const records = [];
+    const Registry = nativeRegistry('carbon', undefined, { onDiagnostic: function (record) {
+      records.push(record);
+    } });
+    await render(React.createElement(Registry.ActionSheet, { open: false, title: 'Choose', items: ITEMS, cancelButtonIndex: 2 }));
+    assert.deepEqual(records, [{ adapter: 'ActionSheet', code: 'adapter_missing', component: 'ActionSheet' }]);
   });
 
 });

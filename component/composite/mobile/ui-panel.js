@@ -6,7 +6,11 @@
 // `color.ui_panel_border`, scrolling its UiPanelItems with
 // `control.ui_panel_padding_bottom` under the last. The layer renders
 // through an overlay host where one is mounted and covers its space.
-// The upstream fades it in over 100 ms; ours draws it at rest.
+// The layer fades in over `motion.ui_panel_fade` each time it opens
+// (`UiPanel/index.tsx:78-92,104-113`, `Animated.timing`'s default
+// in-out ease; the upstream unmounts it closed, so no fade out is drawn);
+// reduced motion draws it at rest. A native host without style
+// transitions shows it on the render after the one that opens it.
 
 import SPEC from './spec.ui-panel.js';
 
@@ -23,7 +27,7 @@ export default function UiPanel (ctx) {
   const React = ctx.React;
   const Utils = ctx.Utils;
   const { Pressable, ScrollView, View } = ctx.ReactNative;
-  const { useFocusTrap, useOverlay, useViewportLayer } = ctx.behaviors;
+  const { useFocusTrap, useOverlay, useReducedMotion, useViewportLayer } = ctx.behaviors;
   const metric = function (name) {
     return ctx.metric('UiPanel', name);
   };
@@ -52,10 +56,25 @@ export default function UiPanel (ctx) {
     const trap = useFocusTrap({ isOpen: open, onClose: close });
     const layerStyle = useViewportLayer();
 
+    // The fade: transparent on the render that opens it, then shown over
+    // the cell; closed, the next opening fades again
+    const shown = React.useState(false);
+    const reduced = useReducedMotion().state.reducedMotion;
+    React.useEffect(function () {
+      shown[1](open);
+    }, [open]);
+    const fading = !reduced && !shown[0];
+
     // The layer: the closing band, the scrim beside the panel, the panel (`:124-137`)
     const layer = React.createElement(View, {
       dataSet: { part: 'layer' },
-      style: [layerStyle, { zIndex: metric('stacking') }]
+      style: [layerStyle, {
+        opacity: fading ? 0 : 1,
+        transitionDuration: reduced ? undefined : String(ctx.token('motion.ui_panel_fade')) + 'ms',
+        transitionProperty: reduced ? undefined : 'opacity',
+        transitionTimingFunction: reduced ? undefined : 'ease-in-out',
+        zIndex: metric('stacking')
+      }]
     }, React.createElement(Pressable, {
       accessibilityLabel: label,
       accessibilityRole: 'button',

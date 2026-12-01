@@ -1,15 +1,17 @@
 // Info: UiPanel composite. Every sample state under every template: the
 // closing band's height, the scrim under it in its color, the panel's fill,
 // rule and end inset, one item per shown entry; the band and the scrim call
-// `onClose`; a closed panel draws nothing.
+// `onClose`; a closed panel draws nothing; the layer fades in over the
+// theme's panel fade.
 
 import { afterEach, describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { act } from 'react';
+import { AccessibilityInfo } from 'react-native-web';
 
 import * as factories from 'rnw-components/all';
 import SAMPLE from '../component/composite/mobile/sample.ui-panel.js';
-import { buildSystem } from './harness/system.js';
+import { buildNative, buildSystem } from './harness/system.js';
 import { cleanup, render, React } from './harness/render.js';
 import { TEMPLATE_NAMES, renderState } from './data-table-shared.js';
 
@@ -60,6 +62,44 @@ describe('UiPanel: closing', function () {
     await cleanup();
     const closed = await render(React.createElement(Registry.UiPanel, { open: false, items: [{ text: 'Home' }], onClose: function () {} }));
     assert.equal(closed.querySelector('[data-part="layer"]') === null, true);
+  });
+
+});
+
+describe('UiPanel: the fade', function () {
+
+  // The reduced-motion hook reads `AccessibilityInfo`, a singleton whose
+  // jsdom answer is always "reduced": stub the level under test
+  const REAL_IS_REDUCED = AccessibilityInfo.isReduceMotionEnabled;
+  function stubReducedMotion (value) {
+    AccessibilityInfo.isReduceMotionEnabled = function () {
+      return Promise.resolve(value);
+    };
+  }
+  afterEach(function () {
+    AccessibilityInfo.isReduceMotionEnabled = REAL_IS_REDUCED;
+  });
+
+  test('the layer fades its opacity in over motion.ui_panel_fade and rests shown', async function () {
+    stubReducedMotion(false);
+    const t = buildNative('carbon').tokens;
+    const Registry = buildSystem('carbon', factories);
+    const container = await render(React.createElement(Registry.UiPanel, { open: true, items: [{ text: 'Home' }], onClose: function () {} }));
+    const layer = container.querySelector('[data-part="layer"]');
+    assert.equal(t['motion.ui_panel_fade'], 100);
+    assert.equal(layer.style.transitionDuration, t['motion.ui_panel_fade'] + 'ms');
+    assert.equal(layer.style.transitionProperty, 'opacity');
+    assert.equal(layer.style.transitionTimingFunction, 'ease-in-out');
+    assert.equal(layer.style.opacity, '1');
+  });
+
+  test('under reduced motion the layer rests shown with no transition', async function () {
+    stubReducedMotion(true);
+    const Registry = buildSystem('carbon', factories);
+    const container = await render(React.createElement(Registry.UiPanel, { open: true, items: [{ text: 'Home' }], onClose: function () {} }));
+    const layer = container.querySelector('[data-part="layer"]');
+    assert.equal(layer.style.transitionDuration, '');
+    assert.equal(layer.style.opacity, '1');
   });
 
 });

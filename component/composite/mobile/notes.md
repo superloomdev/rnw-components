@@ -31,6 +31,7 @@ upstream component through react-native-web, so its published style objects are 
 | Header mode (`:157-158,210`) | centred title / page title under the row | TopNavigationBar `title` / `headerMode` |
 | Additional content (`:211`) | with / without | TopNavigationBar `content` / `title` |
 | Item kind (`BottomToolbar:51`) | icon / text | BottomToolbar `icons` / `text` |
+| Link press (`helpers/index.tsx:67-76`, `Link/index.tsx:110`) | at rest / faded to `control.navigation_link_pressed_opacity` 0.8 while pressed / disabled, never pressed | TopNavigationBar `links`, BottomToolbar `text` and `aligned` at rest and `@pressed`; disabled in `bottom-toolbar.test.js` |
 | Item alignment (`:59-71`) | start / end / centre | BottomToolbar `aligned` (one each) |
 | Disabled item (`:55-57`) | enabled / disabled | BottomToolbar `icons` (one disabled) |
 | Action position (`BottomToolbarPrimaryAction:131-156`) | centre / start / end | BottomToolbarPrimaryAction `default` / `left` / `right` |
@@ -40,8 +41,10 @@ upstream component through react-native-web, so its published style objects are 
 | Option kinds (`:220-245`) | plain / danger / divider / with a glyph | ActionSheet `default` (one each) |
 | Divider on the last option (`:234-237`) | drawn / not drawn | ActionSheet `default` / `lastDivider` |
 | Sheet width (`:75-76`) | the layer less 32 / 480 / the whole layer (`fullBleed`) | ActionSheet `default` (320 layer) / `wide` (600 layer) / `fullBleed` |
-| Sheet widget (`:177-179`) | drawn / the system sheet on iOS | every state on web and Android / iOS by the adapter |
+| Sheet widget (`:177-179`) | drawn / the system sheet (`anatomy.action_sheet_widget` `system`, the primary template's `platform.ios`) / no adapter: drawn, `adapter_missing` | every state on web, on Android and under the default template; the system sheet and the missing adapter in `action-sheet.test.js`, a stub adapter |
+| System sheet danger (`:153-158`) | the first danger option destructive / none | `action-sheet.test.js` (the browser cannot draw the system sheet) |
 | Panel items (`UiPanel:130`) | shown / hidden | UiPanel `default` (one hidden) |
+| Panel fade (`UiPanel:78-92,104-113`) | transparent on the opening render, then shown over `motion.ui_panel_fade` 100 / at rest under reduced motion | UiPanel `default` (read at rest after the fade); `ui-panel.test.js` |
 | Item children (`UiPanelItem:205-207`) | none / closed (chevron down) / open (chevron up, fill, indicator, children) | UiPanelItem `default` / `children` / `open` |
 | Nested start (`:160`) | with a glyph (24) / without (72) | UiPanelItem `open` (one each) |
 | Item glyphs (`:202-204`) | start / end / none | UiPanelItem `icons` / `default` |

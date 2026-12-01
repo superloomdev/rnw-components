@@ -5,27 +5,5 @@
     "An entry is added only by the reasoning tier, with the request it waits on; the execution tier never adds one.",
     "A fidelity entry applies to the set it names (`set`: `primary` or `narrow`); an entry without one applies to the primary set."
   ],
-  "gaps": [
-    {
-      "check": "fidelity",
-      "component": "TopNavigationBar",
-      "part": "links",
-      "property": "ink",
-      "states": [
-        "links @pressed"
-      ],
-      "request": "CONTRACT-REQUESTS.md Queued at U12: control.navigation_link_pressed_opacity"
-    },
-    {
-      "check": "fidelity",
-      "component": "BottomToolbar",
-      "part": "labels",
-      "property": "ink",
-      "states": [
-        "text @pressed",
-        "aligned @pressed"
-      ],
-      "request": "CONTRACT-REQUESTS.md Queued at U12: control.navigation_link_pressed_opacity"
-    }
-  ]
+  "gaps": []
 }

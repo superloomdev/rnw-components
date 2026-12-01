@@ -428,7 +428,7 @@ export const catalog = Object.freeze([
   Object.freeze({ name: 'TopNavigationBar', family: 'Mobile', tier: 'composite', platform: 'both', flags: Object.freeze([]), widget: null, frame: TopNavigationBarFrame, sample: TopNavigationBarSample }),
   Object.freeze({ name: 'BottomToolbar', family: 'Mobile', tier: 'composite', platform: 'both', flags: Object.freeze([]), widget: null, frame: BottomToolbarFrame, sample: BottomToolbarSample }),
   Object.freeze({ name: 'BottomToolbarPrimaryAction', family: 'Mobile', tier: 'composite', platform: 'both', flags: Object.freeze([]), widget: null, frame: BottomToolbarPrimaryActionFrame, sample: BottomToolbarPrimaryActionSample }),
-  Object.freeze({ name: 'ActionSheet', family: 'Mobile', tier: 'composite', platform: 'both', flags: Object.freeze([]), widget: null, frame: ActionSheetFrame, sample: ActionSheetSample }),
+  Object.freeze({ name: 'ActionSheet', family: 'Mobile', tier: 'composite', platform: 'both', flags: Object.freeze([]), widget: 'anatomy.action_sheet_widget', frame: ActionSheetFrame, sample: ActionSheetSample }),
   Object.freeze({ name: 'UiPanel', family: 'Mobile', tier: 'composite', platform: 'both', flags: Object.freeze([]), widget: null, frame: UiPanelFrame, sample: UiPanelSample }),
   Object.freeze({ name: 'UiPanelItem', family: 'Mobile', tier: 'composite', platform: 'both', flags: Object.freeze([]), widget: null, frame: UiPanelItemFrame, sample: UiPanelItemSample }),
   Object.freeze({ name: 'NavigationList', family: 'Mobile', tier: 'composite', platform: 'both', flags: Object.freeze([]), widget: null, frame: NavigationListFrame, sample: NavigationListSample }),
