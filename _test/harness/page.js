@@ -1191,9 +1191,10 @@ not drawn and is not reported.
 
 @param {Object} page - Playwright page
 
-@return {Promise<Array>} - [{ component, state, kind, text, color, fontSize,
-  fontWeight, ratio, disabled }]; `kind` is text | value | placeholder;
+@return {Promise<Array>} - [{ component, state, kind, text, color, backdrop,
+  fontSize, fontWeight, ratio, disabled }]; `kind` is text | value | placeholder;
   `color` is the computed color before compositing, for matching a token;
+  `backdrop` is the composited fill behind the run as "rgb(r, g, b)";
   `disabled` is the cell's disabled marker or the sample's `disabled` prop.
 A run a proven-scrollable ancestor fully clips is not reported; a partial
 run is sampled at its visible intersection
@@ -1358,6 +1359,7 @@ export async function readTextContrast (page, disabledCells) {
           point: back.point,
           stack: back.stack,
           color: style.color,
+          backdrop: 'rgb(' + Math.round(fill.r) + ', ' + Math.round(fill.g) + ', ' + Math.round(fill.b) + ')',
           fontSize: parseFloat(style.fontSize),
           fontWeight: parseInt(style.fontWeight, 10),
           ratio: Math.round((Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05) * 100) / 100,

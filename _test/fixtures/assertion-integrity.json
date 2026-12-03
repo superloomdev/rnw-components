@@ -716,6 +716,16 @@
       "why": "a listed exception whose token no longer draws below the minimum is stale and must fail, so the list can only shrink"
     },
     {
+      "id": "structural-contrast-exception-scoped",
+      "file": "_test/fixtures/contrast-exceptions.json",
+      "find": "      \"component\": \"ActionSheet\",",
+      "replace": "      \"component\": \"UiPanel\",",
+      "runner": "pw",
+      "test": "structural.spec.js",
+      "testName": "every drawn text run meets the contrast minimum against its backdrop",
+      "why": "a scoped exception exempts its own component only; named for another row, ActionSheet's danger label in carbon is under the minimum again and must fail"
+    },
+    {
       "id": "structural-disabled-distinct",
       "file": "component/context.js",
       "find": "    const phase = !live ? 'disabled'",

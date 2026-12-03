@@ -39,6 +39,7 @@ upstream component through react-native-web, so its published style objects are 
 | Item kind (`BottomToolbarPrimaryAction:84-104`) | glyph (48) / text (its share) | BottomToolbarPrimaryAction `default` / `text` |
 | Sheet body (`ActionSheet:213-214`) | title alone (8 under it) / title and body (8 under the body) | ActionSheet `default` / `body` |
 | Option kinds (`:220-245`) | plain / danger / divider / with a glyph | ActionSheet `default` (one each) |
+| Danger label (`:230-232,248`) | primary template: `textPrimary` on `buttonDangerPrimary`, under 4.5:1 and exempt by its scoped contrast exception / default: `text_on_color` on its own danger fill, above 4.5:1 / a plain option's `textPrimary` on `layer01` in the primary template, not exempt, above 4.5:1 | ActionSheet `default` under both templates (one plain option, one danger option) |
 | Divider on the last option (`:234-237`) | drawn / not drawn | ActionSheet `default` / `lastDivider` |
 | Sheet width (`:75-76`) | the layer less 32 / 480 / the whole layer (`fullBleed`) | ActionSheet `default` (320 layer) / `wide` (600 layer) / `fullBleed` |
 | Sheet widget (`:177-179`) | drawn / the system sheet (`anatomy.action_sheet_widget` `system`, the primary template's `platform.ios`) / no adapter: drawn, `adapter_missing` | every state on web, on Android and under the default template; the system sheet and the missing adapter in `action-sheet.test.js`, a stub adapter |
@@ -78,6 +79,15 @@ wide inside its layer, which the `wide` state's layer passes.
 - The upstream's toolbars are a fixed 49 and 48 (`BottomToolbar/index.tsx:27-37`, `BottomToolbarPrimaryAction/index.tsx:44-53`),
   so a scaled text action overflows them. Ours keeps the fixed height at a text scale of 1 and makes it a minimum
   under a larger scale, where the structural gate requires no text to clip or overflow.
+- A danger option's label keeps Text's own `textPrimary` on `buttonDangerPrimary` (`ActionSheet/index.tsx:230-232,248`):
+  3.62:1 in g10. The primary template draws exactly that, and
+  `_test/fixtures/contrast-exceptions.json` exempts it for ActionSheet on `color.action_sheet_option_danger` only; a
+  plain option's label, the same color on `layer01`, still meets the minimum. The default template's danger fill is
+  its own (`SEMANTIC.error`), with no upstream number to keep, so its `color.action_sheet_option_danger_label` is
+  `{color.text_on_color}`, as its danger button's label is.
+- UiPanelItem takes its nested rows as `items`, an array of item props, where the upstream names the prop `children`
+  (`UiPanelItem/index.tsx:49`). In this library `children` is React's word for nodes, so a data array takes another
+  name; the drawing is the same.
 - ActionSheet's options are at most half of their parent's height (`ActionSheet/index.tsx:106-108`), a percentage of
   a sheet that sizes to its content, so no engine applies it: the sheet grows with its options. Ours draws them in a
   scroll view with no cap, which is the same drawing; the probe's `many` state measured the upstream's 576 tall.

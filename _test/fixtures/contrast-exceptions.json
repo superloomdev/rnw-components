@@ -2,6 +2,7 @@
   "info": [
     "Contrast exceptions: text a reference template draws below 4.5:1 because its design system does, measured against the pinned upstream.",
     "An entry names the template and the color token the text is drawn in; every drawn run in that template whose color equals the token's value is exempt from the ratio, and the gate asserts at least one such run is still below the threshold, so a stale entry fails.",
+    "An entry may narrow its scope with two optional fields: `component` exempts runs of that component only, and `on` (a color token) only runs whose backdrop is that token's color. Without them an entry is read as above. An entry whose color the template also draws at full contrast elsewhere (a cell aliased to text_primary) is listed with both, so it exempts that one pairing and no other run of the color.",
     "Disabled text is exempt everywhere without an entry (WCAG 1.4.3 exempts inactive components); the exemption reads the cell's disabled marker or its sample state's disabled prop. Text behind an open modal dialog (`aria-modal`) of its own cell is inactive too. An entry is added only by the reasoning tier, with the upstream fact it rests on; the execution tier never adds one."
   ],
   "exceptions": [
@@ -9,6 +10,13 @@
       "template": "carbon",
       "token": "color.text_placeholder",
       "reason": "Carbon g10 draws placeholder text in text-placeholder, rgba(22, 22, 22, 0.4) on field-01 #f4f4f4 (2.52:1); the template reproduces the upstream value exactly (B+)."
+    },
+    {
+      "template": "carbon",
+      "token": "color.action_sheet_option_danger_label",
+      "component": "ActionSheet",
+      "on": "color.action_sheet_option_danger",
+      "reason": "The Carbon mobile upstream fills a danger option with buttonDangerPrimary and keeps Text's own textPrimary for its label (@carbon/react-native src/components/ActionSheet/index.tsx:230-232, 248): #161616 on #da1e28 in g10 (3.62:1). The carbon template draws color.action_sheet_option_danger_label as {color.text_primary}, the upstream value exactly; the default template draws text_on_color on its own danger fill."
     }
   ]
 }

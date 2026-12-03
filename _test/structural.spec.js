@@ -308,7 +308,12 @@ for (const template of TEMPLATE_NAMES) {
         }).map(function (entry) {
           const key = colorKey(opened.theme[entry.token]);
           expect(key, entry.token + ' resolves to a color in ' + template).not.toBeNull();
-          return { token: entry.token, key: key, seen: false };
+          // A scoped entry exempts one component only, on one backdrop only
+          const on = entry.on === undefined ? null : colorKey(opened.theme[entry.on]);
+          if (entry.on !== undefined) {
+            expect(on, entry.on + ' resolves to a color in ' + template).not.toBeNull();
+          }
+          return { token: entry.token, key: key, component: entry.component === undefined ? null : entry.component, on: on, seen: false };
         });
         for (const run of runs) {
           // Disabled text, and text behind its cell's open modal dialog, is inactive and exempt
@@ -319,7 +324,9 @@ for (const template of TEMPLATE_NAMES) {
           const large = run.fontSize >= 24 || (run.fontSize >= 18.66 && run.fontWeight >= 700);
           const minimum = large ? CONTRAST_MIN_LARGE : CONTRAST_MIN;
           const exception = exempt.find(function (entry) {
-            return entry.key === colorKey(run.color);
+            return entry.key === colorKey(run.color) &&
+              (entry.component === null || entry.component === run.component) &&
+              (entry.on === null || entry.on === colorKey(run.backdrop));
           });
           if (exception !== undefined) {
             exception.seen = exception.seen || run.ratio < minimum;
