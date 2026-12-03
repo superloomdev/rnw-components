@@ -106,7 +106,7 @@ export default function ActionableNotification (ctx) {
       testID: props.testID,
       fluid: inline, width: inline ? ctx.metric(owner, 'width') : ctx.metric(owner, widest ? 'toastWidthMax' : 'toastWidth')
     }, [
-      parts.details({ contentSized: true, kind: kind, lowContrast: lowContrast, narrow: narrow, owner: owner }, [
+      parts.details({ contentSized: true, fluid: inline, kind: kind, lowContrast: lowContrast, narrow: narrow, owner: owner }, [
         parts.icon({ iconTop: inline ? undefined : ctx.metric(owner, 'toastIconTop'), kind: kind, lowContrast: lowContrast, owner: owner }),
         parts.textBlock({ contentSized: true, narrow: narrow, owner: owner, paddingBottom: inline ? undefined : ctx.metric(owner, 'toastTextPaddingBottom') }, [
           parts.text({ caption: props.caption, lowContrast: lowContrast, owner: owner, stacked: !inline, subtitle: props.subtitle, title: props.title })
@@ -122,8 +122,11 @@ export default function ActionableNotification (ctx) {
       inline ? null : React.createElement(ctx.ReactNative.View, { key: 'actionSeat', style: { alignItems: 'stretch', flexBasis: 100 + PCT } }, action)
     ]);
 
-    // The alertdialog trap wraps the band in its container ref
-    return React.createElement(ctx.ReactNative.View, { ref: trap.containerRef, tabIndex: -1, style: { outlineStyle: 'none', alignSelf: 'flex-start', width: inline ? 100 + PCT : undefined } }, band);
+    // The alertdialog trap wraps the band in its container ref; from md an
+    // inline band's wrapper stretches across its parent, as the band does
+    // (see the parts' `frame`)
+    const wide = inline && !narrow;
+    return React.createElement(ctx.ReactNative.View, { ref: trap.containerRef, tabIndex: -1, style: { outlineStyle: 'none', alignSelf: wide ? 'stretch' : 'flex-start', width: inline && !wide ? 100 + PCT : undefined } }, band);
 
   }
 

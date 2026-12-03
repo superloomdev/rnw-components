@@ -3688,12 +3688,32 @@
     {
       "id": "notification-details-shrink-narrow",
       "file": "component/molecule/notification/notification-parts.js",
-      "find": "        flexGrow: 1,\n        flexShrink: 0,",
+      "find": "        flexGrow: 1,\n        flexShrink: wide ? 1 : 0,",
       "replace": "        flexGrow: 1,\n        flexShrink: 1,",
       "runner": "node",
       "test": "callout.test.js",
       "testName": "default: below md the details measure their text, grow along their line and never shrink; the text block is its content in every band",
       "why": "details that grow and shrink below md keep the action on their line in a native wrapping row"
+    },
+    {
+      "id": "notification-band-percentage-wide",
+      "file": "component/molecule/notification/notification-parts.js",
+      "find": "        width: opts.fluid === true ? (wide ? undefined : 100 + PCT) : opts.width",
+      "replace": "        width: opts.fluid === true ? 100 + PCT : opts.width",
+      "runner": "node",
+      "test": "callout.test.js",
+      "testName": "default: the band is fluid inside its width cell",
+      "why": "a percentage band from md is drawn at its cap by a native layout in a parent sized from its content (native run 47012455723), and must fail the stretched band"
+    },
+    {
+      "id": "notification-details-basis-zero-wide",
+      "file": "component/molecule/notification/notification-parts.js",
+      "find": "        flexBasis: opts.narrow === true || wide ? 'auto' : 0,",
+      "replace": "        flexBasis: opts.narrow === true ? 'auto' : 0,",
+      "runner": "node",
+      "test": "callout.test.js",
+      "testName": "default: below md the details measure their text, grow along their line and never shrink; the text block is its content in every band",
+      "why": "details growing from a zero basis from md give the band no width from its text, so a native layout draws it at its 288 floor (native run 47012455723)"
     },
     {
       "id": "notification-details-cap-narrow",
@@ -3728,8 +3748,8 @@
     {
       "id": "notification-details-no-grow-narrow",
       "file": "component/molecule/notification/notification-parts.js",
-      "find": "        flexGrow: 1,\n        flexShrink: 0,",
-      "replace": "        flexGrow: opts.narrow === true ? 0 : 1,\n        flexShrink: opts.narrow === true ? 1 : 0,",
+      "find": "        flexGrow: 1,\n        flexShrink: wide ? 1 : 0,",
+      "replace": "        flexGrow: opts.narrow === true ? 0 : 1,\n        flexShrink: opts.narrow === true || wide ? 1 : 0,",
       "runner": "pw",
       "test": "fidelity.spec.js",
       "testName": "ActionableNotification / narrow / light: matches the reference in every state",

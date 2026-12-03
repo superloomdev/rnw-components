@@ -82,7 +82,8 @@ describe('Callout: every sample state under every template', function () {
       const Registry = buildSystem(template, factories);
       const rendered = await render(React.createElement(Registry.Callout, { actionButtonLabel: 'Go to page', title: 'Title' }));
       const container = rendered.firstElementChild;
-      assert.equal(container.style.width, '100%', 'the band fills its container');
+      assert.equal(container.style.width, '', 'from md the band takes no percentage width');
+      assert.equal(container.style.alignSelf, 'stretch', 'from md the band stretches across its parent, so a parent sized from its content takes the band\'s content width on a device too');
       assert.equal(container.style.maxWidth, t['control.notification_inline_width'] + 'px', 'capped at the inline width cell');
       await cleanup();
     });
@@ -104,9 +105,11 @@ describe('Callout: below md the details measure their text', function () {
       let narrowDetailsShrink = null;
       let narrowDetailsCap = null;
       let narrowGrow = null;
+      let narrowBand = null;
       await inWindow(t['breakpoint.md'] - 1, async function () {
         const rendered = await render(React.createElement(Registry.Callout, props));
         const details = rendered.firstElementChild.children[0];
+        narrowBand = { width: rendered.firstElementChild.style.width, wrap: rendered.firstElementChild.style.flexWrap };
         narrowDetailsBasis = details.style.flexBasis;
         narrowDetailsWrap = details.style.flexWrap;
         narrowDetailsGrow = details.style.flexGrow;
@@ -120,9 +123,13 @@ describe('Callout: below md the details measure their text', function () {
       let wideGrow = null;
       let wideCap = null;
       let wideDetailsWrap = null;
+      let wideDetails = null;
+      let wideBand = null;
       await inWindow(t['breakpoint.md'], async function () {
         const rendered = await render(React.createElement(Registry.Callout, props));
         const details = rendered.firstElementChild.children[0];
+        wideDetails = { basis: details.style.flexBasis, grow: details.style.flexGrow, shrink: details.style.flexShrink };
+        wideBand = { width: rendered.firstElementChild.style.width, wrap: rendered.firstElementChild.style.flexWrap };
         wideBasis = details.children[1].style.flexBasis;
         wideGrow = details.children[1].style.flexGrow;
         wideCap = details.style.maxWidth;
@@ -141,6 +148,13 @@ describe('Callout: below md the details measure their text', function () {
       assert.equal(wideGrow, '0', 'from md the text block does not grow');
       assert.equal(wideDetailsWrap, 'nowrap', 'from md the details do not wrap: a long text shrinks beside the glyph, never under it');
       assert.equal(wideCap, '', 'from md the details have no cap');
+      assert.equal(narrowBand.width, '100%', 'below md the band is a percentage of its parent, held at its floor');
+      assert.equal(narrowBand.wrap, 'wrap', 'below md the band wraps');
+      assert.equal(wideBand.width, '', 'from md the band stretches instead of taking a percentage');
+      assert.equal(wideBand.wrap, 'nowrap', 'from md the band keeps one line (`_inline-notification.scss:46-49`)');
+      assert.equal(wideDetails.basis, 'auto', 'from md the details\' basis is their content, so the band\'s own width comes from its text');
+      assert.equal(wideDetails.grow, '1', 'from md the details grow along the line');
+      assert.equal(wideDetails.shrink, '1', 'from md the details shrink to the line, as upstream\'s');
     });
   }
 
