@@ -74,10 +74,9 @@ describe('ActionableNotification: every sample state under every template', func
         assert.equal(band !== null, true);
         assert.equal(band.getAttribute('role'), 'alertdialog');
         if (inline) {
-          assert.equal(band.style.width, '', 'from md the inline band takes no percentage width');
-          assert.equal(band.style.alignSelf, 'stretch', 'from md the inline band stretches across its wrapper');
+          assert.equal(band.style.width, '100%', 'on the web the inline band is a percentage of its wrapper');
           assert.equal(band.style.flexWrap, 'nowrap', 'from md the inline band keeps one line');
-          assert.equal(band.parentElement.style.alignSelf, 'stretch', 'from md the inline band\'s wrapper stretches across its parent');
+          assert.equal(band.parentElement.style.alignSelf, 'flex-start', 'on the web the inline band\'s wrapper does not stretch');
           assert.equal(band.style.maxWidth, t['control.notification_inline_width'] + 'px');
         } else {
           assert.equal(band.style.width, t['control.notification_width'] + 'px');
@@ -130,7 +129,7 @@ describe('ActionableNotification: every sample state under every template', func
         if (props.hideCloseButton === true) {
           assert.equal(close === null, true);
           assert.equal(seat.style.marginRight, t['control.notification_action_end_space'] + 'px', 'the action keeps the end space with no close');
-          assert.equal(parts.rendered.firstElementChild.style.width, '', 'from md no wrapper takes a percentage width');
+          assert.equal(parts.rendered.firstElementChild.style.width, inline ? '100%' : '', 'the inline band fills its row');
         } else {
           assert.equal(close !== null, true);
         }

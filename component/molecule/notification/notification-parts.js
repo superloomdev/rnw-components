@@ -20,10 +20,10 @@
 // shrinking under a cap of the line's width (see `details`)
 // (`_inline-notification.scss:26-55,272-319,400-413`,
 // `_actionable-notification.scss:44-58,327-337,605-627`; plan 0162 E13).
-// From md an inline band does not wrap, its details grow and shrink from
-// their content, and its width is its parent's (see `frame`), so a band in
-// a parent sized from its content is its content's width on every platform
-// (`_inline-notification.scss:46-49,277-281`).
+// From md an inline band does not wrap and its details grow and shrink
+// from their content (`_inline-notification.scss:46-49,277-281`); on a
+// native platform the band stretches across its parent instead of taking
+// a percentage of it (see `frame`).
 //
 // Private to the family; nothing here is a registry row or a public
 // export.
@@ -101,13 +101,14 @@ export default function createNotificationParts (ctx) {
     const containerLeaf = lowContrast ? 'notification_background_' + cellKind : 'notification_container';
     const outlineLeaf = 'notification_outline_' + cellKind;
     const wide = opts.fluid === true && opts.narrow !== true;
+    const fill = wide ? ctx.fillPresentation() : null;
     return React.createElement(View, {
       key: 'frame',
       role: Utils.isString(opts.role) ? opts.role : undefined,
       testID: opts.testID,
       style: [{
         alignItems: 'stretch',
-        alignSelf: wide ? 'stretch' : undefined,
+        alignSelf: fill !== null ? fill.alignSelf : undefined,
         backgroundColor: ctx.color(containerLeaf),
         borderRadius: ctx.metric(opts.owner, 'radius'),
         boxShadow: lowContrast ? 'inset 0px 0px 0px ' + ctx.metric(opts.owner, 'outlineWidth') + 'px ' + ctx.color(outlineLeaf) : undefined,
@@ -120,14 +121,12 @@ export default function createNotificationParts (ctx) {
         minHeight: ctx.metric(opts.owner, 'minHeight'),
         // Inline bands are `inline-size: 100%` held between upstream's 288
         // floor (`minWidth`) and the cell's cap (`width`); toast bands take
-        // the cell outright. From md the band stretches across its parent
-        // instead: a browser resolves the percentage of a parent sized from
-        // its content against that content, a native layout against the
-        // room the parent may take, so a percentage drew the band at its cap
-        // on a device; a stretched band is its parent's width where that is
-        // definite and its content's where the parent is sized from it,
-        // on both (native run 47012455723, the tablets)
-        width: opts.fluid === true ? (wide ? undefined : 100 + PCT) : opts.width
+        // the cell outright. From md the band takes the context's fill: on
+        // a native platform it stretches across its parent, as a percentage
+        // drew the band at its cap in a parent sized from its content
+        // (native run 47012455723, the tablets); the web keeps upstream's
+        // percentage, which also fills a row parent
+        width: opts.fluid === true ? (fill !== null ? fill.width : 100 + PCT) : opts.width
       }, opts.level !== undefined ? opts.level : null]
     }, children);
 

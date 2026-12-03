@@ -3698,11 +3698,11 @@
     {
       "id": "notification-band-percentage-wide",
       "file": "component/molecule/notification/notification-parts.js",
-      "find": "        width: opts.fluid === true ? (wide ? undefined : 100 + PCT) : opts.width",
+      "find": "        width: opts.fluid === true ? (fill !== null ? fill.width : 100 + PCT) : opts.width",
       "replace": "        width: opts.fluid === true ? 100 + PCT : opts.width",
       "runner": "node",
       "test": "callout.test.js",
-      "testName": "default: the band is fluid inside its width cell",
+      "testName": "ios: the band takes no percentage width and stretches, so a parent sized from its content takes the band's content width",
       "why": "a percentage band from md is drawn at its cap by a native layout in a parent sized from its content (native run 47012455723), and must fail the stretched band"
     },
     {

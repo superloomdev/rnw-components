@@ -123,10 +123,10 @@ export default function ActionableNotification (ctx) {
     ]);
 
     // The alertdialog trap wraps the band in its container ref; from md an
-    // inline band's wrapper stretches across its parent, as the band does
-    // (see the parts' `frame`)
-    const wide = inline && !narrow;
-    return React.createElement(ctx.ReactNative.View, { ref: trap.containerRef, tabIndex: -1, style: { outlineStyle: 'none', alignSelf: wide ? 'stretch' : 'flex-start', width: inline && !wide ? 100 + PCT : undefined } }, band);
+    // inline band's wrapper takes the context's fill, as the band does (see
+    // the parts' `frame`)
+    const fill = inline && !narrow ? ctx.fillPresentation() : { alignSelf: undefined, width: inline ? 100 + PCT : undefined };
+    return React.createElement(ctx.ReactNative.View, { ref: trap.containerRef, tabIndex: -1, style: { outlineStyle: 'none', alignSelf: Utils.isString(fill.alignSelf) ? fill.alignSelf : 'flex-start', width: fill.width } }, band);
 
   }
 

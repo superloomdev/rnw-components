@@ -82,14 +82,18 @@ file and the row is measured against the primary alone.
   the tablets at the 288 floor, wrapped (66, 84 or 102 high against 48).
   The engine model (`wip/0162-yoga/notification-fluid.mjs`) drew both:
   a percentage band at the cap, a zero-basis band at the floor. From md
-  the band therefore stretches across its parent with no percentage, keeps
-  one line, and its details grow and shrink from their content; the model
-  drew the content's width in the cell and the same band as before in a
-  definite parent, for a short and a long text, with and without the close
-  and an action (`long`, `inlineLong` draw the text that wraps at the cap).
-  ActionableNotification's wrapper stretches with it. The one difference
-  that stands: in a row parent the band is its content's width where
-  upstream's percentage would fill the row. Below md nothing changes.
+  the band therefore keeps one line and its details grow and shrink from
+  their content on every platform, as upstream's; on a native platform the
+  band also stretches across its parent with no percentage (its wrapper in
+  ActionableNotification with it). The model drew the content's width in
+  the cell and the same band as before in a definite parent, for a short
+  and a long text, with and without the close and an action (`long`,
+  `inlineLong` draw the text that wraps at the cap). The web keeps the
+  percentage: the fidelity page's body is a row (`display: inline-flex`),
+  where a stretched band drew its content's width against upstream's 736.
+  The one difference that stands, on a native platform only: in a row
+  parent the band is its content's width where upstream's percentage
+  would fill the row. Below md nothing changes.
 - **Callout's end space.** The upstream Callout always carries the
   no-close class (`Notification.js:664`), so its action keeps
   `margin-inline-end: $spacing-03` (`_actionable-notification.scss:458-461`).

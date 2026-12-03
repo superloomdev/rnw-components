@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 
 import * as factories from 'rnw-components/all';
 import SAMPLE from '../component/molecule/notification/sample.callout.js';
-import { TEMPLATES, buildNative, buildSystem } from './harness/system.js';
+import { Lib, TEMPLATES, buildNative, buildSystem } from './harness/system.js';
 import { React, cleanup, cssValue, render } from './harness/render.js';
 
 const TEMPLATE_NAMES = Object.keys(TEMPLATES).concat('shapes');
@@ -82,8 +82,7 @@ describe('Callout: every sample state under every template', function () {
       const Registry = buildSystem(template, factories);
       const rendered = await render(React.createElement(Registry.Callout, { actionButtonLabel: 'Go to page', title: 'Title' }));
       const container = rendered.firstElementChild;
-      assert.equal(container.style.width, '', 'from md the band takes no percentage width');
-      assert.equal(container.style.alignSelf, 'stretch', 'from md the band stretches across its parent, so a parent sized from its content takes the band\'s content width on a device too');
+      assert.equal(container.style.width, '100%', 'the band fills its container');
       assert.equal(container.style.maxWidth, t['control.notification_inline_width'] + 'px', 'capped at the inline width cell');
       await cleanup();
     });
@@ -150,12 +149,29 @@ describe('Callout: below md the details measure their text', function () {
       assert.equal(wideCap, '', 'from md the details have no cap');
       assert.equal(narrowBand.width, '100%', 'below md the band is a percentage of its parent, held at its floor');
       assert.equal(narrowBand.wrap, 'wrap', 'below md the band wraps');
-      assert.equal(wideBand.width, '', 'from md the band stretches instead of taking a percentage');
+      assert.equal(wideBand.width, '100%', 'from md the web band keeps upstream\'s percentage');
       assert.equal(wideBand.wrap, 'nowrap', 'from md the band keeps one line (`_inline-notification.scss:46-49`)');
       assert.equal(wideDetails.basis, 'auto', 'from md the details\' basis is their content, so the band\'s own width comes from its text');
       assert.equal(wideDetails.grow, '1', 'from md the details grow along the line');
       assert.equal(wideDetails.shrink, '1', 'from md the details shrink to the line, as upstream\'s');
     });
   }
+
+});
+
+
+describe('Callout: from md on a native platform the band stretches across its parent', function () {
+
+  test('ios: the band takes no percentage width and stretches, so a parent sized from its content takes the band\'s content width', async function () {
+    const lib = Object.assign({}, Lib, { ReactNative: Object.assign({}, Lib.ReactNative, { Platform: { OS: 'ios' } }) });
+    const Registry = buildSystem('default', factories, { lib: lib });
+    const rendered = await render(React.createElement(Registry.Callout, SAMPLE[0].props));
+    const container = rendered.firstElementChild;
+    const band = { width: container.style.width, alignSelf: container.style.alignSelf, wrap: container.style.flexWrap };
+    await cleanup();
+    assert.equal(band.width, '', 'a native layout resolves a percentage against the room a parent sized from its content may take, and drew the band at its cap');
+    assert.equal(band.alignSelf, 'stretch', 'the band stretches across its parent');
+    assert.equal(band.wrap, 'nowrap', 'from md the band keeps one line');
+  });
 
 });
