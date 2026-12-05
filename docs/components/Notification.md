@@ -73,6 +73,31 @@ file and the row is measured against the primary alone.
   and an action, and a wrapping details row dropped the long text under the
   icon, which is why the wrap goes. The toast keeps the grown block: its
   upstream details are a block (`_toast-notification.scss:237-240`).
+- **From md on a device: the band's width.** Upstream's inline band is
+  `inline-size: 100%` between its floor and its cap, one line from md, its
+  details `flex-grow: 1` at their content
+  (`_inline-notification.scss:26-49,277-281`,
+  `_actionable-notification.scss:33-50,324-328`). In a parent sized from
+  its content (the walker's cell) the browser resolves the percentage
+  against that content and draws the band its text's width, `error` 368;
+  a native layout resolves it against the room the parent may take, and
+  sizes the band from its items' bases, so details growing from a zero
+  basis gave it none: native run 47012455723 drew all 20 inline cells of
+  the tablets at the 288 floor, wrapped (66, 84 or 102 high against 48).
+  The engine model (`wip/0162-yoga/notification-fluid.mjs`) drew both:
+  a percentage band at the cap, a zero-basis band at the floor. From md
+  the band therefore keeps one line and its details grow and shrink from
+  their content on every platform, as upstream's; on a native platform the
+  band also stretches across its parent with no percentage (its wrapper in
+  ActionableNotification with it). The model drew the content's width in
+  the cell and the same band as before in a definite parent, for a short
+  and a long text, with and without the close and an action (`long`,
+  `inlineLong` draw the text that wraps at the cap). The web keeps the
+  percentage: the fidelity page's body is a row (`display: inline-flex`),
+  where a stretched band drew its content's width against upstream's 736.
+  The one difference that stands, on a native platform only: in a row
+  parent the band is its content's width where upstream's percentage
+  would fill the row. Below md nothing changes.
 - **Callout's end space.** The upstream Callout always carries the
   no-close class (`Notification.js:664`), so its action keeps
   `margin-inline-end: $spacing-03` (`_actionable-notification.scss:458-461`).
@@ -196,6 +221,7 @@ ActionableNotification is a status notification carrying an action: the `inline`
 | noClose | `{"actionButtonLabel":"Retry","hideCloseButton":true,"inline":true,"kind":"error","subtitle":"The notification body.","title":"Notification title."}` |
 | toastNoClose | `{"actionButtonLabel":"Retry","caption":"The caption text.","hideCloseButton":true,"kind":"error","subtitle":"The notification body.","title":"Notification title."}` |
 | inlineShort | `{"actionButtonLabel":"Undo","inline":true,"kind":"success","title":"Saved."}` |
+| inlineLong | `{"actionButtonLabel":"Retry","inline":true,"kind":"error","subtitle":"Scheduled maintenance pauses every sync for about two hours tonight, so finish your work in progress and close each open document before it starts.","title":"Notification title."}` |
 
 ## Callout
 
@@ -320,6 +346,7 @@ InlineNotification is the status band that sits in the page flow: a marker and k
 | noClose | `{"hideCloseButton":true,"kind":"info","subtitle":"The notification body.","title":"Notification title."}` |
 | infoSquare | `{"kind":"info-square","subtitle":"The notification body.","title":"Notification title."}` |
 | warningAlt | `{"kind":"warning-alt","subtitle":"The notification body.","title":"Notification title."}` |
+| long | `{"kind":"info","subtitle":"Scheduled maintenance pauses every sync for about two hours tonight, so finish your work in progress and close each open document before it starts.","title":"Notification title."}` |
 
 ## NotificationActionButton
 

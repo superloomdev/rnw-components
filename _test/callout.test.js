@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 
 import * as factories from 'rnw-components/all';
 import SAMPLE from '../component/molecule/notification/sample.callout.js';
-import { TEMPLATES, buildNative, buildSystem } from './harness/system.js';
+import { Lib, TEMPLATES, buildNative, buildSystem } from './harness/system.js';
 import { React, cleanup, cssValue, render } from './harness/render.js';
 
 const TEMPLATE_NAMES = Object.keys(TEMPLATES).concat('shapes');
@@ -104,9 +104,11 @@ describe('Callout: below md the details measure their text', function () {
       let narrowDetailsShrink = null;
       let narrowDetailsCap = null;
       let narrowGrow = null;
+      let narrowBand = null;
       await inWindow(t['breakpoint.md'] - 1, async function () {
         const rendered = await render(React.createElement(Registry.Callout, props));
         const details = rendered.firstElementChild.children[0];
+        narrowBand = { width: rendered.firstElementChild.style.width, wrap: rendered.firstElementChild.style.flexWrap };
         narrowDetailsBasis = details.style.flexBasis;
         narrowDetailsWrap = details.style.flexWrap;
         narrowDetailsGrow = details.style.flexGrow;
@@ -120,9 +122,13 @@ describe('Callout: below md the details measure their text', function () {
       let wideGrow = null;
       let wideCap = null;
       let wideDetailsWrap = null;
+      let wideDetails = null;
+      let wideBand = null;
       await inWindow(t['breakpoint.md'], async function () {
         const rendered = await render(React.createElement(Registry.Callout, props));
         const details = rendered.firstElementChild.children[0];
+        wideDetails = { basis: details.style.flexBasis, grow: details.style.flexGrow, shrink: details.style.flexShrink };
+        wideBand = { width: rendered.firstElementChild.style.width, wrap: rendered.firstElementChild.style.flexWrap };
         wideBasis = details.children[1].style.flexBasis;
         wideGrow = details.children[1].style.flexGrow;
         wideCap = details.style.maxWidth;
@@ -141,7 +147,31 @@ describe('Callout: below md the details measure their text', function () {
       assert.equal(wideGrow, '0', 'from md the text block does not grow');
       assert.equal(wideDetailsWrap, 'nowrap', 'from md the details do not wrap: a long text shrinks beside the glyph, never under it');
       assert.equal(wideCap, '', 'from md the details have no cap');
+      assert.equal(narrowBand.width, '100%', 'below md the band is a percentage of its parent, held at its floor');
+      assert.equal(narrowBand.wrap, 'wrap', 'below md the band wraps');
+      assert.equal(wideBand.width, '100%', 'from md the web band keeps upstream\'s percentage');
+      assert.equal(wideBand.wrap, 'nowrap', 'from md the band keeps one line (`_inline-notification.scss:46-49`)');
+      assert.equal(wideDetails.basis, 'auto', 'from md the details\' basis is their content, so the band\'s own width comes from its text');
+      assert.equal(wideDetails.grow, '1', 'from md the details grow along the line');
+      assert.equal(wideDetails.shrink, '1', 'from md the details shrink to the line, as upstream\'s');
     });
   }
+
+});
+
+
+describe('Callout: from md on a native platform the band stretches across its parent', function () {
+
+  test('ios: the band takes no percentage width and stretches, so a parent sized from its content takes the band\'s content width', async function () {
+    const lib = Object.assign({}, Lib, { ReactNative: Object.assign({}, Lib.ReactNative, { Platform: { OS: 'ios' } }) });
+    const Registry = buildSystem('default', factories, { lib: lib });
+    const rendered = await render(React.createElement(Registry.Callout, SAMPLE[0].props));
+    const container = rendered.firstElementChild;
+    const band = { width: container.style.width, alignSelf: container.style.alignSelf, wrap: container.style.flexWrap };
+    await cleanup();
+    assert.equal(band.width, '', 'a native layout resolves a percentage against the room a parent sized from its content may take, and drew the band at its cap');
+    assert.equal(band.alignSelf, 'stretch', 'the band stretches across its parent');
+    assert.equal(band.wrap, 'nowrap', 'from md the band keeps one line');
+  });
 
 });

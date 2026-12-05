@@ -1,10 +1,11 @@
-// Tearsheet row tests: the action height cell, the passive close button
-// and the one-host stack.
+// Tearsheet row tests: the action height cell, the passive close button,
+// the one-host stack and the enter motion.
 import { afterEach, describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import * as factories from 'rnw-components/all';
-import { buildSystem } from './harness/system.js';
+import { buildNative, buildSystem } from './harness/system.js';
 import { act } from 'react';
+import { AccessibilityInfo } from 'react-native-web';
 import { React, cleanup, render } from './harness/render.js';
 afterEach(cleanup);
 
@@ -109,6 +110,41 @@ describe('Tearsheet: the one-host stack', function () {
       React.createElement(Registry.Tearsheet, { open: true, title: 'Four', children: 'd' })));
     const containers = container.querySelectorAll('[data-part="container"]');
     assert.ok(containers.length <= 3, 'a fourth hosted tearsheet renders nothing, got ' + containers.length);
+  });
+
+});
+
+describe('Tearsheet: the enter motion', function () {
+
+  // The reduced-motion hook reads `AccessibilityInfo`, a singleton whose
+  // jsdom answer is always "reduced": stub the level under test
+  const REAL_IS_REDUCED = AccessibilityInfo.isReduceMotionEnabled;
+  function stubReducedMotion (value) {
+    AccessibilityInfo.isReduceMotionEnabled = function () {
+      return Promise.resolve(value);
+    };
+  }
+  afterEach(function () {
+    AccessibilityInfo.isReduceMotionEnabled = REAL_IS_REDUCED;
+  });
+
+  test('the container enters over the transform and rests at 0', async function () {
+    stubReducedMotion(false);
+    const t = buildNative('default').tokens;
+    const Registry = buildSystem('default', factories);
+    const container = await render(React.createElement(Registry.Tearsheet, { open: true, title: 'Title', children: 'Main content' }));
+    const box = container.querySelector('[data-part="container"]');
+    assert.equal(t['control.tearsheet_enter_offset'] > 0, true, 'the tearsheet enters from an offset');
+    assert.equal(box.style.transitionProperty, 'transform');
+    assert.equal(box.style.transform, 'translateY(0px)');
+  });
+
+  test('under reduced motion the container rests with no transform', async function () {
+    stubReducedMotion(true);
+    const Registry = buildSystem('default', factories);
+    const container = await render(React.createElement(Registry.Tearsheet, { open: true, title: 'Title', children: 'Main content' }));
+    const box = container.querySelector('[data-part="container"]');
+    assert.equal(box.style.transform.indexOf('translateY') === -1, true, 'no enter transform');
   });
 
 });

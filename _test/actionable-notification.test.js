@@ -74,7 +74,9 @@ describe('ActionableNotification: every sample state under every template', func
         assert.equal(band !== null, true);
         assert.equal(band.getAttribute('role'), 'alertdialog');
         if (inline) {
-          assert.equal(band.style.width, '100%');
+          assert.equal(band.style.width, '100%', 'on the web the inline band is a percentage of its wrapper');
+          assert.equal(band.style.flexWrap, 'nowrap', 'from md the inline band keeps one line');
+          assert.equal(band.parentElement.style.alignSelf, 'flex-start', 'on the web the inline band\'s wrapper does not stretch');
           assert.equal(band.style.maxWidth, t['control.notification_inline_width'] + 'px');
         } else {
           assert.equal(band.style.width, t['control.notification_width'] + 'px');

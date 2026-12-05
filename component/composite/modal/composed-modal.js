@@ -124,7 +124,7 @@ export default function ComposedModal (ctx) {
     // The enter motion: from `enterOffset` above to rest; reduced motion
     // draws it at rest
     const entered = React.useState(false);
-    const reduced = useReducedMotion();
+    const reduced = useReducedMotion().state.reducedMotion;
     React.useEffect(function () {
       if (open && !entered[0]) {
         entered[1](true);

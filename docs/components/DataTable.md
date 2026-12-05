@@ -66,7 +66,7 @@ perceptual gate's.
 | Toolbar menu (`action:160-290`) | closed (hover, focus) / open | TableToolbarMenu `default` / `open` |
 | Batch summary (`TableBatchActions.js`) | one item / n items / with select all | TableBatchActions `one` / `default` / `selectAll` |
 | Cancel rule (`action:421-449`) | shown / hidden under the pointer on the cancel or the action before it | TableBatchAction `default` / its `cancel` and `lastAction` hover |
-| Skeleton (`DataTableSkeleton.js`) | header and toolbar / bare / head labels / zebra / one row / small | DataTableSkeleton `default` / `bare` / `headers` / `zebra` / `one` / `sm` |
+| Skeleton (`DataTableSkeleton.js`) | header and toolbar / bare / head labels (three, in three columns, clear of the 262 room by 12.41) / zebra / one row / small | DataTableSkeleton `default` / `bare` / `headers` / `zebra` / `one` / `sm` |
 
 The description's 50ch cap holds only in a window from md to below lg (`_data-table.scss:114-116`), which neither the
 fidelity window (1280) nor the narrow set (375) opens: the reference's `medium` set draws it, both pages in an 800
@@ -243,7 +243,7 @@ DataTableSkeleton is the data table's loading placeholder: header and toolbar ba
 | State | Props |
 |---|---|
 | default | `{}` |
-| headers | `{"headers":[{"header":"Name"},{"header":"Protocol"},{"header":"Port"},{"header":"Rule"},{"header":"Status"}]}` |
+| headers | `{"columnCount":3,"headers":[{"header":"Name"},{"header":"Port"},{"header":"Status"}]}` |
 | bare | `{"showHeader":false,"showToolbar":false}` |
 | zebra | `{"zebra":true,"showHeader":false,"showToolbar":false}` |
 | one | `{"columnCount":3,"rowCount":1,"showHeader":false,"showToolbar":false}` |

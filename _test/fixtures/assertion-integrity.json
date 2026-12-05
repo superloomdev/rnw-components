@@ -716,6 +716,16 @@
       "why": "a listed exception whose token no longer draws below the minimum is stale and must fail, so the list can only shrink"
     },
     {
+      "id": "structural-contrast-exception-scoped",
+      "file": "_test/fixtures/contrast-exceptions.json",
+      "find": "      \"component\": \"ActionSheet\",",
+      "replace": "      \"component\": \"UiPanel\",",
+      "runner": "pw",
+      "test": "structural.spec.js",
+      "testName": "every drawn text run meets the contrast minimum against its backdrop",
+      "why": "a scoped exception exempts its own component only; named for another row, ActionSheet's danger label in carbon is under the minimum again and must fail"
+    },
+    {
       "id": "structural-disabled-distinct",
       "file": "component/context.js",
       "find": "    const phase = !live ? 'disabled'",
@@ -3678,12 +3688,32 @@
     {
       "id": "notification-details-shrink-narrow",
       "file": "component/molecule/notification/notification-parts.js",
-      "find": "        flexGrow: 1,\n        flexShrink: 0,",
+      "find": "        flexGrow: 1,\n        flexShrink: wide ? 1 : 0,",
       "replace": "        flexGrow: 1,\n        flexShrink: 1,",
       "runner": "node",
       "test": "callout.test.js",
       "testName": "default: below md the details measure their text, grow along their line and never shrink; the text block is its content in every band",
       "why": "details that grow and shrink below md keep the action on their line in a native wrapping row"
+    },
+    {
+      "id": "notification-band-percentage-wide",
+      "file": "component/molecule/notification/notification-parts.js",
+      "find": "        width: opts.fluid === true ? (fill !== null ? fill.width : 100 + PCT) : opts.width",
+      "replace": "        width: opts.fluid === true ? 100 + PCT : opts.width",
+      "runner": "node",
+      "test": "callout.test.js",
+      "testName": "ios: the band takes no percentage width and stretches, so a parent sized from its content takes the band's content width",
+      "why": "a percentage band from md is drawn at its cap by a native layout in a parent sized from its content (native run 47012455723), and must fail the stretched band"
+    },
+    {
+      "id": "notification-details-basis-zero-wide",
+      "file": "component/molecule/notification/notification-parts.js",
+      "find": "        flexBasis: opts.narrow === true || wide ? 'auto' : 0,",
+      "replace": "        flexBasis: opts.narrow === true ? 'auto' : 0,",
+      "runner": "node",
+      "test": "callout.test.js",
+      "testName": "default: below md the details measure their text, grow along their line and never shrink; the text block is its content in every band",
+      "why": "details growing from a zero basis from md give the band no width from its text, so a native layout draws it at its 288 floor (native run 47012455723)"
     },
     {
       "id": "notification-details-cap-narrow",
@@ -3718,8 +3748,8 @@
     {
       "id": "notification-details-no-grow-narrow",
       "file": "component/molecule/notification/notification-parts.js",
-      "find": "        flexGrow: 1,\n        flexShrink: 0,",
-      "replace": "        flexGrow: opts.narrow === true ? 0 : 1,\n        flexShrink: opts.narrow === true ? 1 : 0,",
+      "find": "        flexGrow: 1,\n        flexShrink: wide ? 1 : 0,",
+      "replace": "        flexGrow: opts.narrow === true ? 0 : 1,\n        flexShrink: opts.narrow === true || wide ? 1 : 0,",
       "runner": "pw",
       "test": "fidelity.spec.js",
       "testName": "ActionableNotification / narrow / light: matches the reference in every state",
@@ -5454,6 +5484,226 @@
       "test": "data-table-focus.test.js",
       "testName": "carbon / TableExpandRow: every focusable part",
       "why": "a ring mounted only on focus is new content to a host's focus check, which then reads that focus draws nothing"
+    },
+    {
+      "id": "bottom-navigation-bar-indicator",
+      "file": "component/composite/mobile/bottom-navigation-bar.js",
+      "find": "    let rule = active ? 'bottom_navigation_bar_indicator' : 'bottom_navigation_bar_container';",
+      "replace": "    let rule = 'bottom_navigation_bar_container';",
+      "runner": "node",
+      "test": "bottom-navigation-bar.test.js",
+      "testName": "carbon / default: the bar comes from the theme",
+      "why": "the active tab draws its top rule in the indicator color (BottomNavigationBar/index.tsx:66-68)"
+    },
+    {
+      "id": "bottom-navigation-bar-text-scale",
+      "file": "component/composite/mobile/bottom-navigation-bar.js",
+      "find": "    const showLabel = !(Utils.isNumber(scale) && scale > 1);",
+      "replace": "    const showLabel = true;",
+      "runner": "node",
+      "test": "bottom-navigation-bar.test.js",
+      "testName": "under a host text scale above 1 the labels give way to the glyphs",
+      "why": "under a host text scale above 1 the upstream draws the glyphs alone (BottomNavigationBar/index.tsx:84, fontScalingActive)"
+    },
+    {
+      "id": "navigation-list-item-seat-top-reverse",
+      "file": "component/composite/mobile/navigation-list-item.js",
+      "find": "    const seatTop = reversed ? metric('seatTopReverse') : metric('paddingBlock');",
+      "replace": "    const seatTop = metric('paddingBlock');",
+      "runner": "node",
+      "test": "navigation-list-item.test.js",
+      "testName": "carbon / reverseSubText: the item comes from the theme",
+      "why": "a second line above the text moves the seats down to it (NavigationListItem/index.tsx:87)"
+    },
+    {
+      "id": "navigation-list-last-rule",
+      "file": "component/composite/mobile/navigation-list.js",
+      "find": "lastItem: index === items.length - 1",
+      "replace": "lastItem: false",
+      "runner": "node",
+      "test": "navigation-list.test.js",
+      "testName": "carbon / default: the items in order, the last without its rule",
+      "why": "the list's last item draws no rule under it (NavigationListItem/index.tsx:235-237)"
+    },
+    {
+      "id": "navigation-list-item-focus-on-press",
+      "file": "component/composite/mobile/navigation-list-item.js",
+      "find": "        outlineStyle: state.focusVisible === true ? 'solid' : 'none',",
+      "replace": "        outlineStyle: state.focused === true ? 'solid' : 'none',",
+      "runner": "node",
+      "test": "navigation-list-item.test.js",
+      "testName": "keyboard focus draws the ring; the focus a pointer press brings does not",
+      "why": "a ring drawn on the focus a press brings puts it over the pressed state the upstream draws with its fill alone"
+    },
+    {
+      "id": "mobile-bar-height-scaled",
+      "file": "component/composite/mobile/mobile-parts.js",
+      "find": "    return { minHeight: height };",
+      "replace": "    return { height: height };",
+      "runner": "node",
+      "test": "bottom-toolbar.test.js",
+      "testName": "under a host text scale above 1 the height is a minimum",
+      "why": "a scaled text action overflows a fixed toolbar height; the bar grows from it under a host text scale"
+    },
+    {
+      "id": "top-navigation-bar-seat-single",
+      "file": "component/composite/mobile/top-navigation-bar.js",
+      "find": "        seatWidth = metric('seatWidthSingle');",
+      "replace": "        seatWidth = metric('seatWidth');",
+      "runner": "node",
+      "test": "top-navigation-bar.test.js",
+      "testName": "carbon / items: the bar comes from the theme",
+      "why": "one action a side takes the single seat width (TopNavigationBar/index.tsx:171-173)"
+    },
+    {
+      "id": "top-navigation-bar-header-mode",
+      "file": "component/composite/mobile/top-navigation-bar.js",
+      "find": "    const headerMode = props.headerMode === true;",
+      "replace": "    const headerMode = false;",
+      "runner": "node",
+      "test": "top-navigation-bar.test.js",
+      "testName": "carbon / headerMode: the bar comes from the theme",
+      "why": "headerMode draws the title as the page's heading under the row, not in its middle (:157-158,210)"
+    },
+    {
+      "id": "bottom-toolbar-alignment",
+      "file": "component/composite/mobile/mobile-parts.js",
+      "find": "  if (align === 'left') {\n    return { marginEnd: 'auto' };",
+      "replace": "  if (align === 'left') {\n    return { marginEnd: 'auto', marginStart: 'auto' };",
+      "runner": "node",
+      "test": "bottom-toolbar.test.js",
+      "testName": "carbon / text: the toolbar comes from the theme",
+      "why": "an item aligned left keeps to the start of its space (BottomToolbar/index.tsx:59-71)"
+    },
+    {
+      "id": "bottom-toolbar-primary-action-position",
+      "file": "component/composite/mobile/bottom-toolbar-primary-action.js",
+      "find": "      content = [action, group(props.rightItems, 'end')];",
+      "replace": "      content = [group(props.rightItems, 'end'), action];",
+      "runner": "node",
+      "test": "bottom-toolbar-primary-action.test.js",
+      "testName": "carbon / left: the bar and its action come from the theme",
+      "why": "the left position draws the action first, then the end items (BottomToolbarPrimaryAction/index.tsx:131-156)"
+    },
+    {
+      "id": "ui-panel-item-open-indicator",
+      "file": "component/composite/mobile/ui-panel-item.js",
+      "find": "    }, open ? React.createElement(View, {",
+      "replace": "    }, false ? React.createElement(View, {",
+      "runner": "node",
+      "test": "ui-panel-item.test.js",
+      "testName": "carbon / open: the item comes from the theme",
+      "why": "an open item draws its start indicator (UiPanelItem/index.tsx:116-123,201)"
+    },
+    {
+      "id": "ui-panel-item-nested-start",
+      "file": "component/composite/mobile/ui-panel-item.js",
+      "find": "        paddingStart: Utils.isString(item.leftIcon) ? metric('nestedPaddingIcon') : metric('nestedPadding'),",
+      "replace": "        paddingStart: metric('nestedPadding'),",
+      "runner": "node",
+      "test": "ui-panel-item.test.js",
+      "testName": "carbon / open: the item comes from the theme",
+      "why": "a nested item with a start glyph starts at 24, one without at 72 (UiPanelItem/index.tsx:160)"
+    },
+    {
+      "id": "ui-panel-hidden-items",
+      "file": "component/composite/mobile/ui-panel.js",
+      "find": "      return item.hidden !== true;",
+      "replace": "      return true;",
+      "runner": "node",
+      "test": "ui-panel.test.js",
+      "testName": "carbon / default: the panel comes from the theme",
+      "why": "a hidden item is left out of the panel (UiPanel/index.tsx:130)"
+    },
+    {
+      "id": "action-sheet-divider-last",
+      "file": "component/composite/mobile/action-sheet.web.js",
+      "find": "    const divider = !props.cancel && item.divider === true && !props.last;",
+      "replace": "    const divider = !props.cancel && item.divider === true;",
+      "runner": "node",
+      "test": "action-sheet.test.js",
+      "testName": "carbon / lastDivider: the sheet comes from the theme",
+      "why": "a divider option draws its rule except on the last option (ActionSheet/index.tsx:234-237)"
+    },
+    {
+      "id": "action-sheet-full-bleed",
+      "file": "component/composite/mobile/action-sheet.web.js",
+      "find": "    const inset = props.fullBleed === true ? 0 : metric('inset');",
+      "replace": "    const inset = metric('inset');",
+      "runner": "node",
+      "test": "action-sheet.test.js",
+      "testName": "carbon / fullBleed: the sheet comes from the theme",
+      "why": "a full-bleed sheet draws to the layer's edges (ActionSheet/index.tsx:75)"
+    },
+    {
+      "id": "mobile-link-pressed-fade",
+      "file": "component/composite/mobile/mobile-parts.js",
+      "find": "    const opacity = state.pressed === true && !disabled ? ctx.metric(props.owner, 'linkPressedOpacity') : undefined;",
+      "replace": "    const opacity = undefined;",
+      "runner": "node",
+      "test": "bottom-toolbar.test.js",
+      "testName": "a pressed text action fades to the link opacity; released or disabled, it does not",
+      "why": "the bars' links fade to 0.8 while pressed (helpers/index.tsx:67-76, Link/index.tsx:110)"
+    },
+    {
+      "id": "ui-panel-fade-opacity",
+      "file": "component/composite/mobile/ui-panel.js",
+      "find": "        opacity: fading ? 0 : 1,",
+      "replace": "        opacity: 0,",
+      "runner": "node",
+      "test": "ui-panel.test.js",
+      "testName": "the layer fades its opacity in over motion.ui_panel_fade and rests shown",
+      "why": "the panel's layer fades in to rest shown (UiPanel/index.tsx:78-85)"
+    },
+    {
+      "id": "ui-panel-fade-duration",
+      "file": "component/composite/mobile/ui-panel.js",
+      "find": "        transitionDuration: reduced ? undefined : String(ctx.token('motion.ui_panel_fade')) + 'ms',",
+      "replace": "        transitionDuration: reduced ? undefined : String(ctx.token('motion.duration_fast_02')) + 'ms',",
+      "runner": "node",
+      "test": "ui-panel.test.js",
+      "testName": "the layer fades its opacity in over motion.ui_panel_fade and rests shown",
+      "why": "the fade takes 100 ms, which no other motion cell carries (UiPanel/index.tsx:78-92)"
+    },
+    {
+      "id": "composed-modal-enter-motion",
+      "file": "component/composite/modal/composed-modal.js",
+      "find": "    const reduced = useReducedMotion().state.reducedMotion;",
+      "replace": "    const reduced = useReducedMotion();",
+      "runner": "node",
+      "test": "composed-modal.test.js",
+      "testName": "the container enters over the transform and rests at 0",
+      "why": "the hook answers an object, which is always truthy: read as a Boolean the enter motion is never drawn (modal/_modal.scss:567-573)"
+    },
+    {
+      "id": "tearsheet-enter-motion",
+      "file": "component/composite/tearsheet/tearsheet.js",
+      "find": "    const reduced = useReducedMotion().state.reducedMotion;",
+      "replace": "    const reduced = useReducedMotion();",
+      "runner": "node",
+      "test": "tearsheet.test.js",
+      "testName": "the container enters over the transform and rests at 0",
+      "why": "the hook answers an object, which is always truthy: read as a Boolean the enter motion is never drawn (Tearsheet/_tearsheet.scss:34,44,62)"
+    },
+    {
+      "id": "action-sheet-system-widget",
+      "file": "component/composite/mobile/action-sheet.native.js",
+      "find": "    const system = ctx.enum('anatomy.action_sheet_widget') === 'system';",
+      "replace": "    const system = false;",
+      "runner": "node",
+      "test": "action-sheet.test.js",
+      "testName": "the host adapter takes the shown options, the cancel and danger indexes, and nothing is drawn",
+      "why": "on iOS the system sheet is the sheet where the theme hands it over (ActionSheet/index.tsx:177-179)"
+    },
+    {
+      "id": "action-sheet-destructive-index",
+      "file": "component/composite/mobile/action-sheet.native.js",
+      "find": "      destructiveButtonIndex: danger > -1 ? danger : undefined,",
+      "replace": "      destructiveButtonIndex: undefined,",
+      "runner": "node",
+      "test": "action-sheet.test.js",
+      "testName": "the host adapter takes the shown options, the cancel and danger indexes, and nothing is drawn",
+      "why": "the system sheet marks the first danger option destructive (ActionSheet/index.tsx:153-158)"
     }
   ]
 }

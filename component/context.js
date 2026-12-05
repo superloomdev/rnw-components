@@ -715,6 +715,28 @@ export default function createContext (Lib, config, built, breakpoint, platform,
 
 
   /********************************************************************
+  A box that fills its parent's width as a CSS `width: 100%` does. The web
+  keeps the percentage. A native layout resolves a percentage of a parent
+  sized from its content against the room that parent may take, not
+  against the content, so a native box stretches across its parent
+  instead: its parent's width where that is definite, its content's where
+  the parent is sized from it. In a row parent the native box is its
+  content's width.
+
+  @return {Object} - { alignSelf, width }: on the web { undefined, '100%' },
+                     on a native platform { 'stretch', undefined }
+  *********************************************************************/
+  function fillPresentation () {
+
+    // Return the platform's fill
+    return platform.isNative
+      ? { alignSelf: 'stretch', width: undefined }
+      : { alignSelf: undefined, width: '100%' };
+
+  }
+
+
+  /********************************************************************
   The list presentation the theme chose: the container and item cells of an
   option or menu list. The container carries the list's fill, corner, block
   padding and shadow; an item is a height, a fill for its state (`hover`,
@@ -1093,6 +1115,7 @@ export default function createContext (Lib, config, built, breakpoint, platform,
     diagnostic: diagnostic,
     enum: enumValue,
     fieldPresentation: fieldPresentation,
+    fillPresentation: fillPresentation,
     focusRing: focusRing,
     listPresentation: listPresentation,
     icon: icon,

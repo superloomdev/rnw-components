@@ -70,7 +70,11 @@ describe('InlineNotification: every sample state under every template', function
         const container = parts.container;
         assert.equal(container !== null, true);
         assert.equal(container.getAttribute('role'), 'status');
-        assert.equal(container.style.width, '100%');
+        // From md (the test window is wider) the web band keeps upstream's
+        // percentage on one line
+        assert.equal(container.style.width, '100%', 'on the web the band is a percentage of its parent');
+        assert.equal(container.style.alignSelf, '', 'on the web the band does not stretch');
+        assert.equal(container.style.flexWrap, 'nowrap', 'from md the band keeps one line');
         assert.equal(container.style.maxWidth, t['control.notification_inline_width'] + 'px');
         assert.equal(container.style.minHeight, t['control.notification_min_height'] + 'px');
         assert.equal(container.style.borderLeftWidth, t['control.notification_marker_width'] + 'px');

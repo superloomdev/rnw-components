@@ -53,6 +53,11 @@ const FACES = [
   ['IBM Plex Sans', 700, '/fonts/plex-sans/complete/woff2/IBMPlexSans-Bold.woff2'],
   ['IBM Plex Mono', 400, '/fonts/plex-mono/complete/woff2/IBMPlexMono-Regular.woff2'],
   ['IBM Plex Mono', 600, '/fonts/plex-mono/complete/woff2/IBMPlexMono-SemiBold.woff2'],
+  // The mobile upstream names each weight as its own family, as native font files do (`harness/serve.js`)
+  ['IBMPlexSans-Light', 300, '/fonts/plex-sans/complete/woff2/IBMPlexSans-Light.woff2'],
+  ['IBMPlexSans-Regular', 400, '/fonts/plex-sans/complete/woff2/IBMPlexSans-Regular.woff2'],
+  ['IBMPlexSans-SemiBold', 600, '/fonts/plex-sans/complete/woff2/IBMPlexSans-SemiBold.woff2'],
+  ['IBMPlexMono', 400, '/fonts/plex-mono/complete/woff2/IBMPlexMono-Regular.woff2'],
   ['Roboto', 400, '/fonts/roboto/roboto-latin-400-normal.woff2'],
   ['Roboto', 500, '/fonts/roboto/roboto-latin-500-normal.woff2'],
   ['Roboto', 700, '/fonts/roboto/roboto-latin-700-normal.woff2']
@@ -90,6 +95,11 @@ mount's `prepare(body, props)` for one cell.
 
 @return {String} - Entry source
 *********************************************************************/
+// The mobile upstream for a `parse-rn` mount (`upstream.native`): one
+// module for this page and the reference page (`harness/native-upstream.js`)
+const NATIVE_IMPORTS = 'import NATIVE from ' + JSON.stringify(join(TEST, 'harness', 'native-upstream.js')) + ';';
+
+
 function probeEntry (rows) {
 
   const imports = rows.map(function (row) {
@@ -105,6 +115,7 @@ import * as IbmProducts from '@carbon/ibm-products';
 import * as UpstreamIcons from '@carbon/icons-react';
 import { bodyCompact01, bodyCompact02, fontFamilies } from '@carbon/type';
 import ICONS from ${JSON.stringify(join(REPO, 'data', 'icons.json'))};
+${NATIVE_IMPORTS}
 ${imports}
 const MOUNTS = {
 ${mounts}
@@ -126,7 +137,7 @@ function fixtureTextStyle (name) {
     lineHeight: set.lineHeight
   };
 }
-const upstream = Object.assign({}, WebUpstream, { ibm: IbmProducts, Card: IbmProducts.ProductiveCard, EmptyState: IbmProducts.EmptyState, PageHeader: IbmProducts.PageHeader, icon: icon, fixtureTextStyle: fixtureTextStyle });
+const upstream = Object.assign({}, WebUpstream, { ibm: IbmProducts, Card: IbmProducts.ProductiveCard, EmptyState: IbmProducts.EmptyState, PageHeader: IbmProducts.PageHeader, icon: icon, fixtureTextStyle: fixtureTextStyle, native: NATIVE });
 window.prepareProbe = function (row, state) {
   const mount = MOUNTS[row];
   if (mount === undefined || typeof mount.prepare !== 'function') {
@@ -713,7 +724,10 @@ async function main () {
     outfile: join(HERE, 'probe-bundle.js'),
     platform: 'browser',
     alias: {
-      'react-native': 'react-native-web',
+      // The mobile upstream's colors read two theme files the installed theme package no longer ships (`bundle:raw`)
+      '@carbon/themes/src/g10.js': join(TEST, 'harness', 'upstream-theme-g10.cjs'),
+      '@carbon/themes/src/g100.js': join(TEST, 'harness', 'upstream-theme-g100.cjs'),
+      'react-native': join(TEST, 'harness', 'react-native-upstream-shim.js'),
       'node:module': './harness/node-module-stub.js',
       '@react-native/assets-registry/registry': 'react-native-web/dist/modules/AssetRegistry/index.js'
     },
@@ -729,6 +743,15 @@ async function main () {
   const browser = await chromium.launch();
   // The gate's own width (`playwright.config.js:22`): modal and notification widths are breakpoint rules
   const page = await browser.newPage({ viewport: { width: VIEWPORT === null ? 1280 : VIEWPORT, height: 2400 } });
+  // A mount that throws or logs an error is reported, not left to time out the page
+  page.on('pageerror', function (error) {
+    process.stderr.write('PAGE ERROR ' + String(error && error.message || error) + '\n');
+  });
+  page.on('console', function (message) {
+    if (message.type() === 'error') {
+      process.stderr.write('CONSOLE ERROR ' + message.text().split('\n')[0] + '\n');
+    }
+  });
   const mounts = {};
   for (const row of ROWS) {
     mounts[row] = (await import(join(RECIPES, 'probe', row + '.mount.js'))).default;

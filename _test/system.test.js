@@ -228,6 +228,23 @@ describe('context: icon', function () {
 });
 
 
+describe('context: fillPresentation', function () {
+
+  test('web keeps the percentage; ios and android stretch with no width', function () {
+    const web = buildSystem('default', { Probe: Probe }).Probe.ctx.fillPresentation();
+    assert.equal(web.width, '100%');
+    assert.equal(web.alignSelf, undefined);
+    for (const os of ['ios', 'android']) {
+      const lib = Object.assign({}, Lib, { ReactNative: Object.assign({}, Lib.ReactNative, { Platform: { OS: os } }) });
+      const native = buildSystem('default', { Probe: Probe }, { lib: lib }).Probe.ctx.fillPresentation();
+      assert.equal(native.width, undefined, os + ': a native percentage resolves against the room, not the content');
+      assert.equal(native.alignSelf, 'stretch', os + ': the box stretches across its parent');
+    }
+  });
+
+});
+
+
 describe('context: textPresentation', function () {
 
   const NativeLib = function (os, roundToNearestPixel) {

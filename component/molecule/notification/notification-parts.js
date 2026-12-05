@@ -20,6 +20,10 @@
 // shrinking under a cap of the line's width (see `details`)
 // (`_inline-notification.scss:26-55,272-319,400-413`,
 // `_actionable-notification.scss:44-58,327-337,605-627`; plan 0162 E13).
+// From md an inline band does not wrap and its details grow and shrink
+// from their content (`_inline-notification.scss:46-49,277-281`); on a
+// native platform the band stretches across its parent instead of taking
+// a percentage of it (see `frame`).
 //
 // Private to the family; nothing here is a registry row or a public
 // export.
@@ -80,7 +84,9 @@ export default function createNotificationParts (ctx) {
 
   /********************************************************************
   The container: the marker, the fill and (under lowContrast) the kind
-  outline, in a wrapping row at the owner's width.
+  outline, in a row at the owner's width. A toast band and an inline band
+  below md wrap; from md an inline band keeps one line, as upstream's
+  (`_inline-notification.scss:46-49`, `_actionable-notification.scss:47-50`).
 
   @param {Object}   opts     - { role, testID, kind, lowContrast, width, minHeight, level, shadow, narrow }
   @param {Array}    children - [details, action?, close?]
@@ -94,26 +100,33 @@ export default function createNotificationParts (ctx) {
     const lowContrast = opts.lowContrast === true;
     const containerLeaf = lowContrast ? 'notification_background_' + cellKind : 'notification_container';
     const outlineLeaf = 'notification_outline_' + cellKind;
+    const wide = opts.fluid === true && opts.narrow !== true;
+    const fill = wide ? ctx.fillPresentation() : null;
     return React.createElement(View, {
       key: 'frame',
       role: Utils.isString(opts.role) ? opts.role : undefined,
       testID: opts.testID,
       style: [{
         alignItems: 'stretch',
+        alignSelf: fill !== null ? fill.alignSelf : undefined,
         backgroundColor: ctx.color(containerLeaf),
         borderRadius: ctx.metric(opts.owner, 'radius'),
         boxShadow: lowContrast ? 'inset 0px 0px 0px ' + ctx.metric(opts.owner, 'outlineWidth') + 'px ' + ctx.color(outlineLeaf) : undefined,
         borderStartColor: ctx.color(lowContrast ? 'support_' + cellKind : 'notification_marker_' + cellKind),
         borderStartWidth: opts.marker === false ? 0 : ctx.metric(opts.owner, 'markerWidth'),
         flexDirection: 'row',
-        flexWrap: 'wrap',
+        flexWrap: wide ? 'nowrap' : 'wrap',
         maxWidth: opts.fluid === true ? (opts.narrow === true ? ctx.metric(opts.owner, 'minWidth') : opts.width) : undefined,
         minWidth: opts.fluid === true ? ctx.metric(opts.owner, 'minWidth') : undefined,
         minHeight: ctx.metric(opts.owner, 'minHeight'),
         // Inline bands are `inline-size: 100%` held between upstream's 288
         // floor (`minWidth`) and the cell's cap (`width`); toast bands take
-        // the cell outright
-        width: opts.fluid === true ? 100 + PCT : opts.width
+        // the cell outright. From md the band takes the context's fill: on
+        // a native platform it stretches across its parent, as a percentage
+        // drew the band at its cap in a parent sized from its content
+        // (native run 47012455723, the tablets); the web keeps upstream's
+        // percentage, which also fills a row parent
+        width: opts.fluid === true ? (fill !== null ? fill.width : 100 + PCT) : opts.width
       }, opts.level !== undefined ? opts.level : null]
     }, children);
 
@@ -132,9 +145,15 @@ export default function createNotificationParts (ctx) {
   the marker and the details' two insets. A content-sized text block
   (`contentSized`) keeps the icon's row from wrapping in every band, as
   upstream's flex details (`_inline-notification.scss:277-280`), so a long
-  text shrinks beside the icon rather than dropping under it.
+  text shrinks beside the icon rather than dropping under it. From md the
+  details of an inline band (`fluid`) grow and shrink from their content,
+  as upstream's (`flex-grow: 1` in a band that does not wrap): the band's
+  own width then comes from its text, where a zero basis gave it none, and
+  a native layout drew the band at its 288 floor in a parent sized from its
+  content (native run 47012455723); one line never breaks, so the one item
+  that both grows and shrinks keeps its place.
 
-  @param {Object}   opts     - { owner, kind, lowContrast, iconTop, narrow, contentSized }
+  @param {Object}   opts     - { owner, kind, lowContrast, iconTop, narrow, contentSized, fluid }
   @param {Array}    children - The text block
 
   @return {Object} - React element
@@ -145,13 +164,16 @@ export default function createNotificationParts (ctx) {
     const line = opts.narrow === true
       ? ctx.metric(opts.owner, 'minWidth') - ctx.metric(opts.owner, 'markerWidth') - ctx.metric(opts.owner, 'detailsInset') - ctx.token('spacing.spacing_09')
       : undefined;
+
+    // From md an inline band's details grow and shrink from their content
+    const wide = opts.fluid === true && opts.narrow !== true;
     return React.createElement(View, {
       key: 'details',
       style: {
-        flexBasis: opts.narrow === true ? 'auto' : 0,
+        flexBasis: opts.narrow === true || wide ? 'auto' : 0,
         flexDirection: 'row',
         flexGrow: 1,
-        flexShrink: 0,
+        flexShrink: wide ? 1 : 0,
         flexWrap: opts.narrow === true || opts.contentSized === true ? 'nowrap' : 'wrap',
         marginStart: ctx.metric(opts.owner, 'detailsInset'),
         marginEnd: opts.narrow === true ? ctx.token('spacing.spacing_09') : ctx.metric(opts.owner, 'detailsInsetEnd'),

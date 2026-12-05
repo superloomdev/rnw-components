@@ -6105,6 +6105,261 @@
         "requires_parent"
       ],
       "status": "built"
+    },
+    {
+      "name": "BottomNavigationBar",
+      "family": "Mobile",
+      "tier": "composite",
+      "source": {
+        "package": "@carbon/react-native",
+        "version": "9.0.7",
+        "export": "BottomNavigationBar"
+      },
+      "description": "BottomNavigationBar is the row of three to five destinations at the bottom of a screen, each a glyph over its label with the current one marked by a rule along its top.",
+      "platform": {
+        "support": "both",
+        "fallback": "none"
+      },
+      "enums": [],
+      "behaviors": [
+        "press"
+      ],
+      "parent": null,
+      "reference": {
+        "kind": "parse-rn",
+        "package": "@carbon/react-native"
+      },
+      "carbon_twin": "BottomNavigationBar",
+      "diff_budget": 2,
+      "flags": [],
+      "status": "built"
+    },
+    {
+      "name": "TopNavigationBar",
+      "family": "Mobile",
+      "tier": "composite",
+      "source": {
+        "package": "@carbon/react-native",
+        "version": "9.0.7",
+        "export": "TopNavigationBar"
+      },
+      "description": "TopNavigationBar is the bar at the top of a screen: its title and second line between a start and an end seat of glyph or text actions, or the title drawn as the page's heading under it.",
+      "platform": {
+        "support": "both",
+        "fallback": "none"
+      },
+      "enums": [],
+      "behaviors": [
+        "press"
+      ],
+      "parent": null,
+      "reference": {
+        "kind": "parse-rn",
+        "package": "@carbon/react-native"
+      },
+      "carbon_twin": "TopNavigationBar",
+      "diff_budget": 2,
+      "flags": [],
+      "status": "built"
+    },
+    {
+      "name": "BottomToolbar",
+      "family": "Mobile",
+      "tier": "composite",
+      "source": {
+        "package": "@carbon/react-native",
+        "version": "9.0.7",
+        "export": "BottomToolbar"
+      },
+      "description": "BottomToolbar is the row of glyph and text actions at the bottom of a screen, each kept at the start, the end or the middle of its space.",
+      "platform": {
+        "support": "both",
+        "fallback": "none"
+      },
+      "enums": [],
+      "behaviors": [
+        "press"
+      ],
+      "parent": null,
+      "reference": {
+        "kind": "parse-rn",
+        "package": "@carbon/react-native"
+      },
+      "carbon_twin": "BottomToolbar",
+      "diff_budget": 2,
+      "flags": [],
+      "status": "built"
+    },
+    {
+      "name": "BottomToolbarPrimaryAction",
+      "family": "Mobile",
+      "tier": "composite",
+      "source": {
+        "package": "@carbon/react-native",
+        "version": "9.0.7",
+        "export": "BottomToolbarPrimaryAction"
+      },
+      "description": "BottomToolbarPrimaryAction is a bottom toolbar with one raised round primary action at its centre, start or end and the other actions beside it.",
+      "platform": {
+        "support": "both",
+        "fallback": "none"
+      },
+      "enums": [],
+      "behaviors": [
+        "press"
+      ],
+      "parent": null,
+      "reference": {
+        "kind": "parse-rn",
+        "package": "@carbon/react-native"
+      },
+      "carbon_twin": "BottomToolbarPrimaryAction",
+      "diff_budget": 2,
+      "flags": [],
+      "status": "built"
+    },
+    {
+      "name": "ActionSheet",
+      "family": "Mobile",
+      "tier": "composite",
+      "source": {
+        "package": "@carbon/react-native",
+        "version": "9.0.7",
+        "export": "ActionSheet"
+      },
+      "description": "ActionSheet is a sheet of options at the bottom of its layer under a title and an optional line, a danger option on its own fill and the cancel option last.",
+      "platform": {
+        "support": "both",
+        "fallback": "none"
+      },
+      "enums": [],
+      "behaviors": [
+        "overlay",
+        "focus-trap",
+        "press"
+      ],
+      "parent": null,
+      "reference": {
+        "kind": "parse-rn",
+        "package": "@carbon/react-native"
+      },
+      "carbon_twin": "ActionSheet",
+      "diff_budget": 2,
+      "flags": [],
+      "status": "built"
+    },
+    {
+      "name": "UiPanel",
+      "family": "Mobile",
+      "tier": "composite",
+      "source": {
+        "package": "@carbon/react-native",
+        "version": "9.0.7",
+        "export": "UiPanel"
+      },
+      "description": "UiPanel is a panel over its layer, short of its end, that scrolls its items and closes from the band above it or the scrim beside it.",
+      "platform": {
+        "support": "both",
+        "fallback": "none"
+      },
+      "enums": [],
+      "behaviors": [
+        "overlay",
+        "focus-trap",
+        "press"
+      ],
+      "parent": null,
+      "reference": {
+        "kind": "parse-rn",
+        "package": "@carbon/react-native"
+      },
+      "carbon_twin": "UiPanel",
+      "diff_budget": 2,
+      "flags": [],
+      "status": "built"
+    },
+    {
+      "name": "UiPanelItem",
+      "family": "Mobile",
+      "tier": "composite",
+      "source": {
+        "package": "@carbon/react-native",
+        "version": "9.0.7",
+        "export": "UiPanelItem"
+      },
+      "description": "UiPanelItem is one item of a UI panel: its text with optional start and end glyphs, opening and closing nested items under it.",
+      "platform": {
+        "support": "both",
+        "fallback": "none"
+      },
+      "enums": [],
+      "behaviors": [
+        "press",
+        "disclosure"
+      ],
+      "parent": null,
+      "reference": {
+        "kind": "parse-rn",
+        "package": "@carbon/react-native"
+      },
+      "carbon_twin": "UiPanelItem",
+      "diff_budget": 2,
+      "flags": [],
+      "status": "built"
+    },
+    {
+      "name": "NavigationList",
+      "family": "Mobile",
+      "tier": "composite",
+      "source": {
+        "package": "@carbon/react-native",
+        "version": "9.0.7",
+        "export": "NavigationList"
+      },
+      "description": "NavigationList is a column of NavigationListItems, the last drawn without its rule.",
+      "platform": {
+        "support": "both",
+        "fallback": "none"
+      },
+      "enums": [],
+      "behaviors": [],
+      "parent": null,
+      "reference": {
+        "kind": "parse-rn",
+        "package": "@carbon/react-native"
+      },
+      "carbon_twin": "NavigationList",
+      "diff_budget": 2,
+      "flags": [],
+      "status": "built"
+    },
+    {
+      "name": "NavigationListItem",
+      "family": "Mobile",
+      "tier": "composite",
+      "source": {
+        "package": "@carbon/react-native",
+        "version": "9.0.7",
+        "export": "NavigationListItem"
+      },
+      "description": "NavigationListItem is one row of a navigation list: its text with an optional second line, start glyph, unread dot, end value, glyph and chevron, and an optional checkbox or radio in its own seat.",
+      "platform": {
+        "support": "both",
+        "fallback": "none"
+      },
+      "enums": [],
+      "behaviors": [
+        "press"
+      ],
+      "parent": null,
+      "reference": {
+        "kind": "parse-rn",
+        "package": "@carbon/react-native"
+      },
+      "carbon_twin": "NavigationListItem",
+      "diff_budget": 2,
+      "flags": [],
+      "status": "built"
     }
   ],
   "excluded": [
@@ -6463,30 +6718,6 @@
       "rule": "internal"
     },
     {
-      "name": "UiPanel",
-      "package": "@carbon/react-native",
-      "export": "UiPanel",
-      "rule": "mobile_system"
-    },
-    {
-      "name": "UiPanelItem",
-      "package": "@carbon/react-native",
-      "export": "UiPanelItem",
-      "rule": "mobile_system"
-    },
-    {
-      "name": "BottomToolbar",
-      "package": "@carbon/react-native",
-      "export": "BottomToolbar",
-      "rule": "mobile_system"
-    },
-    {
-      "name": "BottomToolbarPrimaryAction",
-      "package": "@carbon/react-native",
-      "export": "BottomToolbarPrimaryAction",
-      "rule": "mobile_system"
-    },
-    {
       "name": "Switcher",
       "package": "@carbon/react",
       "export": "Switcher",
@@ -6571,12 +6802,6 @@
       "rule": "fluid_flavour"
     },
     {
-      "name": "TopNavigationBar",
-      "package": "@carbon/react-native",
-      "export": "TopNavigationBar",
-      "rule": "mobile_system"
-    },
-    {
       "name": "TopNavigationBarLogin",
       "package": "@carbon/react-native",
       "export": "TopNavigationBarLogin",
@@ -6595,34 +6820,10 @@
       "rule": "release_stage"
     },
     {
-      "name": "ActionSheet",
-      "package": "@carbon/react-native",
-      "export": "ActionSheet",
-      "rule": "mobile_system"
-    },
-    {
       "name": "ModalWrapper",
       "package": "@carbon/react",
       "export": "ModalWrapper",
       "rule": "deprecated"
-    },
-    {
-      "name": "BottomNavigationBar",
-      "package": "@carbon/react-native",
-      "export": "BottomNavigationBar",
-      "rule": "mobile_system"
-    },
-    {
-      "name": "NavigationList",
-      "package": "@carbon/react-native",
-      "export": "NavigationList",
-      "rule": "mobile_system"
-    },
-    {
-      "name": "NavigationListItem",
-      "package": "@carbon/react-native",
-      "export": "NavigationListItem",
-      "rule": "mobile_system"
     },
     {
       "name": "SideNavSwitcher",

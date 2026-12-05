@@ -12,5 +12,9 @@ export default Object.freeze([
   Object.freeze({ label: 'warningLow', props: Object.freeze({ kind: 'warning', lowContrast: true, subtitle: 'The notification body.', title: 'Notification title.' }) }),
   Object.freeze({ label: 'noClose', props: Object.freeze({ hideCloseButton: true, kind: 'info', subtitle: 'The notification body.', title: 'Notification title.' }) }),
   Object.freeze({ label: 'infoSquare', props: Object.freeze({ kind: 'info-square', subtitle: 'The notification body.', title: 'Notification title.' }) }),
-  Object.freeze({ label: 'warningAlt', props: Object.freeze({ kind: 'warning-alt', subtitle: 'The notification body.', title: 'Notification title.' }) })
+  Object.freeze({ label: 'warningAlt', props: Object.freeze({ kind: 'warning-alt', subtitle: 'The notification body.', title: 'Notification title.' }) }),
+  // A body longer than the band's cap: from md it wraps inside the band at
+  // its cap, where the other states draw their content's width; each line
+  // ends more than 4 clear of its room at 288 and at both caps
+  Object.freeze({ label: 'long', props: Object.freeze({ kind: 'info', subtitle: 'Scheduled maintenance pauses every sync for about two hours tonight, so finish your work in progress and close each open document before it starts.', title: 'Notification title.' }) })
 ]);
