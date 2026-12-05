@@ -10,7 +10,9 @@
 // (`UiPanel/index.tsx:78-92,104-113`, `Animated.timing`'s default
 // in-out ease; the upstream unmounts it closed, so no fade out is drawn);
 // reduced motion draws it at rest. A native host without style
-// transitions shows it on the render after the one that opens it.
+// transitions shows it on the render after the one that opens it. The
+// band and the scrim draw the `border.width_02` ring in `color.focus`
+// inside them on keyboard focus only, as every mobile pressable does.
 
 import SPEC from './spec.ui-panel.js';
 
@@ -27,7 +29,7 @@ export default function UiPanel (ctx) {
   const React = ctx.React;
   const Utils = ctx.Utils;
   const { Pressable, ScrollView, View } = ctx.ReactNative;
-  const { useFocusTrap, useOverlay, useReducedMotion, useViewportLayer } = ctx.behaviors;
+  const { useButton, useFocusTrap, useOverlay, useReducedMotion, useViewportLayer } = ctx.behaviors;
   const metric = function (name) {
     return ctx.metric('UiPanel', name);
   };
@@ -56,6 +58,19 @@ export default function UiPanel (ctx) {
     const trap = useFocusTrap({ isOpen: open, onClose: close });
     const layerStyle = useViewportLayer();
 
+    // The two closers: buttons that ring on keyboard focus only
+    const band = useButton({ accessibilityLabel: label, onPress: close });
+    const scrim = useButton({ accessibilityLabel: label, onPress: close });
+    const focusWidth = metric('focusWidth');
+    const ringOf = function (state) {
+      return {
+        outlineColor: state.focusVisible === true ? ctx.color('focus') : undefined,
+        outlineOffset: state.focusVisible === true ? -focusWidth : undefined,
+        outlineStyle: state.focusVisible === true ? 'solid' : 'none',
+        outlineWidth: state.focusVisible === true ? focusWidth : undefined
+      };
+    };
+
     // The fade: transparent on the render that opens it, then shown over
     // the cell; closed, the next opening fades again
     const shown = React.useState(false);
@@ -75,21 +90,15 @@ export default function UiPanel (ctx) {
         transitionTimingFunction: reduced ? undefined : 'ease-in-out',
         zIndex: metric('stacking')
       }]
-    }, React.createElement(Pressable, {
-      accessibilityLabel: label,
-      accessibilityRole: 'button',
+    }, React.createElement(Pressable, Object.assign({}, band.rootProps, {
       dataSet: { part: 'band' },
       key: 'band',
-      onPress: close,
-      style: { height: metric('topInset') }
-    }), React.createElement(Pressable, {
-      accessibilityLabel: label,
-      accessibilityRole: 'button',
+      style: Object.assign({ height: metric('topInset') }, ringOf(band.state))
+    })), React.createElement(Pressable, Object.assign({}, scrim.rootProps, {
       dataSet: { part: 'scrim' },
       key: 'scrim',
-      onPress: close,
-      style: { backgroundColor: ctx.color('ui_panel_scrim'), bottom: 0, end: 0, position: 'absolute', start: 0, top: metric('topInset') + metric('ruleWidth') }
-    }), React.createElement(View, {
+      style: Object.assign({ backgroundColor: ctx.color('ui_panel_scrim'), bottom: 0, end: 0, position: 'absolute', start: 0, top: metric('topInset') + metric('ruleWidth') }, ringOf(scrim.state))
+    })), React.createElement(View, {
       dataSet: { part: 'panelFrame' },
       key: 'panel',
       ref: trap.containerRef,

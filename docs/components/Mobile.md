@@ -478,6 +478,7 @@ UiPanel is a panel over its layer, short of its end, that scrolls its items and 
 | Metric | Rule |
 |---|---|
 | `endInset` | `control.ui_panel_end_inset` |
+| `focusWidth` | `border.width_02` |
 | `paddingBottom` | `control.ui_panel_padding_bottom` |
 | `ruleWidth` | `border.width_01` |
 | `stacking` | `stacking.overlay` |

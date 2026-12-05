@@ -1,8 +1,8 @@
 // Info: UiPanel composite. Every sample state under every template: the
 // closing band's height, the scrim under it in its color, the panel's fill,
 // rule and end inset, one item per shown entry; the band and the scrim call
-// `onClose`; a closed panel draws nothing; the layer fades in over the
-// theme's panel fade.
+// `onClose` and ring on keyboard focus only; a closed panel draws nothing;
+// the layer fades in over the theme's panel fade.
 
 import { afterEach, describe, test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -63,6 +63,31 @@ describe('UiPanel: closing', function () {
     const closed = await render(React.createElement(Registry.UiPanel, { open: false, items: [{ text: 'Home' }], onClose: function () {} }));
     assert.equal(closed.querySelector('[data-part="layer"]') === null, true);
   });
+
+});
+
+describe('UiPanel: the closers\' focus ring', function () {
+
+  for (const part of ['band', 'scrim']) {
+    test('the ' + part + ': keyboard focus draws the ring; the focus a pointer press brings does not', async function () {
+      const t = buildNative('carbon').tokens;
+      const Registry = buildSystem('carbon', factories);
+      const container = await render(React.createElement(Registry.UiPanel, { open: true, items: [{ text: 'Home' }], onClose: function () {} }));
+      const closer = container.querySelector('[data-part="' + part + '"]');
+      assert.equal(closer.getAttribute('role'), 'button');
+      await act(async function () {
+        closer.focus();
+      });
+      assert.equal(closer.style.outlineStyle, 'solid', 'keyboard focus');
+      assert.equal(closer.style.outlineWidth, t['border.width_02'] + 'px');
+      await act(async function () {
+        closer.blur();
+        closer.dispatchEvent(new Event('pointerdown', { bubbles: true }));
+        closer.focus();
+      });
+      assert.equal(closer.style.outlineStyle, 'none', 'pointer focus');
+    });
+  }
 
 });
 
