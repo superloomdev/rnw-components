@@ -34,16 +34,17 @@ The `expanded` class is the base: measured geometry against the web references i
 
 ## System widgets
 
-`anatomy.toggle_widget`, `anatomy.date_picker_widget` and `anatomy.time_picker_widget` take `drawn` or `system`. A template's platform variant picks `system` where the host should mount the operating system's control.
+`anatomy.toggle_widget` (Toggle), `anatomy.date_picker_widget` (DatePicker) and `anatomy.action_sheet_widget` (ActionSheet) take `drawn` or `system`. A template's platform variant picks `system` where the host should mount the operating system's control. The contract also carries `anatomy.time_picker_widget`, which no row reads: TimePicker is a text field on every host.
 
 The host supplies the OS controls as adapters:
 
 ```js
-const sharedLibs = { ..., adapters: { Switch: ReactNative.Switch, DateTimePicker: CommunityDateTimePicker } };
+const sharedLibs = { ..., adapters: { Switch: ReactNative.Switch, DatePicker: HostDatePicker, ActionSheet: HostActionSheet, FilePicker: hostFilePicker } };
 ```
 
-- `shared_libs.adapters` is optional and defaults to `{}`; every present adapter must be a component.
-- On native, a `system` enum mounts the adapter (for the Toggle: `value`, `onValueChange`, `disabled`, the theme's track and handle colors, and the same accessibility props). Any other enum value, or an absent adapter, draws the theme's own widget.
+- `shared_libs.adapters` is optional and defaults to `{}`; every present adapter must be a component or a function (`createSystem` throws a `TypeError` naming any other).
+- On native, a `system` enum mounts the adapter. Toggle passes `value`, `onValueChange`, `disabled`, the theme's track and handle colors and the same accessibility props; DatePicker passes `value` as a `Date`, `mode: 'date'`, `onChange(event, date)` and `disabled` in each field; ActionSheet passes the shown `items`, `cancelButtonIndex`, `destructiveButtonIndex`, `title`, `body` and `open`. Any other enum value, or an absent adapter, draws the theme's own widget.
+- `FilePicker` is a function, not a component (`FilePicker({ accept, multiple })`, a promise of `{ name, size, type }` entries). The file uploader rows use it on every platform; without it the web uses a hidden file input and a native host draws the picking rows disabled.
 - An absent adapter under `system` is reported through `config.onDiagnostic({ code: 'adapter_missing', adapter: 'Switch', component: 'Toggle' })` once per system build; it never throws and never draws nothing.
 - On the web the drawn widget always renders - no browser can draw the OS control, including a mobile browser.
 

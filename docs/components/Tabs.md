@@ -17,7 +17,8 @@ are skipped by the arrows and stay out of the order.
   composed parent (`Tabs`, `TabPanels` or `TabsVertical`), which supplies
   selection state, the roving focus and the layout frame. `TabPanel`,
   `TabPanels` and `TabListVertical` have no standalone upstream reference
-  (`no_reference`); they are measured through their parents.
+  (`no_reference`, and no primary twin); they are measured through their
+  parents, and the fidelity gate reports each as skipped by name.
 - **Variants.** `line` (default) draws each tab's track, the `tab_track`
   cells per state; `contained` draws the `tab_contained` cells: a filled tab,
   an end separator between tabs, and the indicator on the top edge.

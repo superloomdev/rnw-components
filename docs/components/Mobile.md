@@ -103,7 +103,7 @@ ActionSheet is a sheet of options at the bottom of its layer under a title and a
 | | |
 |---|---|
 | Tier | `composite` |
-| Platform | `both` |
+| Platform | `split` - fallback: draws the sheet where the host has no ActionSheet adapter |
 | Reference | `parse-rn` (`@carbon/react-native`) |
 | Enums | none |
 | Behaviors | `overlay`, `focus-trap`, `press` |

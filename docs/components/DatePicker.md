@@ -71,7 +71,7 @@ DatePicker picks a date or a date range from a calendar under one or two date in
 | | |
 |---|---|
 | Tier | `composite` |
-| Platform | `both` |
+| Platform | `split` - fallback: draws the calendar where the host has no DatePicker adapter |
 | Reference | `render-web` (`@carbon/react`) |
 | Enums | `anatomy.label`, `feedback.field` |
 | Behaviors | `controllable-state`, `overlay`, `keyboard` |

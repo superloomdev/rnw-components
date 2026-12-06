@@ -35,5 +35,8 @@ Mount `Registry.OverlayHost` once at the app root, around everything else. Overl
 ## Documentation
 
 - `ROBOTS.md` - compact signature reference for the entry points
+- `docs/components/` - one generated page per family: props, tokens, states, platform answer and notes
+- `docs/theming.md` - how a host builds the theme and the system: form classes, variants, system widgets, text scale, brands
+- `docs/platforms.md` - how one component set serves web, iOS and Android, and how the native result is proven
 - `docs/authoring.md` - how a component is written, tested and documented
 - `DECISIONS.md` - the settled decisions the library is built on

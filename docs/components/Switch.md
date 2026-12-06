@@ -94,7 +94,7 @@ Toggle draws a labeled switch: a track and a sliding handle whose size follows a
 | | |
 |---|---|
 | Tier | `molecule` |
-| Platform | `both` |
+| Platform | `split` - fallback: draws the drawn switch where the host has no Switch adapter |
 | Reference | `render-web` (`@carbon/react`) |
 | Enums | `anatomy.switch_handle`, `anatomy.switch_state_text`, `feedback.press` |
 | Behaviors | `controllable-state`, `press` |
