@@ -2,7 +2,7 @@
 
 ## Type
 
-Component library, ESM, `exports` only (no `main`). Entry `.` exports the named factory `createSystem` and the declared requirement data; `./all` exports one component factory per built roster row; `./catalog` exports `catalog`, one frozen entry per built component (`name`, `family`, `tier`, `platform`, `flags`, `sample`) in roster order, for hosts that render a showcase or a walker; `./data/roster.json` is the machine-readable roster.
+Component library, ESM, `exports` only (no `main`). Entry `.` exports the named factory `createSystem` and the declared requirement data; `./all` exports one component factory per roster row; `./catalog` exports `catalog`, one frozen entry per component (`name`, `family`, `tier`, `platform`, `flags`, `sample`) in roster order, for hosts that render a showcase or a walker; `./data/roster.json` is the machine-readable roster.
 
 ## Peer dependencies
 
@@ -11,11 +11,12 @@ Component library, ESM, `exports` only (no `main`). Entry `.` exports the named 
 ## Entry points
 
 - `createSystem(shared_libs, config, built, breakpoint, factories)` -> `Registry` - validates `built` against `REQUIRED_TOKENS` and `REQUIRED_ICONS` through `Themer.validateContract` (one `TypeError` naming every missing token), builds the component context and registers every factory in `factories`.
+- `resolveForm(width)` -> `'compact' | 'medium' | 'expanded'` - the form class for a window width (below 600, 600-839, from 840); throws `TypeError` on a non-finite width. `FORM_CLASSES` lists the three.
 - `REQUIRED_TOKENS`, `SUPPORTED_TOKENS`, `REQUIRED_ICONS` - exported data; the union of what the components read.
 
 ## Component factory shape
 
-`export default function Name (ctx) { return function Name (props) { ... } }` - the outer function receives the component context (`ctx.metric`, `ctx.color`, `ctx.token`, `ctx.typeStyle`, `ctx.focusPresentation`, `ctx.enum`, `ctx.icon`, `ctx.Registry`), the inner function is the React component.
+`export default function Name (ctx) { return function Name (props) { ... } }` - the outer function receives the component context (`ctx.metric`, `ctx.color`, `ctx.token`, `ctx.typeStyle`, `ctx.focusRing`, `ctx.pressTarget`, `ctx.enum`, `ctx.icon`, `ctx.platform`, `ctx.adapters`, `ctx.Registry`; the full table is in `docs/authoring.md`), the inner function is the React component.
 
 ## Exports
 

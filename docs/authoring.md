@@ -70,14 +70,15 @@ A name we declare never starts with an underscore: an identifier, a parameter, a
 | `ctx.metric('Name', 'height')` | the spec entry resolved | no sheet, no metric, bad rule |
 | `ctx.enum('anatomy.label')` | the theme's choice, checked against the contract's list | not an enum, value outside the list |
 | `ctx.icon('close', 16)` | `{ viewBox, paths }`; the set's own 16px glyph when it has one | the theme lacks the icon |
-| `ctx.focusPresentation(focused)` | style fragment for the theme's `feedback.focus` mode | - |
+| `ctx.focusRing(family, state, border, options)` | the ring style fragment of `family` (`field`, `button`, `selection` or a family with its own focus cells) for `state` `{ focused, focusVisible }`; outside the field family it shows on keyboard focus only when `feedback.focus_trigger` says `keyboard`; empty when no ring shows | a leaf the theme lacks |
+| `ctx.pressTarget(face, options)` | the transparent press layer over a painted face, centered and no smaller than `control.target_min` (`options.inlineExpansion` `center`, `start` or `end`; `options.blockExpansion` `center` or `none`) | a bad expansion value |
 | `ctx.pressPresentation(state, prefix, options)` | `{ container, layer, phase }` (`hoverLayer` with `options.separateLayers`) for the theme's `feedback.press` mode; the fill of each state is `ctx.stateLeaf(prefix, state)`, or `options.colors`, a map from every state word (`enabled`, `hover`, `active`, `focus`, `disabled`, `selected`) to a color leaf (`null` paints nothing); `phase` is the state word in effect | a leaf the theme lacks, a map missing a state |
 | `ctx.stateLeaf('button_primary_border', 'hover')` | `button_primary_border_hover`; the resting state `enabled` returns the base leaf itself | - |
 | `ctx.fieldPresentation(state, options)` | `{ root, frame, label, raised, placeholder }` for the theme's `feedback.field` frame and `anatomy.label` placement; `options` is `{ height, paddingInline, radius, surface, disabledBorder }` (`disabledBorder` a color leaf, `border_disabled` by default, `null` for none) | a leaf the theme lacks |
 
 A component that shows press or a field frame uses the presentation, never its own branch on the enum, and always mounts the parts a presentation may hide (the state layer, the label), so the element tree and the accessibility tree are the same under every template. The tokens a presentation reads are declared in the calling component's `api.tokens`.
 
-Also on `ctx`: `React`, `ReactNative`, `Svg`, `Utils`, `Debug`, `Registry`, `behaviors`, `breakpoint`, `platform` (`{ os, isNative, split }`), `config`.
+Also on `ctx`: `React`, `ReactNative`, `Svg`, `Utils`, `Debug`, `Registry`, `behaviors`, `breakpoint`, `platform` (`{ os, isNative, split }`), `config`, `adapters` (the host's system-widget and file adapters, `{}` by default), `diagnostic` (reports `adapter_missing` to `config.onDiagnostic`), and the presentations and seams `colorAt`, `tokenAt`, `fillPresentation`, `listPresentation`, `textPresentation`, `useFaceSize` and `useSegmentBasis` (each documented at its definition in `component/context.js`).
 
 ## Spec sheet (`spec.js`)
 

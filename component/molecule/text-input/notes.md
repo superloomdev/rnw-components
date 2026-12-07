@@ -43,7 +43,7 @@ A labelled row: the time textbox at the theme's fixed time width (widened while 
 ## Decisions
 
 - **No second system.** The second system has no time-picker row, so its values are a Superloom decision - the roster's `superloom_decision` flag.
-- **Text only.** The field is plain text entry with a `hh:mm` hint and a five-character bound; the second system's clock-dial picker is not carried - the roster's `deferred_gap` flag.
+- **Text only.** The field is plain text entry with a `hh:mm` hint and a five-character bound; the second system's clock-dial picker is not carried - the roster's `deferred_gap` flag. For the same reason the row reads no `anatomy.time_picker_widget`: a template that picks `system` for it still gets the text field on every host.
 - **Parent.** `TimePickerSelect` mounts only inside a `TimePicker` - the roster's `requires_parent` flag; a standalone render throws naming the parent. The parent publishes its label id, size and disabled state; the member reads them and keeps its own `disabled` on top.
 
 # TextInputSkeleton / TextAreaSkeleton

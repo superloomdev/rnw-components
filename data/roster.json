@@ -40,7 +40,7 @@
         "no_reference",
         "superloom_decision"
       ],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "Text",
@@ -66,7 +66,7 @@
       "carbon_twin": "Text",
       "diff_budget": 2,
       "flags": [],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "View",
@@ -95,7 +95,7 @@
         "no_reference",
         "superloom_decision"
       ],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "Button",
@@ -128,7 +128,7 @@
       "flags": [
         "superloom_decision"
       ],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "Checkbox",
@@ -157,7 +157,7 @@
       "carbon_twin": "Checkbox",
       "diff_budget": 2,
       "flags": [],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "TextInput",
@@ -188,7 +188,7 @@
       "carbon_twin": "TextInput",
       "diff_budget": 2,
       "flags": [],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "Select",
@@ -221,7 +221,7 @@
       "carbon_twin": "Select",
       "diff_budget": 2,
       "flags": [],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "IconButton",
@@ -251,7 +251,7 @@
       "carbon_twin": "IconButton",
       "diff_budget": 2,
       "flags": [],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "TextArea",
@@ -283,7 +283,7 @@
       "carbon_twin": "TextArea",
       "diff_budget": 2,
       "flags": [],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "Dropdown",
@@ -317,7 +317,7 @@
       "carbon_twin": "Dropdown",
       "diff_budget": 2,
       "flags": [],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "RadioButton",
@@ -346,7 +346,7 @@
       "carbon_twin": "RadioButton",
       "diff_budget": 2,
       "flags": [],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "Toggle",
@@ -359,8 +359,8 @@
       },
       "description": "Toggle draws a labeled switch: a track and a sliding handle whose size follows anatomy.switch_handle, an optional checked mark and state text as anatomy.switch_state_text says, and every track, handle, outline, layer and focus color from the theme's switch role cells.",
       "platform": {
-        "support": "both",
-        "fallback": "none"
+        "support": "split",
+        "fallback": "draws the drawn switch where the host has no Switch adapter"
       },
       "enums": [
         "anatomy.switch_handle",
@@ -379,7 +379,7 @@
       "carbon_twin": "Toggle",
       "diff_budget": 2,
       "flags": [],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "Tag",
@@ -405,7 +405,7 @@
       "carbon_twin": "Tag",
       "diff_budget": 2,
       "flags": [],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "Tabs",
@@ -434,7 +434,7 @@
       "carbon_twin": "Tabs",
       "diff_budget": 2,
       "flags": [],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "Menu",
@@ -463,7 +463,7 @@
       "carbon_twin": "Menu",
       "diff_budget": 2,
       "flags": [],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "Modal",
@@ -494,7 +494,7 @@
       "carbon_twin": "Modal",
       "diff_budget": 2,
       "flags": [],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "ToastNotification",
@@ -522,7 +522,7 @@
       "carbon_twin": "ToastNotification",
       "diff_budget": 2,
       "flags": [],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "ProgressBar",
@@ -550,7 +550,7 @@
       "carbon_twin": "ProgressBar",
       "diff_budget": 2,
       "flags": [],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "Tooltip",
@@ -579,7 +579,7 @@
       "carbon_twin": "Tooltip",
       "diff_budget": 2,
       "flags": [],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "OverlayHost",
@@ -610,7 +610,7 @@
         "no_reference",
         "superloom_decision"
       ],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "AspectRatio",
@@ -636,7 +636,7 @@
       "carbon_twin": "AspectRatio",
       "diff_budget": 2,
       "flags": [],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "ButtonSet",
@@ -668,7 +668,7 @@
       "flags": [
         "superloom_decision"
       ],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "ButtonSkeleton",
@@ -698,7 +698,7 @@
       "flags": [
         "superloom_decision"
       ],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "ComboButton",
@@ -730,7 +730,7 @@
       "flags": [
         "superloom_decision"
       ],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "DangerButton",
@@ -760,7 +760,7 @@
       "carbon_twin": "DangerButton",
       "diff_budget": 2,
       "flags": [],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "PrimaryButton",
@@ -790,7 +790,7 @@
       "carbon_twin": "PrimaryButton",
       "diff_budget": 2,
       "flags": [],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "SecondaryButton",
@@ -820,7 +820,7 @@
       "carbon_twin": "SecondaryButton",
       "diff_budget": 2,
       "flags": [],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "Divider",
@@ -849,7 +849,7 @@
         "no_reference",
         "superloom_decision"
       ],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "IconSkeleton",
@@ -877,7 +877,7 @@
       "flags": [
         "superloom_decision"
       ],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "Link",
@@ -905,7 +905,7 @@
       "flags": [
         "superloom_decision"
       ],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "SkeletonIcon",
@@ -933,7 +933,7 @@
       "flags": [
         "superloom_decision"
       ],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "SkeletonPlaceholder",
@@ -961,7 +961,7 @@
       "flags": [
         "superloom_decision"
       ],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "SkeletonText",
@@ -989,7 +989,7 @@
       "flags": [
         "superloom_decision"
       ],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "InlineLoading",
@@ -1017,7 +1017,7 @@
       "flags": [
         "superloom_decision"
       ],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "Loading",
@@ -1048,7 +1048,7 @@
       "carbon_twin": "Loading",
       "diff_budget": 2,
       "flags": [],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "ProgressIndicator",
@@ -1076,7 +1076,7 @@
       "flags": [
         "superloom_decision"
       ],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "ProgressIndicatorSkeleton",
@@ -1104,7 +1104,7 @@
       "flags": [
         "superloom_decision"
       ],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "ProgressStep",
@@ -1135,7 +1135,7 @@
         "requires_parent",
         "superloom_decision"
       ],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "DismissibleTag",
@@ -1163,7 +1163,7 @@
       "carbon_twin": "DismissibleTag",
       "diff_budget": 2,
       "flags": [],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "OperationalTag",
@@ -1193,7 +1193,7 @@
       "carbon_twin": "OperationalTag",
       "diff_budget": 2,
       "flags": [],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "SelectableTag",
@@ -1224,7 +1224,7 @@
       "carbon_twin": "SelectableTag",
       "diff_budget": 2,
       "flags": [],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "TagSkeleton",
@@ -1250,7 +1250,7 @@
       "carbon_twin": "TagSkeleton",
       "diff_budget": 2,
       "flags": [],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "CheckboxGroup",
@@ -1281,7 +1281,7 @@
       "flags": [
         "superloom_decision"
       ],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "CheckboxSkeleton",
@@ -1307,7 +1307,7 @@
       "carbon_twin": "CheckboxSkeleton",
       "diff_budget": 2,
       "flags": [],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "Form",
@@ -1333,7 +1333,7 @@
       "carbon_twin": "Form",
       "diff_budget": 2,
       "flags": [],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "FormGroup",
@@ -1361,7 +1361,7 @@
       "flags": [
         "requires_parent"
       ],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "FormItem",
@@ -1387,7 +1387,7 @@
       "carbon_twin": "FormItem",
       "diff_budget": 2,
       "flags": [],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "FormLabel",
@@ -1415,7 +1415,7 @@
       "flags": [
         "requires_parent"
       ],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "Heading",
@@ -1441,7 +1441,7 @@
       "carbon_twin": "Heading",
       "diff_budget": 2,
       "flags": [],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "Section",
@@ -1467,7 +1467,7 @@
       "carbon_twin": "Section",
       "diff_budget": 2,
       "flags": [],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "NumberInput",
@@ -1502,7 +1502,7 @@
       "flags": [
         "superloom_decision"
       ],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "NumberInputSkeleton",
@@ -1530,7 +1530,7 @@
       "flags": [
         "superloom_decision"
       ],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "RadioButtonGroup",
@@ -1561,7 +1561,7 @@
       "flags": [
         "superloom_decision"
       ],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "RadioButtonSkeleton",
@@ -1587,7 +1587,7 @@
       "carbon_twin": "RadioButtonSkeleton",
       "diff_budget": 2,
       "flags": [],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "ExpandableSearch",
@@ -1620,7 +1620,7 @@
       "flags": [
         "superloom_decision"
       ],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "Search",
@@ -1652,7 +1652,7 @@
       "carbon_twin": "Search",
       "diff_budget": 2,
       "flags": [],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "SearchSkeleton",
@@ -1680,7 +1680,7 @@
       "flags": [
         "superloom_decision"
       ],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "Slider",
@@ -1712,7 +1712,7 @@
       "carbon_twin": "Slider",
       "diff_budget": 2,
       "flags": [],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "SliderSkeleton",
@@ -1738,7 +1738,7 @@
       "carbon_twin": "SliderSkeleton",
       "diff_budget": 2,
       "flags": [],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "HStack",
@@ -1764,7 +1764,7 @@
       "carbon_twin": "HStack",
       "diff_budget": 2,
       "flags": [],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "Stack",
@@ -1790,7 +1790,7 @@
       "carbon_twin": "Stack",
       "diff_budget": 2,
       "flags": [],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "VStack",
@@ -1816,7 +1816,7 @@
       "carbon_twin": "VStack",
       "diff_budget": 2,
       "flags": [],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "ToggleSkeleton",
@@ -1844,7 +1844,7 @@
       "flags": [
         "superloom_decision"
       ],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "PasswordInput",
@@ -1877,7 +1877,7 @@
       "carbon_twin": "PasswordInput",
       "diff_budget": 2,
       "flags": [],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "TextAreaSkeleton",
@@ -1905,7 +1905,7 @@
       "flags": [
         "superloom_decision"
       ],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "TextInputSkeleton",
@@ -1933,7 +1933,7 @@
       "flags": [
         "superloom_decision"
       ],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "TimePicker",
@@ -1967,7 +1967,7 @@
         "superloom_decision",
         "deferred_gap"
       ],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "TimePickerSelect",
@@ -2002,7 +2002,7 @@
         "superloom_decision",
         "deferred_gap"
       ],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "DropdownSkeleton",
@@ -2028,7 +2028,7 @@
       "carbon_twin": "DropdownSkeleton",
       "diff_budget": 2,
       "flags": [],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "SelectSkeleton",
@@ -2054,7 +2054,7 @@
       "carbon_twin": "SelectSkeleton",
       "diff_budget": 2,
       "flags": [],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "MultiSelect",
@@ -2089,7 +2089,7 @@
       "flags": [
         "superloom_decision"
       ],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "FilterableMultiSelect",
@@ -2124,7 +2124,7 @@
       "flags": [
         "superloom_decision"
       ],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "Layer",
@@ -2152,7 +2152,7 @@
       "flags": [
         "superloom_decision"
       ],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "SelectItem",
@@ -2184,7 +2184,7 @@
       "flags": [
         "requires_parent"
       ],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "SelectItemGroup",
@@ -2217,7 +2217,7 @@
         "requires_parent",
         "superloom_decision"
       ],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "ComboBox",
@@ -2250,7 +2250,7 @@
       "carbon_twin": "ComboBox",
       "diff_budget": 2,
       "flags": [],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "FloatingActionButton",
@@ -2279,7 +2279,7 @@
         "no_reference",
         "superloom_decision"
       ],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "Popover",
@@ -2308,7 +2308,7 @@
       "carbon_twin": "Popover",
       "diff_budget": 2,
       "flags": [],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "PopoverContent",
@@ -2340,7 +2340,7 @@
         "requires_parent",
         "no_reference"
       ],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "DefinitionTooltip",
@@ -2369,7 +2369,7 @@
       "carbon_twin": "DefinitionTooltip",
       "diff_budget": 2,
       "flags": [],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "Toggletip",
@@ -2398,7 +2398,7 @@
       "carbon_twin": "Toggletip",
       "diff_budget": 2,
       "flags": [],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "ToggletipLabel",
@@ -2429,7 +2429,7 @@
       "flags": [
         "requires_parent"
       ],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "ToggletipButton",
@@ -2460,7 +2460,7 @@
       "flags": [
         "requires_parent"
       ],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "ToggletipContent",
@@ -2492,7 +2492,7 @@
         "requires_parent",
         "no_reference"
       ],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "ToggletipActions",
@@ -2524,7 +2524,7 @@
         "requires_parent",
         "no_reference"
       ],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "TagSet",
@@ -2550,7 +2550,7 @@
       "carbon_twin": "TagSet",
       "diff_budget": 2,
       "flags": [],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "Tab",
@@ -2581,7 +2581,7 @@
       "flags": [
         "requires_parent"
       ],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "TabList",
@@ -2612,7 +2612,7 @@
       "flags": [
         "requires_parent"
       ],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "TabPanel",
@@ -2644,7 +2644,7 @@
         "requires_parent",
         "no_reference"
       ],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "TabPanels",
@@ -2676,7 +2676,7 @@
         "requires_parent",
         "no_reference"
       ],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "IconTab",
@@ -2705,7 +2705,7 @@
       "carbon_twin": "IconTab",
       "diff_budget": 2,
       "flags": [],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "TabsVertical",
@@ -2734,7 +2734,7 @@
       "carbon_twin": "TabsVertical",
       "diff_budget": 2,
       "flags": [],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "TabListVertical",
@@ -2766,7 +2766,7 @@
         "requires_parent",
         "no_reference"
       ],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "TabsSkeleton",
@@ -2795,7 +2795,7 @@
       "carbon_twin": "TabsSkeleton",
       "diff_budget": 2,
       "flags": [],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "ContentSwitcher",
@@ -2828,7 +2828,7 @@
       "carbon_twin": "md-outlined-segmented-button-set",
       "diff_budget": 2,
       "flags": [],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "Switch",
@@ -2861,7 +2861,7 @@
       "flags": [
         "no_reference"
       ],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "IconSwitch",
@@ -2890,7 +2890,7 @@
         "requires_parent",
         "no_reference"
       ],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "MenuButton",
@@ -2919,7 +2919,7 @@
       "carbon_twin": "MenuButton",
       "diff_budget": 2,
       "flags": [],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "MenuItem",
@@ -2950,7 +2950,7 @@
       "flags": [
         "requires_parent"
       ],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "MenuItemDivider",
@@ -2981,7 +2981,7 @@
       "flags": [
         "requires_parent"
       ],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "MenuItemGroup",
@@ -3012,7 +3012,7 @@
       "flags": [
         "requires_parent"
       ],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "MenuItemRadioGroup",
@@ -3043,7 +3043,7 @@
       "flags": [
         "requires_parent"
       ],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "MenuItemSelectable",
@@ -3074,7 +3074,7 @@
       "flags": [
         "requires_parent"
       ],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "OverflowMenu",
@@ -3103,7 +3103,7 @@
       "carbon_twin": "OverflowMenu",
       "diff_budget": 2,
       "flags": [],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "OverflowMenuItem",
@@ -3132,7 +3132,7 @@
       "carbon_twin": "OverflowMenuItem",
       "diff_budget": 2,
       "flags": [],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "CopyButton",
@@ -3158,7 +3158,7 @@
       "carbon_twin": "CopyButton",
       "diff_budget": 2,
       "flags": [],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "SkipToContent",
@@ -3186,7 +3186,7 @@
       "flags": [
         "web_only"
       ],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "ComposedModal",
@@ -3217,7 +3217,7 @@
       "carbon_twin": "ComposedModal",
       "diff_budget": 2,
       "flags": [],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "ModalHeader",
@@ -3249,7 +3249,7 @@
         "no_reference",
         "requires_parent"
       ],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "ModalBody",
@@ -3281,7 +3281,7 @@
         "no_reference",
         "requires_parent"
       ],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "ModalFooter",
@@ -3315,7 +3315,7 @@
         "no_reference",
         "requires_parent"
       ],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "InlineNotification",
@@ -3341,7 +3341,7 @@
       "carbon_twin": "InlineNotification",
       "diff_budget": 2,
       "flags": [],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "ActionableNotification",
@@ -3367,7 +3367,7 @@
       "carbon_twin": "ActionableNotification",
       "diff_budget": 2,
       "flags": [],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "Callout",
@@ -3393,7 +3393,7 @@
       "carbon_twin": "Callout",
       "diff_budget": 2,
       "flags": [],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "NotificationActionButton",
@@ -3422,7 +3422,7 @@
         "no_reference",
         "requires_parent"
       ],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "Breadcrumb",
@@ -3448,7 +3448,7 @@
       "carbon_twin": "Breadcrumb",
       "diff_budget": 2,
       "flags": [],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "BreadcrumbItem",
@@ -3477,7 +3477,7 @@
         "no_reference",
         "requires_parent"
       ],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "BreadcrumbSkeleton",
@@ -3503,7 +3503,7 @@
       "carbon_twin": "BreadcrumbSkeleton",
       "diff_budget": 2,
       "flags": [],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "Accordion",
@@ -3532,7 +3532,7 @@
       "carbon_twin": "Accordion",
       "diff_budget": 2,
       "flags": [],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "AccordionItem",
@@ -3564,7 +3564,7 @@
         "requires_parent",
         "no_reference"
       ],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "AccordionSkeleton",
@@ -3593,7 +3593,7 @@
       "carbon_twin": "AccordionSkeleton",
       "diff_budget": 2,
       "flags": [],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "UnorderedList",
@@ -3619,7 +3619,7 @@
       "carbon_twin": "UnorderedList",
       "diff_budget": 2,
       "flags": [],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "OrderedList",
@@ -3645,7 +3645,7 @@
       "carbon_twin": "OrderedList",
       "diff_budget": 2,
       "flags": [],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "ListItem",
@@ -3674,7 +3674,7 @@
         "requires_parent",
         "no_reference"
       ],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "ContainedList",
@@ -3703,7 +3703,7 @@
       "carbon_twin": "ContainedList",
       "diff_budget": 2,
       "flags": [],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "ContainedListItem",
@@ -3735,7 +3735,7 @@
         "requires_parent",
         "no_reference"
       ],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "Card",
@@ -3761,7 +3761,7 @@
       "carbon_twin": "ProductiveCard",
       "diff_budget": 2,
       "flags": [],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "EmptyState",
@@ -3787,7 +3787,7 @@
       "carbon_twin": "EmptyState",
       "diff_budget": 2,
       "flags": [],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "Column",
@@ -3816,7 +3816,7 @@
         "requires_parent",
         "no_reference"
       ],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "Grid",
@@ -3842,7 +3842,7 @@
       "carbon_twin": "Grid",
       "diff_budget": 2,
       "flags": [],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "Row",
@@ -3870,7 +3870,7 @@
       "flags": [
         "requires_parent"
       ],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "Pagination",
@@ -3898,7 +3898,7 @@
       "carbon_twin": "Pagination",
       "diff_budget": 2,
       "flags": [],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "PaginationNav",
@@ -3926,7 +3926,7 @@
       "carbon_twin": "PaginationNav",
       "diff_budget": 2,
       "flags": [],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "PaginationSkeleton",
@@ -3952,7 +3952,7 @@
       "carbon_twin": "PaginationSkeleton",
       "diff_budget": 2,
       "flags": [],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "RadioTile",
@@ -3981,7 +3981,7 @@
       "carbon_twin": "RadioTile",
       "diff_budget": 2,
       "flags": [],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "ClickableTile",
@@ -4009,7 +4009,7 @@
       "carbon_twin": "ClickableTile",
       "diff_budget": 2,
       "flags": [],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "ExpandableTile",
@@ -4038,7 +4038,7 @@
       "carbon_twin": "ExpandableTile",
       "diff_budget": 2,
       "flags": [],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "SelectableTile",
@@ -4067,7 +4067,7 @@
       "carbon_twin": "SelectableTile",
       "diff_budget": 2,
       "flags": [],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "Tile",
@@ -4093,7 +4093,7 @@
       "carbon_twin": "Tile",
       "diff_budget": 2,
       "flags": [],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "TileGroup",
@@ -4122,7 +4122,7 @@
       "carbon_twin": "TileGroup",
       "diff_budget": 2,
       "flags": [],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "DatePicker",
@@ -4135,8 +4135,8 @@
       },
       "description": "DatePicker picks a date or a date range from a calendar under one or two date inputs.",
       "platform": {
-        "support": "both",
-        "fallback": "none"
+        "support": "split",
+        "fallback": "draws the calendar where the host has no DatePicker adapter"
       },
       "enums": [
         "anatomy.label",
@@ -4155,7 +4155,7 @@
       "carbon_twin": "DatePicker",
       "diff_budget": 2,
       "flags": [],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "DatePickerInput",
@@ -4190,7 +4190,7 @@
         "requires_parent",
         "no_reference"
       ],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "DatePickerSkeleton",
@@ -4216,7 +4216,7 @@
       "carbon_twin": "DatePickerSkeleton",
       "diff_budget": 2,
       "flags": [],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "Filename",
@@ -4244,7 +4244,7 @@
       "carbon_twin": "Filename",
       "diff_budget": 2,
       "flags": [],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "FileUploader",
@@ -4272,7 +4272,7 @@
       "carbon_twin": "FileUploader",
       "diff_budget": 2,
       "flags": [],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "FileUploaderButton",
@@ -4300,7 +4300,7 @@
       "carbon_twin": "FileUploaderButton",
       "diff_budget": 2,
       "flags": [],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "FileUploaderDropContainer",
@@ -4328,7 +4328,7 @@
       "carbon_twin": "FileUploaderDropContainer",
       "diff_budget": 2,
       "flags": [],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "FileUploaderItem",
@@ -4356,7 +4356,7 @@
       "carbon_twin": "FileUploaderItem",
       "diff_budget": 2,
       "flags": [],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "FileUploaderSkeleton",
@@ -4382,7 +4382,7 @@
       "carbon_twin": "FileUploaderSkeleton",
       "diff_budget": 2,
       "flags": [],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "PageHeader",
@@ -4408,7 +4408,7 @@
       "carbon_twin": "PageHeader",
       "diff_budget": 2,
       "flags": [],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "Tearsheet",
@@ -4434,7 +4434,7 @@
       "carbon_twin": "Tearsheet",
       "diff_budget": 2,
       "flags": [],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "TreeNode",
@@ -4466,7 +4466,7 @@
         "requires_parent",
         "no_reference"
       ],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "TreeView",
@@ -4495,7 +4495,7 @@
       "carbon_twin": "TreeView",
       "diff_budget": 2,
       "flags": [],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "Content",
@@ -4524,7 +4524,7 @@
       "carbon_twin": "Content",
       "diff_budget": 2,
       "flags": [],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "Header",
@@ -4553,7 +4553,7 @@
       "carbon_twin": "Header",
       "diff_budget": 2,
       "flags": [],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "HeaderContainer",
@@ -4582,7 +4582,7 @@
       "carbon_twin": "HeaderContainer",
       "diff_budget": 2,
       "flags": [],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "HeaderGlobalAction",
@@ -4613,7 +4613,7 @@
       "flags": [
         "requires_parent"
       ],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "HeaderGlobalBar",
@@ -4644,7 +4644,7 @@
       "flags": [
         "requires_parent"
       ],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "HeaderMenu",
@@ -4675,7 +4675,7 @@
       "flags": [
         "requires_parent"
       ],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "HeaderMenuButton",
@@ -4706,7 +4706,7 @@
       "flags": [
         "requires_parent"
       ],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "HeaderMenuItem",
@@ -4737,7 +4737,7 @@
       "flags": [
         "requires_parent"
       ],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "HeaderName",
@@ -4768,7 +4768,7 @@
       "flags": [
         "requires_parent"
       ],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "HeaderNavigation",
@@ -4799,7 +4799,7 @@
       "flags": [
         "requires_parent"
       ],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "HeaderPanel",
@@ -4830,7 +4830,7 @@
       "flags": [
         "requires_parent"
       ],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "HeaderSideNavItems",
@@ -4861,7 +4861,7 @@
       "flags": [
         "requires_parent"
       ],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "SideNav",
@@ -4890,7 +4890,7 @@
       "carbon_twin": "SideNav",
       "diff_budget": 2,
       "flags": [],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "SideNavDetails",
@@ -4922,7 +4922,7 @@
         "no_reference",
         "requires_parent"
       ],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "SideNavDivider",
@@ -4953,7 +4953,7 @@
       "flags": [
         "requires_parent"
       ],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "SideNavFooter",
@@ -4985,7 +4985,7 @@
         "no_reference",
         "requires_parent"
       ],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "SideNavHeader",
@@ -5017,7 +5017,7 @@
         "no_reference",
         "requires_parent"
       ],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "SideNavIcon",
@@ -5048,7 +5048,7 @@
       "flags": [
         "requires_parent"
       ],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "SideNavItem",
@@ -5079,7 +5079,7 @@
       "flags": [
         "requires_parent"
       ],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "SideNavItems",
@@ -5110,7 +5110,7 @@
       "flags": [
         "requires_parent"
       ],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "SideNavLink",
@@ -5141,7 +5141,7 @@
       "flags": [
         "requires_parent"
       ],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "SideNavLinkText",
@@ -5172,7 +5172,7 @@
       "flags": [
         "requires_parent"
       ],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "SideNavMenu",
@@ -5203,7 +5203,7 @@
       "flags": [
         "requires_parent"
       ],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "SideNavMenuItem",
@@ -5234,7 +5234,7 @@
       "flags": [
         "requires_parent"
       ],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "StructuredListBody",
@@ -5262,7 +5262,7 @@
       "flags": [
         "requires_parent"
       ],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "StructuredListCell",
@@ -5290,7 +5290,7 @@
       "flags": [
         "requires_parent"
       ],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "StructuredListHead",
@@ -5318,7 +5318,7 @@
       "flags": [
         "requires_parent"
       ],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "StructuredListInput",
@@ -5346,7 +5346,7 @@
       "flags": [
         "requires_parent"
       ],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "StructuredListRow",
@@ -5374,7 +5374,7 @@
       "flags": [
         "requires_parent"
       ],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "StructuredListSkeleton",
@@ -5400,7 +5400,7 @@
       "carbon_twin": "StructuredListSkeleton",
       "diff_budget": 2,
       "flags": [],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "StructuredListWrapper",
@@ -5426,7 +5426,7 @@
       "carbon_twin": "StructuredListWrapper",
       "diff_budget": 2,
       "flags": [],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "DataTable",
@@ -5455,7 +5455,7 @@
       "carbon_twin": "DataTable",
       "diff_budget": 2,
       "flags": [],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "DataTableSkeleton",
@@ -5484,7 +5484,7 @@
       "carbon_twin": "DataTableSkeleton",
       "diff_budget": 2,
       "flags": [],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "Table",
@@ -5515,7 +5515,7 @@
       "flags": [
         "requires_parent"
       ],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "TableActionList",
@@ -5546,7 +5546,7 @@
       "flags": [
         "requires_parent"
       ],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "TableBatchAction",
@@ -5577,7 +5577,7 @@
       "flags": [
         "requires_parent"
       ],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "TableBatchActions",
@@ -5608,7 +5608,7 @@
       "flags": [
         "requires_parent"
       ],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "TableBody",
@@ -5639,7 +5639,7 @@
       "flags": [
         "requires_parent"
       ],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "TableCell",
@@ -5670,7 +5670,7 @@
       "flags": [
         "requires_parent"
       ],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "TableContainer",
@@ -5701,7 +5701,7 @@
       "flags": [
         "requires_parent"
       ],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "TableExpandedRow",
@@ -5732,7 +5732,7 @@
       "flags": [
         "requires_parent"
       ],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "TableExpandHeader",
@@ -5763,7 +5763,7 @@
       "flags": [
         "requires_parent"
       ],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "TableExpandRow",
@@ -5794,7 +5794,7 @@
       "flags": [
         "requires_parent"
       ],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "TableHead",
@@ -5825,7 +5825,7 @@
       "flags": [
         "requires_parent"
       ],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "TableHeader",
@@ -5856,7 +5856,7 @@
       "flags": [
         "requires_parent"
       ],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "TableRow",
@@ -5887,7 +5887,7 @@
       "flags": [
         "requires_parent"
       ],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "TableSelectAll",
@@ -5918,7 +5918,7 @@
       "flags": [
         "requires_parent"
       ],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "TableSelectRow",
@@ -5949,7 +5949,7 @@
       "flags": [
         "requires_parent"
       ],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "TableToolbar",
@@ -5980,7 +5980,7 @@
       "flags": [
         "requires_parent"
       ],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "TableToolbarAction",
@@ -6011,7 +6011,7 @@
       "flags": [
         "requires_parent"
       ],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "TableToolbarContent",
@@ -6042,7 +6042,7 @@
       "flags": [
         "requires_parent"
       ],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "TableToolbarMenu",
@@ -6073,7 +6073,7 @@
       "flags": [
         "requires_parent"
       ],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "TableToolbarSearch",
@@ -6104,7 +6104,7 @@
       "flags": [
         "requires_parent"
       ],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "BottomNavigationBar",
@@ -6132,7 +6132,7 @@
       "carbon_twin": "BottomNavigationBar",
       "diff_budget": 2,
       "flags": [],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "TopNavigationBar",
@@ -6160,7 +6160,7 @@
       "carbon_twin": "TopNavigationBar",
       "diff_budget": 2,
       "flags": [],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "BottomToolbar",
@@ -6188,7 +6188,7 @@
       "carbon_twin": "BottomToolbar",
       "diff_budget": 2,
       "flags": [],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "BottomToolbarPrimaryAction",
@@ -6216,7 +6216,7 @@
       "carbon_twin": "BottomToolbarPrimaryAction",
       "diff_budget": 2,
       "flags": [],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "ActionSheet",
@@ -6229,8 +6229,8 @@
       },
       "description": "ActionSheet is a sheet of options at the bottom of its layer under a title and an optional line, a danger option on its own fill and the cancel option last.",
       "platform": {
-        "support": "both",
-        "fallback": "none"
+        "support": "split",
+        "fallback": "draws the sheet where the host has no ActionSheet adapter"
       },
       "enums": [],
       "behaviors": [
@@ -6246,7 +6246,7 @@
       "carbon_twin": "ActionSheet",
       "diff_budget": 2,
       "flags": [],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "UiPanel",
@@ -6276,7 +6276,7 @@
       "carbon_twin": "UiPanel",
       "diff_budget": 2,
       "flags": [],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "UiPanelItem",
@@ -6305,7 +6305,7 @@
       "carbon_twin": "UiPanelItem",
       "diff_budget": 2,
       "flags": [],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "NavigationList",
@@ -6331,7 +6331,7 @@
       "carbon_twin": "NavigationList",
       "diff_budget": 2,
       "flags": [],
-      "status": "built"
+      "status": "frozen"
     },
     {
       "name": "NavigationListItem",
@@ -6359,7 +6359,7 @@
       "carbon_twin": "NavigationListItem",
       "diff_budget": 2,
       "flags": [],
-      "status": "built"
+      "status": "frozen"
     }
   ],
   "excluded": [
