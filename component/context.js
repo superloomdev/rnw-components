@@ -171,7 +171,7 @@ export default function createContext (Lib, config, built, breakpoint, platform,
   (`_reset.scss:102` `font-feature-settings: 'liga' 1`), so a wrapped line
   holding `fi` drew a tracking step wider per pair. Native text shapes
   its ligatures itself and carries no such key. On web the family ends in
-  the reference's fallback stack (`@carbon/type` `_font-family.scss:19,23`:
+  the reference's fallback stack (`_font-family.scss:19,23`:
   the system face, then the generic family), so a glyph the theme's face
   lacks falls back to the system face, as native text does by itself.
 
