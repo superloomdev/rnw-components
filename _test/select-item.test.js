@@ -53,7 +53,7 @@ describe('SelectItem: every sample renders under all three templates', function 
         assert.equal(parts.block.style.marginLeft, t['control.list_item_padding_inline'] + 'px');
         assert.equal(parts.block.style.marginRight, t['control.list_item_padding_inline'] + 'px');
         assert.equal(parts.label.style.fontSize, t['type.list_item'].fontSize + 'px');
-        assert.equal(parts.label.style.fontFamily, t['font.family.sans']);
+        assert.equal(parts.label.style.fontFamily, cssValue('fontFamily', t['font.family.sans'] + ', system-ui, sans-serif'));
         if (sample.props.disabled === true) {
           assert.equal(parts.label.style.color, cssValue('color', t['color.list_item_label_disabled']));
         } else if (sample.props.selected === true) {

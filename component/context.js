@@ -133,6 +133,28 @@ export default function createContext (Lib, config, built, breakpoint, platform,
 
 
   /********************************************************************
+  The web fallback stack after a theme's family: the system face, then
+  the generic family of the family's kind.
+
+  @param {String} kind - 'sans' | 'serif' | 'mono'
+
+  @return {String} - The tail, starting with a comma
+  *********************************************************************/
+  function webFamilyTail (kind) {
+
+    // Mono and serif name their own generic family; every other kind is sans
+    if (kind === 'mono') {
+      return ', system-ui, monospace';
+    }
+    if (kind === 'serif') {
+      return ', serif';
+    }
+    return ', system-ui, sans-serif';
+
+  }
+
+
+  /********************************************************************
   Read a type set by its leaf name and resolve its family token, so the
   result spreads straight into a Text style. On native the emitted
   lineHeight is resolved on the host's physical pixel grid through the
@@ -148,7 +170,10 @@ export default function createContext (Lib, config, built, breakpoint, platform,
   the reference's reset turns the feature itself on for every element
   (`_reset.scss:102` `font-feature-settings: 'liga' 1`), so a wrapped line
   holding `fi` drew a tracking step wider per pair. Native text shapes
-  its ligatures itself and carries no such key.
+  its ligatures itself and carries no such key. On web the family ends in
+  the reference's fallback stack (`@carbon/type` `_font-family.scss:19,23`:
+  the system face, then the generic family), so a glyph the theme's face
+  lacks falls back to the system face, as native text does by itself.
 
   @param {String} name - e.g. 'body01'
 
@@ -188,9 +213,11 @@ export default function createContext (Lib, config, built, breakpoint, platform,
       }
     }
 
-    // Build the style with the family token resolved
+    // Build the style with the family token resolved, its fallback stack
+    // appended on web
+    const family = token('font.family.' + set.fontFamily);
     const style = {
-      fontFamily: token('font.family.' + set.fontFamily),
+      fontFamily: platform.isNative ? family : family + webFamilyTail(set.fontFamily),
       fontSize: fontSize,
       fontWeight: set.fontWeight,
       letterSpacing: letterSpacing,

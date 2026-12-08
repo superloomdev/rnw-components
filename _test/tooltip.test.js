@@ -85,7 +85,7 @@ describe('Tooltip: every sample state under every template', function () {
         // The label carries the kind's type style and color
         const face = compact ? t['type.tooltip_compact_label'] : t['type.tooltip_label'];
         assert.equal(parts.bubble.firstElementChild.style.color, cssValue('color', t['color.tooltip_label']));
-        assert.equal(parts.bubble.firstElementChild.style.fontFamily, t['font.family.' + face.fontFamily]);
+        assert.equal(parts.bubble.firstElementChild.style.fontFamily, cssValue('fontFamily', t['font.family.' + face.fontFamily] + ', system-ui, sans-serif'));
         assert.equal(parts.bubble.firstElementChild.style.fontSize, face.fontSize + 'px');
         assert.equal(parts.label.textContent, props.label);
 

@@ -95,7 +95,7 @@ describe('SelectItemGroup: every sample renders under all three templates', func
         assert.equal(header.style.paddingRight, t['control.list_item_padding_inline'] + 'px');
         assert.equal(text.textContent, sample.props.label);
         assert.equal(text.style.fontSize, t['type.select_group_label'].fontSize + 'px');
-        assert.equal(text.style.fontFamily, t['font.family.sans']);
+        assert.equal(text.style.fontFamily, cssValue('fontFamily', t['font.family.sans'] + ', system-ui, sans-serif'));
         const leaf = sample.props.disabled === true ? 'list_item_label_disabled' : 'select_group_label';
         assert.equal(text.style.color, cssValue('color', t['color.' + leaf]));
       });

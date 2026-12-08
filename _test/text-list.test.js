@@ -43,6 +43,7 @@ describe('TextList: the lists', function () {
       const square = nested.querySelectorAll('[role="listitem"] > [aria-hidden="true"]')[1];
       assert.equal(square.textContent, '\u25AA\uFE0E', 'the nested unordered marker is a square in text presentation');
       assert.equal(square.style.left, (-t['control.text_list_nested_marker_offset']) + 'px');
+      assert.equal(square.style.fontFamily, cssValue('fontFamily', t['font.family.' + t['type.text_list'].fontFamily] + ', system-ui, sans-serif'), 'the marker falls back to the system face on web');
       const items = ul.querySelectorAll('[role="listitem"]');
       assert.equal(items.length, 2, 'every item is a listitem');
       assert.equal(items[0].style.color || '', '', 'the item itself carries no color');
