@@ -1,3 +1,4 @@
 - **ListItem** (requires_parent): requires_parent: "must be composed inside UnorderedList; measured through UnorderedList's samples."
 - **ListItem** (no_reference): no_reference: "no standalone upstream mount; measured through UnorderedList's samples."
 - **OrderedList**: the root list (ordered and native) insets its items by `spacing.spacing_06` (`_list.scss:37-39`); the `n.` marker sits `control.text_list_ordinal_offset` before the item, inside that inset. A nested list keeps its `control.text_list_nested_indent` margin.
+- **UnorderedList**: the nested marker is `\0025AA\00FE0E` (`_list.scss:99`), the square with the text-presentation selector. Without the selector the square resolved to a different fallback font on Linux: 5.125 wide here, 9.65625 upstream (CI run 47728029723, `nestedMarkers / width`); macOS draws both 5.125.

@@ -41,7 +41,7 @@ describe('TextList: the lists', function () {
       assert.equal(dash.style.left, (-t['control.text_list_marker_offset']) + 'px');
       const nested = await render(React.createElement(system.UnorderedList, { items: NESTED }));
       const square = nested.querySelectorAll('[role="listitem"] > [aria-hidden="true"]')[1];
-      assert.equal(square.textContent, '▪', 'the nested unordered marker is a square');
+      assert.equal(square.textContent, '\u25AA\uFE0E', 'the nested unordered marker is a square in text presentation');
       assert.equal(square.style.left, (-t['control.text_list_nested_marker_offset']) + 'px');
       const items = ul.querySelectorAll('[role="listitem"]');
       assert.equal(items.length, 2, 'every item is a listitem');
