@@ -140,4 +140,38 @@ describe('TabList: overflow seats', function () {
     }
   });
 
+  // The gap after each tab, read from the tab's wrapper
+  const gaps = function (container) {
+    return Array.from(container.querySelectorAll('[role="tab"]')).map(function (tab) {
+      const style = tab.parentElement.style;
+      return style.marginInlineEnd || style.marginRight || '0px';
+    });
+  };
+
+  test('an overflowing row closes each gap toward the template floor, the deficit shared evenly', async function () {
+    for (const template of TEMPLATE_NAMES) {
+      const tokens = buildNative(template).tokens;
+      const rest = tokens['control.tab_item_gap'];
+      const floor = Math.min(rest, tokens['control.tab_item_gap_min']);
+      const parts = await renderList(template);
+      // The row fits: every gap stays at rest
+      await act(async function () {
+        parts.layouts[0](size(200));
+        parts.layouts[1](size(190));
+      });
+      assert.deepEqual(gaps(parts.container), [rest, rest, rest].map(function (g) { return g + 'px'; }), template + ': a fitting row keeps the rest gap');
+      // Three px short: each of the three gaps gives one px, down to the floor
+      await act(async function () {
+        parts.layouts[1](size(203));
+      });
+      assert.deepEqual(gaps(parts.container), [1, 1, 1].map(function () { return Math.max(floor, rest - 1) + 'px'; }), template + ': a row 3 px short closes each gap by 1 px');
+      // Far short: every gap reaches the floor
+      await act(async function () {
+        parts.layouts[1](size(600));
+      });
+      assert.deepEqual(gaps(parts.container), [floor, floor, floor].map(function (g) { return g + 'px'; }), template + ': a row far wider than its box closes every gap to the floor');
+      await cleanup();
+    }
+  });
+
 });

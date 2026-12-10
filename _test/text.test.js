@@ -46,7 +46,7 @@ describe('Text: every sample state under every template', function () {
         // would serialize to a rounded px and lose the subpixel box
         assert.equal(element.style.lineHeight, String(set.lineHeight / set.fontSize));
         assert.equal(element.style.fontWeight, set.fontWeight);
-        assert.equal(element.style.fontFamily, cssValue('fontFamily', t['font.family.' + set.fontFamily]));
+        assert.equal(element.style.fontFamily, cssValue('fontFamily', t['font.family.' + set.fontFamily] + (set.fontFamily === 'mono' ? ', system-ui, monospace' : set.fontFamily === 'serif' ? ', serif' : ', system-ui, sans-serif')));
         assert.equal(element.style.color, cssValue('color', t['color.' + (state.props.color || 'text_primary')]));
         assert.equal(element.textContent, state.props.text || state.props.children);
       });
