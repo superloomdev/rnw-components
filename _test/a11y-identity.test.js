@@ -1,9 +1,11 @@
 // Info: Accessibility identity across templates. For every component and
 // every sample state, the accessibility tree rendered under the default,
 // carbon and shapes themes is identical: roles, aria-* attributes,
-// focusability and text. A theme changes appearance only.
+// focusability and text. A theme changes appearance only. Timers are
+// frozen: a delayed open (the tooltip a focused close button schedules)
+// would otherwise land in whichever render a slow machine lets it reach.
 
-import { afterEach, describe, test } from 'node:test';
+import { after, afterEach, before, describe, mock, test } from 'node:test';
 import assert from 'node:assert/strict';
 
 import * as factories from 'rnw-components/all';
@@ -19,7 +21,14 @@ for (const name of TEMPLATE_NAMES) {
   registries[name] = buildSystem(name, factories);
 }
 
+// No scheduled callback fires while the trees are read
+before(function () {
+  mock.timers.enable({ apis: ['setTimeout'] });
+});
 afterEach(cleanup);
+after(function () {
+  mock.timers.reset();
+});
 
 
 describe('a11y identity: the accessibility tree is the same under every theme', function () {

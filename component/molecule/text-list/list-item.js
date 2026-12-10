@@ -1,7 +1,8 @@
 // Info: ListItem - one row of a text list. The label paints
 // `color.text_list_label` in the list's type; the marker is an
 // `aria-hidden` text run placed `-offset` before the item's
-// padding-box start: en dash unordered, square nested unordered,
+// padding-box start: en dash unordered, square nested unordered (with
+// the text-presentation selector, `_list.scss:99`),
 // `n.` ordered (lower-latin `a.` nested).
 import SPEC from './spec.list-item.js';
 export default function ListItem (ctx) {
@@ -15,7 +16,7 @@ export default function ListItem (ctx) {
       markerOffset: ctx.metric('ListItem', 'markerOffset'), nestedItemPadding: ctx.metric('ListItem', 'nestedItemPadding'),
       nestedMarkerOffset: ctx.metric('ListItem', 'nestedMarkerOffset'), ordinalOffset: ctx.metric('ListItem', 'ordinalOffset')
     };
-    const glyph = kind === 'unordered' ? (props.nested === true ? '▪' : '–') : kind === 'ordered' ? (props.nested === true ? String.fromCharCode(96 + (Utils.isNumber(props.index) ? props.index : 1)) + '.' : (Utils.isNumber(props.index) ? props.index : 1) + '.') : (Utils.isNumber(props.index) ? props.index : 1) + '.';
+    const glyph = kind === 'unordered' ? (props.nested === true ? '\u25AA\uFE0E' : '–') : kind === 'ordered' ? (props.nested === true ? String.fromCharCode(96 + (Utils.isNumber(props.index) ? props.index : 1)) + '.' : (Utils.isNumber(props.index) ? props.index : 1) + '.') : (Utils.isNumber(props.index) ? props.index : 1) + '.';
     const offset = kind === 'unordered' ? (props.nested === true ? metrics.nestedMarkerOffset : metrics.markerOffset) : metrics.ordinalOffset;
     const type = ctx.typeStyle(props.expressive === true ? 'text_list_expressive' : 'text_list');
     const labelColor = ctx.color('text_list_label');
