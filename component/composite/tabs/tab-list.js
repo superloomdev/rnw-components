@@ -67,8 +67,19 @@ export default function TabList (ctx) {
     const overflowMode = ctx.enum('anatomy.tab_overflow');
     const scrollRef = React.useRef(null);
     const [boxWidth, setBoxWidth] = React.useState(0);
-    const [contentWidth, setContentWidth] = React.useState(0);
+    const [naturalWidth, setNaturalWidth] = React.useState(0);
     const [scrollLeft, setScrollLeft] = React.useState(0);
+
+    // A row wider than its box closes the gap after each item toward
+    // `itemGapMin` before any item shrinks, the deficit shared evenly; the
+    // row measured at the rest gap is the natural width
+    const gapRest = contained ? 0 : metrics.itemGap;
+    const gapMin = contained ? 0 : Math.min(gapRest, ctx.metric('TabList', 'itemGapMin'));
+    const deficit = boxWidth > 0 ? naturalWidth - boxWidth : 0;
+    const gap = deficit > 0 ? Math.max(gapMin, gapRest - deficit / items.length) : gapRest;
+    const gapRef = React.useRef(gap);
+    gapRef.current = gap;
+    const contentWidth = naturalWidth - items.length * (gapRest - gap);
     const overflows = overflowMode === 'buttons' && contentWidth > boxWidth + 1;
     const onBoxLayout = function (event) {
       const w = event.nativeEvent.layout.width;
@@ -77,11 +88,12 @@ export default function TabList (ctx) {
       }
     };
     const onContentLayout = function (event) {
-      const w = event.nativeEvent.layout.width;
-      if (w > 0 && w !== contentWidth) {
-        setContentWidth(w);
+      const w = event.nativeEvent.layout.width + items.length * (gapRest - gapRef.current);
+      if (w > 0 && w !== naturalWidth) {
+        setNaturalWidth(w);
       }
     };
+    const itemMetrics = gap === gapRest ? metrics : Object.assign({}, metrics, { itemGap: gap });
     const scrollBy = function (dir) {
       const node = scrollRef.current;
       if (node && typeof node.scrollBy === 'function') {
@@ -201,7 +213,7 @@ export default function TabList (ctx) {
           index: index,
           key: index,
           label: item.label,
-          metrics: metrics,
+          metrics: itemMetrics,
           onClose: close,
           onSelect: function () {
             select(index);

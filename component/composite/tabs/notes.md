@@ -44,6 +44,7 @@ are skipped by the arrows and stay out of the order.
 - `color.tab_layer_*` (hover, active, selected variants) - the state layer
 - `color.tab_contained_container*` (rest, hover, selected), `color.tab_contained_separator`, `border.width_01` - the contained variant
 - `control.tab_height`, `control.tab_padding_inline`, `control.tab_focus_width`, `control.tab_focus_offset`, `color.tab_focus_ring` - geometry and focus
+- `control.tab_item_gap`, `control.tab_item_gap_min` - the gap after each `line` tab, and the gap it closes to when the row is wider than the bar: the deficit is shared evenly over the gaps before any tab shrinks, so tabs may overlap where the template's floor is negative
 
 ## Accessibility
 

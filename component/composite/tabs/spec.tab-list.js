@@ -6,6 +6,7 @@ export default Object.freeze({
   containedPaddingBlock: 'control.tab_contained_padding_block',
   containedTallHeight: 'control.tab_contained_tall_height',
   itemGap: 'control.tab_item_gap',
+  itemGapMin: 'control.tab_item_gap_min',
   paddingInline: 'control.tab_padding_inline',
   dividerWidth: 'control.tab_divider_width',
   trackWidth: 'control.tab_track_width',
