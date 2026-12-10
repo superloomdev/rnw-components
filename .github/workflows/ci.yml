@@ -310,7 +310,7 @@ jobs:
           PKG_VERSION=$(jq -r '.version' package.json)
           if [ "$(jq -r '.private' package.json)" = "true" ]; then
             echo "needs_publish=false" >> $GITHUB_OUTPUT
-            echo "$PKG_NAME is private until launch; publish skipped"
+            echo "$PKG_NAME is private; publish skipped"
             exit 0
           fi
           LOCAL_SHASUM=$(npm pack --dry-run --json 2>/dev/null | jq -r '.[0].shasum')

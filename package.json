@@ -6,7 +6,6 @@
     "name": "sj00"
   },
   "contributors": [],
-  "private": true,
   "license": "MIT",
   "type": "module",
   "sideEffects": false,

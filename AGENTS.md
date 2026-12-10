@@ -49,7 +49,7 @@ None. Every file in this repository is ESM.
 
 ## Package publishing
 
-The package is `private: true` until launch; the CI publish job detects that and skips. At launch the flag is removed and the package follows the transitional policy below.
+CI publishes the package from `main` (the publish job skips a package marked `private`), under the transitional policy below.
 
 **Version policy: transitional, pre-release.** The two rules below are a pre-release convenience, not a framework rule. The constitution's publish guard deliberately defers the remedy for a shasum mismatch to this section, so this is where the policy is declared:
 
