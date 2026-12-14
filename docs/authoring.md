@@ -161,4 +161,4 @@ For each family, ours beside the reference under the three templates and every s
 9. Brand layer: the `acme` layer's color, family, radii and icon overrides reach the render.
 10. Nothing vendor-specific leaked into a generic row (a shape only one system has, without a roster flag).
 
-A finding becomes a `__dev__/DEFECTS.md` row (script-generated from the verdict JSON) and, where a machine could have caught it, a new rule in gate layers 1-3.
+A finding becomes a row in `_test/test-results/DEFECTS.md` (script-generated from the verdict JSON) and, where a machine could have caught it, a new rule in gate layers 1-3.

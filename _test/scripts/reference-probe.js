@@ -1,7 +1,7 @@
 // Info: The M5 reference probe. For each row name it bundles a probe page
-// that mounts the row's upstream per `recipes/probe/<Row>.mount.js`,
+// that mounts the row's upstream per `_test/probe/<Row>.mount.js`,
 // serves it with the pinned upstream stylesheet, applies the recipe's
-// interactions, and writes `__dev__/evidence/0160/recipes/probe/<Row>.json`:
+// interactions, and writes `_test/test-results/probe/<Row>.json`:
 // per state, per recipe part, the box and computed styles the recipe reads.
 // A mount may frame its cell body (`bodyHeight`, `stage`), export `prepare`
 // to settle a state before each read (to re-open a menu the probe's Escape
@@ -24,7 +24,8 @@ import { buildNative } from '../harness/system.js';
 const HERE = dirname(fileURLToPath(import.meta.url));
 const TEST = resolve(HERE, '..');
 const REPO = resolve(TEST, '..');
-const RECIPES = resolve(REPO, '..', '__dev__', 'evidence', '0160', 'recipes');
+const PROBES = join(TEST, 'probe');
+const RESULTS = join(TEST, 'test-results', 'probe');
 const MODULES = join(TEST, 'node_modules');
 const PORT = 5301;
 
@@ -103,7 +104,7 @@ const NATIVE_IMPORTS = 'import NATIVE from ' + JSON.stringify(join(TEST, 'harnes
 function probeEntry (rows) {
 
   const imports = rows.map(function (row) {
-    return 'import ' + row + 'Mount from ' + JSON.stringify(join(RECIPES, 'probe', row + '.mount.js')) + ';';
+    return 'import ' + row + 'Mount from ' + JSON.stringify(join(PROBES, row + '.mount.js')) + ';';
   }).join('\n');
   const mounts = rows.map(function (row) {
     return '  ' + row + ': ' + row + 'Mount';
@@ -198,7 +199,7 @@ const app = createServer(function (req, res) {
   const path = req.url.split('?')[0];
   if (path === '/probe-bundle.js') {
     res.writeHead(200, { 'content-type': 'text/javascript' });
-    res.end(readFileSync(join(HERE, 'probe-bundle.js'), 'utf8'));
+    res.end(readFileSync(join(RESULTS, 'probe-bundle.js'), 'utf8'));
     return;
   }
   if (path === '/upstream.css') {
@@ -714,14 +715,15 @@ async function main () {
     contractCheck(ROWS);
     return;
   }
-  mkdirSync(join(RECIPES, 'probe'), { recursive: true });
+  mkdirSync(RESULTS, { recursive: true });
   const entry = probeEntry(ROWS);
-  writeFileSync(join(HERE, 'probe-entry.generated.js'), entry);
+  const entryFile = join(RESULTS, 'probe-entry.generated.js');
+  writeFileSync(entryFile, entry);
   buildSync({
-    entryPoints: [join(HERE, 'probe-entry.generated.js')],
+    entryPoints: [entryFile],
     bundle: true,
     format: 'esm',
-    outfile: join(HERE, 'probe-bundle.js'),
+    outfile: join(RESULTS, 'probe-bundle.js'),
     platform: 'browser',
     alias: {
       // The mobile upstream's colors read two theme files the installed theme package no longer ships (`bundle:raw`)
@@ -754,18 +756,18 @@ async function main () {
   });
   const mounts = {};
   for (const row of ROWS) {
-    mounts[row] = (await import(join(RECIPES, 'probe', row + '.mount.js'))).default;
+    mounts[row] = (await import(join(PROBES, row + '.mount.js'))).default;
   }
   await page.goto('http://localhost:' + PORT + '/');
   await page.waitForFunction(function () { return window.probeStatus && window.probeStatus.ready === true; }, null, { timeout: 30000 });
   await page.waitForTimeout(400);
   for (const row of ROWS) {
     const result = await probeRow(page, row, mounts[row]);
-    const file = join(RECIPES, 'probe', row + SUFFIX + '.json');
+    const file = join(RESULTS, row + SUFFIX + '.json');
     writeFileSync(file, JSON.stringify(result, null, 2) + '\n');
     process.stdout.write('wrote ' + file + '\n');
     if (Array.isArray(mounts[row].cells)) {
-      const cellsFile = join(RECIPES, 'probe', row + SUFFIX + '.cells.txt');
+      const cellsFile = join(RESULTS, row + SUFFIX + '.cells.txt');
       writeFileSync(cellsFile, cellsCheck(mounts[row], result));
       process.stdout.write('wrote ' + cellsFile + '\n');
     }

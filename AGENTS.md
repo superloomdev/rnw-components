@@ -1,4 +1,4 @@
-# AGENTS.md - codebase-rnw-components-v2
+# AGENTS.md - codebase-rnw-components
 
 ## Build and test commands
 

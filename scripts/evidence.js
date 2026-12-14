@@ -3,11 +3,11 @@
 // counts, components exported, Node and browser test counts, gate count,
 // fire rows, docs pages. Appends one dated block to the evidence file.
 //
-// Usage: node scripts/evidence.js --label "<text>" [--out <path>]
+// Usage: node scripts/evidence.js --label "<text>" [--out <path>]   (default: _test/test-results/batches.txt)
 
 import { execSync } from 'node:child_process';
-import { appendFileSync, existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
-import { join, resolve } from 'node:path';
+import { appendFileSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
 
 import { REPO_ROOT, getRoster } from './lib/components.js';
 
@@ -16,8 +16,8 @@ const arg = function (flag, fallback) {
   return index === -1 ? fallback : process.argv[index + 1];
 };
 const LABEL = arg('--label', 'evidence');
-const OUT = resolve(arg('--out', join(REPO_ROOT, '..', '__dev__', 'evidence', '0160', 'batches.txt')));
 const RESULTS = join(REPO_ROOT, '_test', 'test-results');
+const OUT = resolve(arg('--out', join(RESULTS, 'batches.txt')));
 
 const roster = getRoster();
 const status = {};
@@ -125,7 +125,8 @@ const matrixText = [
   ''
 ].join('\n');
 // matrix.txt lives beside the evidence file the run was labelled into
-writeFileSync(join(resolve(OUT, '..'), 'matrix.txt'), matrixText);
+mkdirSync(dirname(OUT), { recursive: true });
+writeFileSync(join(dirname(OUT), 'matrix.txt'), matrixText);
 
 const block = [
   LABEL + ' (' + new Date().toISOString() + ')',
