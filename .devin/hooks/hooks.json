@@ -1,0 +1,14 @@
+{
+  "PreToolUse": [
+    {
+      "matcher": "exec",
+      "hooks": [
+        {
+          "type": "command",
+          "command": "python3 \"{repo}/.devin/hooks/command-guard.py\"",
+          "timeout": 10
+        }
+      ]
+    }
+  ]
+}

@@ -3,15 +3,15 @@
 // by `_test/census/census.spec.js`). Every number and every row is the scripts'; the
 // reasoning tier adds its classification beside the sheet, never in it.
 //
-// Usage: node scripts/census.js [--out <path>]   (default: ../__dev__/evidence/0160/census-m1.md)
+// Usage: node scripts/census.js [--out <path>]   (default: _test/test-results/census.md)
 
-import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { join, resolve } from 'node:path';
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
 
 import { REPO_ROOT } from './lib/components.js';
 
 const outIndex = process.argv.indexOf('--out');
-const OUT = outIndex === -1 ? resolve(REPO_ROOT, '..', '__dev__', 'evidence', '0160', 'census-m1.md') : resolve(process.argv[outIndex + 1]);
+const OUT = outIndex === -1 ? join(REPO_ROOT, '_test', 'test-results', 'census.md') : resolve(process.argv[outIndex + 1]);
 const RUNS = join(REPO_ROOT, '_test', 'census', 'test-results', 'census');
 // The perceptual budget a state is held to (the roster's default)
 const BUDGET = 2;
@@ -75,5 +75,6 @@ for (const run of runs) {
 }
 
 
+mkdirSync(dirname(OUT), { recursive: true });
 writeFileSync(OUT, lines.join('\n') + '\n');
 process.stdout.write('census: ' + runs.length + ' run(s), ' + total + ' disagreement(s) -> ' + OUT + '\n');

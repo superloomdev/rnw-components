@@ -5,16 +5,16 @@
 // path. Nobody types a row; a defect that a check did not catch is a gate
 // defect first.
 //
-// Usage: node scripts/defects.js [--out <path>]   (default: ../__dev__/DEFECTS.md)
+// Usage: node scripts/defects.js [--out <path>]   (default: _test/test-results/DEFECTS.md)
 
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
-import { join, relative, resolve } from 'node:path';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { dirname, join, relative, resolve } from 'node:path';
 
 import { REPO_ROOT } from './lib/components.js';
 
 const outIndex = process.argv.indexOf('--out');
-const OUT = outIndex === -1 ? resolve(REPO_ROOT, '..', '__dev__', 'DEFECTS.md') : resolve(process.argv[outIndex + 1]);
 const RESULTS = join(REPO_ROOT, '_test', 'test-results');
+const OUT = outIndex === -1 ? join(RESULTS, 'DEFECTS.md') : resolve(process.argv[outIndex + 1]);
 
 const rows = [];
 
@@ -124,5 +124,6 @@ for (const row of rows) {
     return String(cell).replace(ANSI, '').replace(/\|/g, '\\|').replace(/\n/g, ' ');
   }).join(' | ') + ' |');
 }
+mkdirSync(dirname(OUT), { recursive: true });
 writeFileSync(OUT, out.join('\n') + '\n');
 process.stdout.write('defects: ' + rows.length + ' row(s) -> ' + OUT + '\n');
