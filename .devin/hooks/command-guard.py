@@ -519,8 +519,8 @@ SELFTEST_CASES = [
     (False, "git commit -m \"$(cat <<'EOF'\nfeat: x\n\nnode and npx don't run bare; (node) | npx\nEOF\n)\""),
     (False, "printf '%s\\n' 'node x.js' > /tmp/list.txt"),
     # Bare runs block: the three real blocks of 2026-11-16
-    (True, 'cd /Users/sj/Projects/x\nnode --input-type=module -e "\nimport(\'/a/light.js\').then(m=>{ console.log(1) });"'),
-    (True, 'cd /Users/sj/Projects/x\nnpx eslint component/a.js component/b.js 2>&1 | head -40'),
+    (True, 'cd /workspace/x\nnode --input-type=module -e "\nimport(\'/a/light.js\').then(m=>{ console.log(1) });"'),
+    (True, 'cd /workspace/x\nnpx eslint component/a.js component/b.js 2>&1 | head -40'),
     (True, 'cd T && for p in a b; do s=$(cd "$p" && npm pack --dry-run --json 2>/dev/null | grep \'"shasum"\'); v=$(node -e "console.log(require(\'./$p/package.json\').version)" 2>/dev/null || grep v "$p/package.json"); echo "$p $v $s"; done'),
     # The two runs the old word list let through
     (True, 'cd H\nsed -n \'10120,10130p\' data/light.js\ngrep -n "x" data/light.js | grep -vE "^a" | head -15\nnode -e "const m=require(\'data:text/javascript,export default 1\')" 2>/dev/null'),
