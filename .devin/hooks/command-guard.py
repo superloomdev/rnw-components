@@ -19,7 +19,10 @@ PREFIX = {'exec', 'time', 'nohup', 'env', 'sudo', 'caffeinate', 'cd', 'command',
 GUARDED = {'guard.js'}
 ASSIGNMENT = re.compile(r'^[A-Za-z_][A-Za-z0-9_]*\+?=')
 SHELL_COMMAND_FLAG = re.compile(r'^-[A-Za-z]*c[A-Za-z]*$')
+DIRECTORY_CHANGE = re.compile(r'\b(?:cd|pushd|popd|chdir)\b')
 MAX_DEPTH = 6
+LIBRARY_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.realpath(__file__))))
+GUARDED_ROOTS = (LIBRARY_ROOT, os.path.realpath(os.path.join(os.path.dirname(LIBRARY_ROOT), 'codebase-demo-client-rnw')))
 
 
 # ---- Public API ----
@@ -357,8 +360,36 @@ def run_selftest():
             wrong += 1
             print('WRONG (fallback passed): ' + repr(command))
 
+    # Check scope without executing any of the planted commands
+    library, demo = GUARDED_ROOTS
+    workspace = os.path.dirname(library)
+    sibling = os.path.join(workspace, 'codebase-js-helper-modules')
+    framework = os.path.join(workspace, 'codebase-superloom')
+    command = 'node x.js'
+    scopes = [
+        (library, {}, command, (library,)),
+        (os.path.join(library, '_test'), {}, command, (library,)),
+        (demo, {}, command, (demo,)),
+        (os.path.join(demo, 'hosts', 'web'), {}, command, (demo,)),
+        (sibling, {}, command, ()),
+        (framework, {}, command, ()),
+        (workspace, {}, command, ()),
+        (library + '-other', {}, command, ()),
+        (library, {'workdir': sibling}, command, ()),
+        (sibling, {'workdir': demo}, command, (demo,)),
+        (sibling, {'workdir': 'relative'}, command, GUARDED_ROOTS),
+        (None, {}, command, GUARDED_ROOTS),
+        (workspace, {}, 'cd codebase-rnw-components && node x.js', GUARDED_ROOTS),
+        (sibling, {}, 'pushd ../codebase-demo-client-rnw && npx playwright test', GUARDED_ROOTS),
+    ]
+    for cwd, inputs, command, expected in scopes:
+        if guard_scope({'cwd': cwd}, inputs, command) != expected:
+            wrong += 1
+            print('WRONG (scope): ' + repr((cwd, inputs, command)))
+
     # Report the result
-    print('selftest: ' + ('PASS' if wrong == 0 else 'FAIL') + ' (' + str(len(SELFTEST_CASES)) + ' cases, ' + str(wrong) + ' wrong)')
+    count = len(SELFTEST_CASES) + len(scopes)
+    print('selftest: ' + ('PASS' if wrong == 0 else 'FAIL') + ' (' + str(count) + ' cases, ' + str(wrong) + ' wrong)')
     return 0 if wrong == 0 else 1
 
 
@@ -403,6 +434,20 @@ def read_plainly(command):
     return hits
 
 
+def guard_scope(data, inputs, command):
+    # Retain enforcement if the command can change its effective directory
+    cwd = inputs.get('workdir', inputs.get('cwd', data.get('cwd')))
+    if not isinstance(cwd, str) or not os.path.isabs(cwd) or DIRECTORY_CHANGE.search(command):
+        return GUARDED_ROOTS
+
+    # Compare path components after resolving symlinks
+    try:
+        directory = os.path.realpath(cwd)
+        return tuple(root for root in GUARDED_ROOTS if os.path.commonpath((root, directory)) == root)
+    except (OSError, ValueError):
+        return GUARDED_ROOTS
+
+
 def main():
     if sys.argv[1:] == ['selftest']:
         return run_selftest()
@@ -419,14 +464,22 @@ def main():
     if not isinstance(inputs, dict) or not isinstance(inputs.get('command'), str):
         return 0
 
-    hit = find_bare_run(inputs['command'])
+    # Run the existing parser only for a guarded or ambiguous working directory
+    command = inputs['command']
+    scope = guard_scope(data, inputs, command)
+    if not scope:
+        return 0
+
+    # Point the caller at the wrapper in the project that runs the command
+    hit = find_bare_run(command)
     if hit:
+        wrappers = ' or '.join('`' + os.path.join(root, 'scripts', 'guard.js') + '`' for root in scope)
         print(json.dumps({
             'decision': 'block',
             'reason': (
-                'SUPERLOOM HOOK - library command guard: unguarded run `' + hit + '`. '
-                'Run it through `node scripts/guard.js -- <command>` from the library root, '
-                'or use the absolute path to that guard from another directory.'
+                'SUPERLOOM HOOK - project command guard: unguarded run `' + hit + '`. '
+                'Use the project wrapper ' + wrappers + ' with `node <guard-path> -- <command>`, '
+                'or use a documented npm script that runs the wrapper.'
             ),
         }))
     return 0

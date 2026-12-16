@@ -26,7 +26,7 @@ If the verb is not clear, the name is missing, or the name has no roster row, as
 
 ## Execution Contract (binding, every verb)
 
-1. **One component per run.** Touch only these files: its folder, `_test/[stem].test.js`, `component/contract.js`, `all.js`, `_test/fixtures/assertion-integrity.json`, its roster row in `data/roster.json`, the regenerated `docs/components/[Family].md` and the regenerated `catalog.js`. A change to a different file is a STOP.
+1. **One component per run.** Use only the paths in the staging command of Phase D. In `data/roster.json`, change only this component's row. The only exception is the Phase B request in `CONTRACT-REQUESTS.md`. Stop on any other change.
 2. **Phases run in order.** Do not skip, merge or reorder them.
 3. **No vendor names** in the files that the package ships (`component/`, `behaviors/`, `components.js`, `all.js`, `README.md`, `ROBOTS.md`) or in `notes.md`. Vendor names are permitted only in `data/`, `scripts/`, `DECISIONS.md` and `_test/`.
 4. **Do not invent a behavior, token, enum value or icon name in this run.** A missing behavior is a STOP with a written request (Phase B). So is a token that the contract does not have, or an icon name that is not in `data/icons.json`.
@@ -164,7 +164,7 @@ export default function [Name] (ctx) {
 2. Print the roster row:
    // turbo
    ```bash
-   node -e "const r=require('./data/roster.json').rows.find(x=>x.name==='[Name]'); console.log(JSON.stringify(r,null,2))"
+   node scripts/guard.js -- node -e "const r=require('./data/roster.json').rows.find(x=>x.name==='[Name]'); console.log(JSON.stringify(r,null,2))"
    ```
 3. **Gate - the reply MUST contain** one verbatim quote from each file of step 1, and a table: `name | tier | family | platform.support | reference.kind | enums | behaviors | parent | flags | status`.
 
@@ -176,7 +176,7 @@ export default function [Name] (ctx) {
 4. Enums: each token in the row's `enums` must be a contract enum:
    // turbo
    ```bash
-   node -e "import('helper-themer').then(async m=>{const u=(await import('helper-utils')).default({});const T=m.default({Utils:u,Debug:(await import('helper-debug')).default({Utils:u})});const c=T.getContract();for(const t of process.argv.slice(1))console.log(t, JSON.stringify(c.tokens[t]||'MISSING'))})" [enum tokens...]
+   node ../scripts/guard.js -- node -e "import('helper-themer').then(async m=>{const u=(await import('helper-utils')).default({});const T=m.default({Utils:u,Debug:(await import('helper-debug')).default({Utils:u})});const c=T.getContract();for(const t of process.argv.slice(1))console.log(t, JSON.stringify(c.tokens[t]||'MISSING'))})" [enum tokens...]
    ```
    (Cwd = `_test`.) If a token prints `MISSING` or has no `values`: STOP.
 5. Tokens and icons: list each token that the anatomy needs (heights, paddings, radii, borders, colors, type sets, icon sizes) and each icon name. Check the tokens with the command of step 4. Check the icons against `data/icons.json`.
@@ -203,24 +203,24 @@ Write the files in this order. Write each file whole, by hand, from the embedded
 9. `data/roster.json`: set the `status` of this row to `built` (add). Replace a placeholder `description` with one sentence. The sentence states what the component arranges and explains each flag with the phrases of the roster checker.
 10. Regenerate the family page and the host catalog:
     ```bash
-    node scripts/docs-generate.js && node scripts/catalog-generate.js
+    npm run docs:generate && npm run catalog:generate
     ```
 
 ## Phase D - Check (convergence gate)
 
 1. Run:
    ```bash
-   git add -N . && npm run check -- [Name] 2>&1 | tail -40
+   set -o pipefail; git add -N -- "component/[tier]/[family]" "_test/[stem].test.js" component/contract.js all.js _test/fixtures/assertion-integrity.json data/roster.json "docs/components/[Family].md" catalog.js && npm run check -- [Name] 2>&1 | tail -40
    ```
 2. Fire only the new rows of this component, one at a time:
    ```bash
-   node fire.js --only [row-id] 2>&1 | tail -5
+   set -o pipefail; npm run fire -- --only [row-id] 2>&1 | tail -5
    ```
    (Cwd = `_test`.) Each row must print `FIRED`. A `NOT FAILED` row means that the test asserts nothing. Fix the test, not the manifest.
 3. Roster and docs:
    // turbo
    ```bash
-   node scripts/roster-check.js && git diff --stat -- docs/components
+   npm run roster:check && git diff --stat -- docs/components
    ```
 4. Converge: repeat steps 1 to 3 until two runs in a row are clean with no edit between them (cap 5). An edit resets the count.
 5. **Gate - the reply MUST contain** these items:
@@ -232,9 +232,9 @@ Write the files in this order. Write each file whole, by hand, from the embedded
 
 1. Build the bundle and the contact sheet (one PNG for each family, with each template stacked):
    ```bash
-   npm run bundle --silent && npx playwright test sheet.spec.js 2>&1 | tail -5
+   set -o pipefail; npm run bundle --silent && node ../scripts/guard.js -- npx playwright test sheet.spec.js 2>&1 | tail -5
    ```
-   (Cwd = `_test`.) Open `_test/test-results/sheet/[Family].png`.
+   (Cwd = `_test`.) Open `_test/test-results/sheet/[Family].png` and `_test/test-results/sheet/[Family].dark.png`.
 2. Walk the layer-4 checklist in `docs/authoring.md`: anatomy, geometry, color, type, states, enums, icons, cross-template, brand layer, vendor leak. Fix each finding in Phase C and check it again in Phase D.
 3. **Gate - the reply MUST contain** `Contact sheet: [Family] reviewed, [N] findings -> fixed` with the checklist ticked.
 
@@ -242,7 +242,13 @@ Write the files in this order. Write each file whole, by hand, from the embedded
 
 1. Commit only this component, after the user approves the evidence of Phases D and E:
    ```bash
-   git add -A && git commit -m "feat([family]): [add|fix] [Name]"
+   git add -- "component/[tier]/[family]" "_test/[stem].test.js" component/contract.js all.js _test/fixtures/assertion-integrity.json data/roster.json "docs/components/[Family].md" catalog.js
+   git diff --cached --name-only
+   git diff --cached -- data/roster.json
+   ```
+   If any staged change is outside this component's approved scope, STOP. Do not unstage other work.
+   ```bash
+   git commit -m "feat([family]): [add|fix] [Name]"
    ```
 2. Give the next steps to the execution tier by name. Do not run them here: "`npm run batch` when the batch has 8-12 components." "`npm run verify` before any push to `main`."
 3. STOP. Do not continue to another component in the same run.
