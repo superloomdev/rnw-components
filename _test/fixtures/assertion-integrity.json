@@ -2258,8 +2258,8 @@
     {
       "id": "multiselect-query-keeps-values",
       "file": "behaviors/multi-select.js",
-      "find": "      const before = live.text;\n      if (!live.inputControlled) {\n        live.raw = next;",
-      "replace": "      const before = live.text;\n      setSelected([]);\n      if (!live.inputControlled) {\n        live.raw = next;",
+      "find": "      const before = live.text;\n\n      // Write the draft when this control owns the text\n      if (!live.inputControlled) {\n        // Take the edit as the text and as the query\n        live.raw = next;",
+      "replace": "      const before = live.text;\n      setSelected([]);\n\n      // Write the draft when this control owns the text\n      if (!live.inputControlled) {\n        // Take the edit as the text and as the query\n        live.raw = next;",
       "runner": "node",
       "test": "multiselect-behavior.test.js",
       "testName": "filtering hides rows, never selections; the predicate receives exactly { item, inputValue }",
@@ -2298,8 +2298,8 @@
     {
       "id": "multiselect-filter-values-web",
       "file": "behaviors/multi-select.js",
-      "find": "      const before = live.text;\n      if (!live.inputControlled) {\n        live.raw = next;",
-      "replace": "      const before = live.text;\n      setSelected([]);\n      if (!live.inputControlled) {\n        live.raw = next;",
+      "find": "      const before = live.text;\n\n      // Write the draft when this control owns the text\n      if (!live.inputControlled) {\n        // Take the edit as the text and as the query\n        live.raw = next;",
+      "replace": "      const before = live.text;\n      setSelected([]);\n\n      // Write the draft when this control owns the text\n      if (!live.inputControlled) {\n        // Take the edit as the text and as the query\n        live.raw = next;",
       "runner": "pw",
       "test": "multiselect-anatomy.spec.js",
       "testName": "filterable multiple-choice edits its query without erasing the selected values",
