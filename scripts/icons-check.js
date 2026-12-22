@@ -45,32 +45,49 @@ if (JSON.stringify(names) !== JSON.stringify([...names].sort())) {
 }
 
 for (const semantic of names) {
+  // Read the mapping of this name
   const mapping = manifest.icons[semantic];
+
+  // Report a name outside the naming form
   if (!/^[a-z][a-z0-9_]*$/.test(semantic)) {
     fail(`${semantic}: invalid semantic name`);
   }
+
+  // Report a mapping with another set of keys, and skip its glyph
   if (!mapping || Object.keys(mapping).join(',') !== 'carbon') {
     fail(`${semantic}: mapping must contain carbon`);
     continue;
   }
+
+  // Report a mapping with no glyph name, and skip its glyph
   if (typeof mapping.carbon !== 'string' || mapping.carbon.length === 0) {
     fail(`${semantic}: empty mapping`);
     continue;
   }
 
+  // Find the glyph in the pinned set
   const carbon = carbonByName.get(mapping.carbon);
+
+  // Check the glyph's sizes and markup when the set has it
   if (!carbon) {
     fail(`${semantic}: Carbon icon '${mapping.carbon}' does not exist`);
   } else {
+    // Record the glyph as used, then read the sizes it is drawn at
     mappedCarbon.add(mapping.carbon);
     const available = new Set(carbon.output.map((output) => output.size));
     const fallback = available.has(32) ? 32 : [...available][0];
+
+    // Check that each size has a glyph or a base to scale
     for (const size of sizes) {
+      // Report a size that nothing can draw
       if (!available.has(size) && !fallback) {
         fail(`${semantic}: no Carbon fallback at ${size}`);
       }
     }
+
+    // Check the markup of each drawing
     for (const asset of carbon.assets) {
+      // Report an element the renderer cannot draw
       if (/<switch\b|<foreignObject\b/i.test(asset.source)) {
         fail(`${semantic}: Carbon icon needs switch or foreignObject`);
       }
@@ -80,11 +97,13 @@ for (const semantic of names) {
 }
 
 for (const name of oldSemanticNames) {
+  // Report an old name with no mapping
   if (!manifest.icons[name]) {
     fail(`old semantic name missing: ${name}`);
   }
 }
 for (const carbon of imports.carbonNames) {
+  // Report a scanned glyph that no name maps to
   if (!mappedCarbon.has(carbon)) {
     fail(`scanned Carbon icon unmapped: ${carbon}`);
   }

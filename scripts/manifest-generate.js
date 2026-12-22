@@ -24,6 +24,7 @@ for (const component of components) {
   lines.push('import * as sample_' + component.name + ' from \'' + path + '\';');
 }
 const referenced = components.filter(function (component) {
+  // Keep a component that has a reference
   return component.reference !== null;
 });
 for (const component of referenced) {
@@ -33,25 +34,31 @@ for (const component of referenced) {
 lines.push('');
 lines.push('export const references = {');
 lines.push(referenced.map(function (component) {
+  // Map the name to its imported reference
   return '  ' + component.name + ': reference_' + component.name;
 }).join(',\n'));
 lines.push('};');
 lines.push('');
 lines.push('export const frames = {');
 lines.push(components.map(function (component) {
+  // Map the name to its sample's frame, or to null
   return '  ' + component.name + ': sample_' + component.name + '.FRAME || null';
 }).join(',\n'));
 lines.push('};');
 lines.push('');
 lines.push('export const samples = {');
 lines.push(components.map(function (component) {
+  // Map the name to its sample states
   return '  ' + component.name + ': sample_' + component.name + '.default';
 }).join(',\n'));
 lines.push('};');
 lines.push('');
 lines.push('export const rows = ' + JSON.stringify(components.reduce(function (out, component) {
+  // Copy the roster fields the browser gates read
   const row = rows[component.name];
   out[component.name] = { family: row.family, tier: row.tier, reference: row.reference, enums: row.enums, diff_budget: row.diff_budget, flags: row.flags };
+
+  // Hand the map to the next component
   return out;
 }, {}), null, 2) + ';');
 lines.push('');
