@@ -38,19 +38,27 @@ structurally and resolves each one against `.ci-step-map.tsv`. Steps whose
 *********************************************************************/
 function getGates () {
 
+  // Read the census
   const json = execSync('node scripts/ci-census.js --json', {
     cwd: REPO_ROOT, encoding: 'utf8'
   });
   const steps = JSON.parse(json);
   const gates = [];
 
+  // Keep each step that maps to the enforcement gates
   for (const step of steps) {
+    // Read the local gates of the step
     const gateList = (step.local_gate || '').split(',').map(function (g) {
+      // Drop the white space around the name
       return g.trim();
     }).filter(Boolean);
+
+    // Skip a step that is no enforcement gate
     if (!gateList.includes('gates')) {
       continue;
     }
+
+    // Keep what the replay needs
     gates.push({
       name: step.name,
       job: step.job,
@@ -59,6 +67,7 @@ function getGates () {
     });
   }
 
+  // Return the gates in workflow order
   return gates;
 
 }
@@ -74,11 +83,15 @@ steps whose kind the census classifies as `install`.
 *********************************************************************/
 function getJobInstallDirs (job) {
 
+  // Read the steps of the workflow
   const steps = JSON.parse(execSync('node scripts/ci-census.js --json', { cwd: REPO_ROOT, encoding: 'utf8' }));
 
+  // Return the directory of each install step of the job
   return steps.filter(function (step) {
+    // Keep the job's own install steps
     return step.job === job && step.kind === 'install';
   }).map(function (step) {
+    // Drop the slash at the end of the directory
     return (step.working_directory || '').replace(/\/$/, '');
   });
 
@@ -93,28 +106,45 @@ node_modules and .git, as repo-relative parent directories.
 *********************************************************************/
 function getInstalledDirs () {
 
+  // Init the list of directories
   const out = [];
   const walk = function (relative, depth) {
+
+    // Name the folder to read
     const absolute = path.join(REPO_ROOT, relative);
+
+    // Read each entry of the folder
     for (const name of readdirSync(absolute)) {
+      // Skip the repository data and a folder that is set aside
       if (name === '.git' || name.endsWith('.verify-aside')) {
         continue;
       }
+
+      // Name the entry's full path
       const child = path.join(absolute, name);
+
+      // Skip an entry that is not a folder
       if (!statSync(child).isDirectory()) {
         continue;
       }
+
+      // Record the parent, and do not read the packages inside
       if (name === 'node_modules') {
         out.push(relative);
         continue;
       }
+
+      // Go deeper only as far as a package of the repository can be
       if (depth < 3) {
         walk(path.join(relative, name), depth + 1);
       }
     }
   };
+
+  // Start at the root
   walk('', 0);
 
+  // Return the parent directories
   return out;
 
 }
@@ -137,14 +167,18 @@ function withJobFilesystem (job, fn) {
   // Set aside what the job does not install
   const keep = getJobInstallDirs(job);
   const aside = getInstalledDirs().filter(function (dir) {
+    // Keep a directory the job does not install
     return !keep.includes(dir);
   });
+
+  // Move each folder of packages aside
   for (const dir of aside) {
     renameSync(path.join(REPO_ROOT, dir, 'node_modules'), path.join(REPO_ROOT, dir, 'node_modules.verify-aside'));
   }
 
   // Replay the job's install steps the working tree has not run yet
   for (const dir of keep) {
+    // Install only where the packages are missing
     if (!existsSync(path.join(REPO_ROOT, dir, 'node_modules'))) {
       install('npm install', path.join(REPO_ROOT, dir));
     }
@@ -154,6 +188,7 @@ function withJobFilesystem (job, fn) {
   try {
     fn();
   } finally {
+    // Put each folder back, also after a failure
     for (const dir of aside) {
       renameSync(path.join(REPO_ROOT, dir, 'node_modules.verify-aside'), path.join(REPO_ROOT, dir, 'node_modules'));
     }
@@ -177,16 +212,20 @@ Run one named check and record the outcome without stopping the run.
 *********************************************************************/
 function runCheck (name, fn) {
 
+  // Print the check's title and start its clock
   process.stdout.write('\n\x1b[1m=== ' + name + ' ===\x1b[0m\n');
   const started = Date.now();
 
+  // Run the check and turn a throw into a result
   try {
+    // Run the check, then record its time and its pass
     fn();
     phaseSeconds.push([name, (Date.now() - started) / 1000]);
     process.stdout.write('\x1b[32mPASS\x1b[0m ' + name + '\n');
     // Report success to the caller
     return true;
   } catch {
+    // Record the time and the failure, and let the run go on
     phaseSeconds.push([name, (Date.now() - started) / 1000]);
     process.stdout.write('\x1b[31mFAIL\x1b[0m ' + name + '\n');
     // Report failure to the caller
@@ -198,6 +237,7 @@ function runCheck (name, fn) {
 
 // Run a shell command from the repo root, surfacing its output on failure
 function sh (cmd, cwd) {
+
   // Actions runs every step's run text under `bash --noprofile --norc -eo
   // pipefail {0}`; replay with the same shell so a failing first line fails
   // the step instead of being masked by a later command's exit
@@ -224,15 +264,21 @@ Run an install command, retrying once on a transient network failure.
 *********************************************************************/
 function install (cmd, cwd) {
 
+  // Install, and read a failure before it is final
   try {
     const out = execSync(cmd, { cwd: cwd, stdio: 'pipe', encoding: 'utf8' });
     process.stdout.write(out);
   } catch (error) {
+    // Print what the failed attempt said
     const output = String(error.stdout || '') + String(error.stderr || '');
     process.stdout.write(output);
+
+    // Pass on a failure that is not from the network
     if (!TRANSIENT_INSTALL.test(output)) {
       throw error;
     }
+
+    // Try one more time, with the output shown
     process.stdout.write('\x1b[33minstall retry 1 of 1\x1b[0m after transient registry or network error\n');
     sh(cmd, cwd);
   }
@@ -267,11 +313,17 @@ process.stdout.write('extracted ' + gates.length + ' enforcement gates from cens
 const NON_PORTABLE = ['\\b', '\\d', '\\s', '\\w', '(?'];
 for (const gate of gates) {
   const lines = gate.script.split('\n');
+
+  // Read each line of the gate's script
   for (const line of lines) {
+    // Skip a line with no search
     if (!line.includes('grep')) {
       continue;
     }
+
+    // Look for each construct that only some tools know
     for (const construct of NON_PORTABLE) {
+      // Stop at the first one, before any gate runs
       if (line.includes(construct)) {
         process.stdout.write('FAIL ' + gate.name + ': non-portable construct in an -E pattern\n');
         process.exit(1);
@@ -288,13 +340,18 @@ const untracked = execSync('git ls-files --others --exclude-standard', {
 }).trim();
 
 if (untracked) {
+  // Say why the run stops
   process.stdout.write(
     '\n\x1b[31mFAIL\x1b[0m untracked files are invisible to git grep gates.\n' +
     'Use git add -N on each intended file before trusting verification:\n'
   );
+
+  // Name each untracked file
   for (const file of untracked.split('\n')) {
     process.stdout.write('  ' + file + '\n');
   }
+
+  // Stop before a gate gives a false pass
   process.exit(1);
 }
 
@@ -304,18 +361,25 @@ const executed = [];
 
 // Replay the gates job by job, each with that job's filesystem
 const gateJobs = gates.map(function (gate) {
+  // Take the job of the gate
   return gate.job;
 }).filter(function (job, index, all) {
+  // Keep each job one time, in workflow order
   return all.indexOf(job) === index;
 });
 for (const job of gateJobs) {
   withJobFilesystem(job, function () {
+    // Replay each gate of the job
     for (const gate of gates.filter(function (entry) {
+      // Keep the gates of this job
       return entry.job === job;
     })) {
       const ok = runCheck(gate.name, function () {
+        // Run the script in the step's own directory
         sh(gate.script, gate.workdir ? path.join(REPO_ROOT, gate.workdir) : REPO_ROOT);
       });
+
+      // Count the result of the gate
       if (ok) {
         passed++;
       } else {
@@ -328,7 +392,9 @@ executed.push('gates');
 
 if (!GATES_ONLY) {
 
+  // Install again from nothing, as the workflow does
   if (runCheck('clean install', function () {
+    // Remove the packages, then install both levels
     sh('rm -rf node_modules package-lock.json _test/node_modules _test/package-lock.json');
     install('npm install', REPO_ROOT);
     install('npm install', path.join(REPO_ROOT, '_test'));
@@ -337,18 +403,26 @@ if (!GATES_ONLY) {
   } else {
     failed.push('clean install');
   }
+
+  // Record the gate as executed, whatever its result
   executed.push('clean install');
 
+  // Lint the whole repository
   if (runCheck('eslint', function () {
+    // Run the linter as the workflow does
     sh('npx eslint .');
   })) {
     passed++;
   } else {
     failed.push('eslint');
   }
+
+  // Record that the linter ran
   executed.push('eslint');
 
+  // Generate the pages again and compare them
   if (runCheck('docs regenerated', function () {
+    // Write both outputs, then fail on a difference
     sh('node scripts/docs-generate.js');
     sh('node scripts/catalog-generate.js');
     sh('git diff --exit-code -- docs/components catalog.js');
@@ -357,19 +431,27 @@ if (!GATES_ONLY) {
   } else {
     failed.push('docs regenerated');
   }
+
+  // Record that the comparison ran
   executed.push('docs regenerated');
 
+  // Run the Node gates
   if (runCheck('unit tests (_test)', function () {
+    // Run the test script of the test folder
     sh('npm test', path.join(REPO_ROOT, '_test'));
   })) {
     passed++;
   } else {
     failed.push('unit tests (_test)');
   }
+
+  // Record that the Node gates ran
   executed.push('unit tests (_test)');
 
+  // Run the two slow gates only in a full run
   if (!FAST) {
 
+    // Run the browser gates
     if (runCheck('browser gates', function () {
       // Direct npx playwright and node spawns go through the guard (D43);
       // the npm scripts are already guarded in _test/package.json
@@ -380,8 +462,11 @@ if (!GATES_ONLY) {
     } else {
       failed.push('browser gates');
     }
+
+    // Record that the browser gates ran
     executed.push('browser gates');
 
+    // Prove that each planted defect fails its test
     if (runCheck('fire', function () {
       // The CI 'Run fire' step's heap tripwire, mirrored so local and CI
       // see the same child-termination behavior. The full output goes to
@@ -397,6 +482,8 @@ if (!GATES_ONLY) {
     } else {
       failed.push('fire');
     }
+
+    // Record that the planted defects ran
     executed.push('fire');
 
   }
@@ -413,10 +500,15 @@ for (const [name, seconds] of phaseSeconds) {
 process.stdout.write('passed: ' + passed + '\n');
 
 if (failed.length >= 1) {
+  // Say that the run failed
   process.stdout.write('\x1b[31mfailed:\x1b[0m\n');
+
+  // Name each failed gate
   for (const name of failed) {
     process.stdout.write('  - ' + name + '\n');
   }
+
+  // Exit with a failure
   process.exit(1);
 }
 
@@ -424,6 +516,7 @@ if (failed.length >= 1) {
 // executed in this run. In gates-only or fast mode, the full gate set is
 // not executed, so the assertion is skipped and no stamp is written.
 if (!GATES_ONLY && !FAST) {
+  // Check that each mapped gate was executed
   execSync('node scripts/ci-census.js --assert-executed "' + executed.join(',') + '"', {
     cwd: REPO_ROOT, stdio: 'inherit'
   });
@@ -434,6 +527,7 @@ if (!GATES_ONLY && !FAST) {
   writeFileSync(path.join(REPO_ROOT, '.verify-stamp'), hash + '\n');
   process.stdout.write('verify stamp written\n');
 } else if (FAST) {
+  // Say that a fast run proves less than a full one
   process.stdout.write('ci parity: fast mode - executed-set assertion skipped; run npm run verify before pushing to main\n');
 }
 
