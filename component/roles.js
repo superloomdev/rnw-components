@@ -27,6 +27,7 @@ export const FIELD_PRESENTATION_TOKENS = Object.freeze([
   'control.field_icon_inset', 'control.field_icon_gap', 'control.field_message_inset', 'control.field_message_gap',
   'type.field_value', 'type.field_label', 'type.field_label_raised', 'type.field_helper'
 ].concat(FIELD_COLORS.map(function (cell) {
+  // Name the full token of this color cell
   return 'color.' + cell;
 })));
 

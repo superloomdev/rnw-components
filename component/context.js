@@ -35,6 +35,7 @@ Build the context every component factory receives.
 *********************************************************************/
 export default function createContext (Lib, config, built, breakpoint, platform, contract, specs, Registry, options) {
 
+  // Bind the helpers and the theme's base token map
   const Utils = Lib.Utils;
   const flat = built.tokens;
 
@@ -93,6 +94,7 @@ export default function createContext (Lib, config, built, breakpoint, platform,
   *********************************************************************/
   function token (name) {
 
+    // Return the reading at this context's own level
     return tokenAt(level, name);
 
   }
@@ -108,6 +110,7 @@ export default function createContext (Lib, config, built, breakpoint, platform,
   *********************************************************************/
   function colorAt (readLevel, name) {
 
+    // Return the color token at the given level
     return tokenAt(readLevel, 'color.' + name);
 
   }
@@ -122,6 +125,7 @@ export default function createContext (Lib, config, built, breakpoint, platform,
   *********************************************************************/
   function color (name) {
 
+    // Return the color at this context's own level
     return colorAt(level, name);
 
   }
@@ -146,9 +150,13 @@ export default function createContext (Lib, config, built, breakpoint, platform,
     if (kind === 'mono') {
       return ', system-ui, monospace';
     }
+
+    // A serif family falls back to the generic serif
     if (kind === 'serif') {
       return ', serif';
     }
+
+    // Every other kind ends in the generic sans family
     return ', system-ui, sans-serif';
 
   }
@@ -194,14 +202,23 @@ export default function createContext (Lib, config, built, breakpoint, platform,
 
     // Resolve lineHeight on the host's physical pixel grid on native only
     if (platform.isNative) {
+      // Read the host's pixel grid
       const pixelRatio = Lib.ReactNative && Lib.ReactNative.PixelRatio;
+
+      // Reject a host without the grid; a guessed one would misplace lines
       if (Utils.isNullOrUndefined(pixelRatio) || !Utils.isFunction(pixelRatio.roundToNearestPixel)) {
         throw new TypeError('ctx.typeStyle on native requires Lib.ReactNative.PixelRatio.roundToNearestPixel');
       }
+
+      // Snap the scaled line height to the grid
       lineHeight = Lib.ReactNative.PixelRatio.roundToNearestPixel(lineHeight);
+
+      // Reject a grid answer that is not a finite number
       if (!Utils.isNumber(lineHeight) || !Number.isFinite(lineHeight)) {
         throw new TypeError('Lib.ReactNative.PixelRatio.roundToNearestPixel returned a non-finite lineHeight for "' + name + '"');
       }
+
+      // Correct the height for the measure step of iOS
       if (platform.os === 'ios') {
         // React Native on iOS adds 0.001 to a text's measured height before
         // it ceils it to the pixel grid (`TextMeasurementRounding.h:36-39`),
@@ -242,10 +259,12 @@ export default function createContext (Lib, config, built, breakpoint, platform,
   *********************************************************************/
   function textPresentation (style) {
 
+    // Reject a style with no usable size or line height
     if (Utils.isNullOrUndefined(style) || !Utils.isNumber(style.lineHeight) || !Utils.isNumber(style.fontSize) || style.fontSize === 0) {
       throw new TypeError('ctx.textPresentation requires a style with numeric fontSize and lineHeight');
     }
 
+    // Return a copy with the line height in the platform's own form
     return Object.assign({}, style, {
       lineHeight: platform.split({
         web: String(style.lineHeight / style.fontSize),
@@ -270,12 +289,16 @@ export default function createContext (Lib, config, built, breakpoint, platform,
 
     // Validate the spec sheet exists
     const spec = specs[component];
+
+    // Reject a component that declares no metrics
     if (Utils.isNullOrUndefined(spec)) {
       throw new TypeError('component "' + component + '" has no spec sheet');
     }
 
     // Validate the metric exists
     const entry = spec[name];
+
+    // Reject a name the spec sheet does not hold
     if (Utils.isNullOrUndefined(entry)) {
       throw new TypeError('metric "' + component + '.' + name + '" is not in the spec sheet');
     }
@@ -287,9 +310,12 @@ export default function createContext (Lib, config, built, breakpoint, platform,
 
     // A constant is a declared decision, and must be numeric
     if (entry.constant !== undefined) {
+      // Reject a constant that is not a number
       if (!Utils.isNumber(entry.constant)) {
         throw new TypeError('metric "' + component + '.' + name + '" declares a non-numeric constant');
       }
+
+      // Return the declared constant
       return entry.constant;
     }
 
@@ -300,7 +326,10 @@ export default function createContext (Lib, config, built, breakpoint, platform,
 
     // Resolve every operand
     const values = entry.tokens.map(token);
+
+    // Reject an operand that is not a number
     for (const value of values) {
+      // Name the metric whose token cannot be combined
       if (!Utils.isNumber(value)) {
         throw new TypeError('metric "' + component + '.' + name + '" combines a non-numeric token');
       }
@@ -308,6 +337,8 @@ export default function createContext (Lib, config, built, breakpoint, platform,
 
     // Apply the operation
     let result = values[0];
+
+    // Fold the remaining operands into the first
     for (let i = 1; i < values.length; i++) {
       result = entry.operation === 'sum' ? result + values[i] : result - values[i];
     }
@@ -330,6 +361,8 @@ export default function createContext (Lib, config, built, breakpoint, platform,
 
     // Validate the contract declares this token as an enum
     const definition = contract.tokens[name];
+
+    // Reject a token that lists no values
     if (Utils.isNullOrUndefined(definition) || !Utils.isArray(definition.values)) {
       throw new TypeError('token "' + name + '" is not an enum token in the contract');
     }
@@ -367,12 +400,16 @@ export default function createContext (Lib, config, built, breakpoint, platform,
 
     // Read the literal
     const literal = token('icon.' + name);
+
+    // Reject a token that holds no glyph
     if (literal.icon !== true) {
       throw new TypeError('token "icon.' + name + '" is not an icon literal');
     }
 
     // Prefer the set's own glyph at this size
     const variant = Utils.isObject(literal.sizes) ? literal.sizes[String(size)] : undefined;
+
+    // Return the set's own glyph when it draws this size
     if (!Utils.isNullOrUndefined(variant)) {
       return { viewBox: variant.viewBox, paths: variant.paths };
     }
@@ -411,6 +448,8 @@ export default function createContext (Lib, config, built, breakpoint, platform,
     const keyboardOnly = family !== 'field' && enumValue('feedback.focus_trigger') === 'keyboard';
     const shows = state.focused === true && (!keyboardOnly || state.focusVisible === true);
     const width = options !== undefined && Utils.isNumber(options.width) ? options.width : token('control.' + family + '_focus_width');
+
+    // Draw nothing without a visible focus or without a width
     if (!shows || width === 0) {
       return {};
     }
@@ -418,6 +457,8 @@ export default function createContext (Lib, config, built, breakpoint, platform,
     // The ring, at its offset from the edge
     const offset = options !== undefined && Utils.isNumber(options.offset) ? options.offset : token('control.' + family + '_focus_offset');
     const ringColor = options !== undefined && Utils.isString(options.ringLeaf) ? color(options.ringLeaf) : color(family + '_focus_ring');
+
+    // Return an outline for every ring that is not inside a button's edge
     if (family !== 'button' || offset >= 0) {
       return { outlineColor: ringColor, outlineOffset: offset, outlineStyle: 'solid', outlineWidth: width };
     }
@@ -432,13 +473,18 @@ export default function createContext (Lib, config, built, breakpoint, platform,
       : options !== undefined && Utils.isNumber(options.gapWidth) ? options.gapWidth
         : token('control.' + family + '_focus_gap_width');
     const layers = [];
+
+    // Paint the part of the ring the border does not cover
     if (inner > 0) {
       layers.push('inset 0 0 0 ' + inner + 'px ' + ringColor);
     }
+
+    // Paint the page-color line inside the ring
     if (gap > 0) {
       layers.push('inset 0 0 0 ' + (inner + gap) + 'px ' + color('button_focus_gap'));
     }
 
+    // Return the border alone when no inset layer is left to paint
     return Utils.isEmptyArray(layers) ? { borderColor: ringColor } : { borderColor: ringColor, boxShadow: layers.join(', ') };
 
   }
@@ -454,6 +500,7 @@ export default function createContext (Lib, config, built, breakpoint, platform,
   *********************************************************************/
   function transition (property) {
 
+    // Return the fragment with the theme's duration and curve
     return {
       transitionDuration: token('motion.duration_fast_01') + 'ms',
       transitionProperty: property,
@@ -535,51 +582,77 @@ export default function createContext (Lib, config, built, breakpoint, platform,
     // deliberate "paints nothing", not a missing cell
     const PHASE_KEYS = ['enabled', 'hover', 'active', 'focus', 'disabled', 'selected'];
     const map = options !== undefined && options !== null && options.colors !== undefined ? options.colors : null;
+
+    // Check an explicit map before any phase reads it
     if (map !== null) {
+      // Reject a map that is not an object
       if (!Utils.isObject(map)) {
         throw new TypeError('ctx.pressPresentation colors must be an object');
       }
+
+      // Check the entry of every phase
       for (const key of PHASE_KEYS) {
+        // Reject a map that leaves a phase out
         if (!(key in map)) {
           throw new TypeError('ctx.pressPresentation colors must map every phase; missing "' + key + '"');
         }
+
+        // Reject an entry that is neither a leaf name nor null
         if (map[key] !== null && !Utils.isString(map[key])) {
           throw new TypeError('ctx.pressPresentation colors must name a color leaf or null');
         }
       }
     }
+
+    // Resolve the fill of one phase
     const fillOf = function (ph) {
+
+      // Take the leaf from the map, else from the prefix convention
       const leaf = map === null ? stateLeaf(prefix, ph) : map[ph];
+
+      // Return the color, or transparent for a deliberate null
       return leaf === null ? 'transparent' : color(leaf);
     };
+
+    // Init the fill in effect and the shape of an unpainted layer
     const fill = fillOf(phase);
     const hiddenLayer = { opacity: 0, pointerEvents: 'none' };
     const separate = options !== undefined && options !== null && options.separateLayers === true;
 
     // Highlight: the container's own fill follows the state
     if (mode === 'highlight') {
+      // Paint the fill on the container and keep the layer hidden
       const result = {
         container: Object.assign({ backgroundColor: fill }, transition('background-color')),
         layer: hiddenLayer,
         phase: phase
       };
+
+      // Mount the second layer hidden, so the element tree stays the same
       if (separate) {
         result.hoverLayer = hiddenLayer;
       }
+
+      // Return the highlight presentation
       return result;
     }
 
     // Opacity: the resting fill, faded by the theme's state opacity
     if (mode === 'opacity') {
+      // Pick the fade of the interaction and keep the layer hidden
       const fade = interaction === 'active' ? token('state.pressed_opacity') : interaction === 'hover' ? token('state.hover_opacity') : 0;
       const result = {
         container: Object.assign({ backgroundColor: fillOf(rest), opacity: 1 - fade }, transition('opacity')),
         layer: hiddenLayer,
         phase: phase
       };
+
+      // Mount the second layer hidden here too
       if (separate) {
         result.hoverLayer = hiddenLayer;
       }
+
+      // Return the opacity presentation
       return result;
     }
 
@@ -594,9 +667,13 @@ export default function createContext (Lib, config, built, breakpoint, platform,
         : Object.assign({ backgroundColor: fillOf(interaction), opacity: live && interaction !== 'enabled' ? 1 : 0, pointerEvents: 'none' }, transition('opacity')),
       phase: phase
     };
+
+    // Mount the hover fill as a layer of its own under the press layer
     if (separate) {
       result.hoverLayer = Object.assign({ backgroundColor: fillOf('hover'), opacity: live && state.hovered === true ? 1 : 0, pointerEvents: 'none' }, transition('opacity'));
     }
+
+    // Return the ripple presentation
     return result;
 
   }
@@ -621,23 +698,32 @@ export default function createContext (Lib, config, built, breakpoint, platform,
   *********************************************************************/
   function pressTarget (face, options) {
 
+    // Read the inline expansion, centered by default
     const expansion = options === undefined || options === null || options.inlineExpansion === undefined
       ? 'center'
       : options.inlineExpansion;
+
+    // Reject an inline expansion the target does not know
     if (!Utils.inArray(['center', 'start', 'end'], expansion)) {
       throw new TypeError('ctx.pressTarget inlineExpansion must be "center", "start" or "end"');
     }
 
+    // Cover the face exactly until its size is known
     if (face === null) {
       return { bottom: 0, left: 0, outlineStyle: 'none', position: 'absolute', right: 0, top: 0 };
     }
 
+    // Read the block expansion, centered by default
     const block = options === undefined || options === null || options.blockExpansion === undefined
       ? 'center'
       : options.blockExpansion;
+
+    // Reject a block expansion the target does not know
     if (!Utils.inArray(['center', 'none'], block)) {
       throw new TypeError('ctx.pressTarget blockExpansion must be "center" or "none"');
     }
+
+    // Size the target to the face or to the minimum, whichever is larger
     const width = Math.max(targetMin, face.width);
     const height = block === 'none' ? face.height : Math.max(targetMin, face.height);
     const style = {
@@ -647,6 +733,8 @@ export default function createContext (Lib, config, built, breakpoint, platform,
       top: -(height - face.height) / 2,
       width: width
     };
+
+    // Place the target along the inline axis
     if (expansion === 'center') {
       style.left = -(width - face.width) / 2;
     } else {
@@ -654,6 +742,8 @@ export default function createContext (Lib, config, built, breakpoint, platform,
       // 'end' starts it flush with the face's logical start edge
       style.start = expansion === 'start' ? face.width - width : 0;
     }
+
+    // Return the placed target
     return style;
 
   }
@@ -668,13 +758,20 @@ export default function createContext (Lib, config, built, breakpoint, platform,
   *********************************************************************/
   function useFaceSize () {
 
+    // Hold the measured size, null before the first layout
     const [faceSize, setFaceSize] = Lib.React.useState(null);
     const onLayout = function (event) {
+
+      // Read the size the layout event reports
       const layout = event.nativeEvent.layout;
+
+      // Store the size only when it changed, so a layout never loops
       if (faceSize === null || faceSize.width !== layout.width || faceSize.height !== layout.height) {
         setFaceSize({ width: layout.width, height: layout.height });
       }
     };
+
+    // Return the size with the handler that measures it
     return [faceSize, onLayout];
 
   }
@@ -697,41 +794,66 @@ export default function createContext (Lib, config, built, breakpoint, platform,
   *********************************************************************/
   function useSegmentBasis (count) {
 
+    // Hold one measured width for each segment
     const [widths, setWidths] = Lib.React.useState(function () {
+      // Start with no segment measured
       return new Array(count).fill(null);
     });
 
+    // Leave the work to CSS on the web
     if (!platform.isNative) {
       return {
         basis: function () {
+
+          // Give each segment an equal share from a zero basis
           return 0;
         },
         onLayout: function () {
+
+          // Return no handler, because the web measures nothing
           return undefined;
         }
       };
     }
 
+    // Tell if every segment has reported its width
     const allMeasured = widths.every(function (width) {
+      // A null marks a segment that is not measured
       return width !== null;
     });
+
+    // Add up the natural widths
     const sum = widths.reduce(function (total, width) {
+      // Count a segment with no width yet as zero
       return total + (width === null ? 0 : width);
     }, 0);
 
+    // Return the native basis and the handler for each segment
     return {
       basis: function () {
+
+        // Share the sum equally once it is complete
         return allMeasured ? sum / count : 'auto';
       },
       onLayout: function (index) {
+
+        // Return the layout handler of this segment
         return function (event) {
+          // Read the natural width the event reports
           const width = event.nativeEvent.layout.width;
+
+          // Record the width against the latest state
           setWidths(function (previous) {
+            // Keep the first width: a later layout reports the shared one
             if (previous[index] !== null) {
               return previous;
             }
+
+            // Write the width into a copy
             const next = previous.slice();
             next[index] = width;
+
+            // Return the new widths
             return next;
           });
         };
@@ -781,28 +903,43 @@ export default function createContext (Lib, config, built, breakpoint, platform,
   *********************************************************************/
   function listPresentation (options) {
 
+    // Read the theme's mark only for a list that draws one
     const mark = options.mark === true ? enumValue('anatomy.list_selected_mark') : 'hidden';
     // The pointer's hover and the keyboard's highlight are distinct states:
     // a highlighted row draws the field's focus ring, no fill of its own; a
     // highlighted selected row keeps its selected fill, where a hovered one
     // draws the selected-hover fill
     const fill = function (state) {
+
+      // A disabled item takes no state fill
       if (state.disabled === true) {
         return null;
       }
+
+      // A press wins over the hover and the selection
       if (state.pressed === true) {
         return state.selected === true ? 'list_item_container_selected_active' : 'list_item_container_active';
       }
+
+      // A selected item keeps a fill of its own, also under the pointer
       if (state.selected === true) {
         return state.hovered === true ? 'list_item_container_selected_hover' : 'list_item_container_selected';
       }
+
+      // Any other item shows a fill only under the pointer
       return state.hovered === true ? 'list_item_container_hover' : null;
     };
+
+    // Name the label cell for an item's state
     const labelLeaf = function (state) {
+
+      // Rank disabled over selected over hovered
       return state.disabled === true ? 'list_item_label_disabled'
         : state.selected === true ? 'list_item_label_selected'
           : state.hovered === true ? 'list_item_label_hover' : 'list_item_label';
     };
+
+    // Return the cells of the container and of each item part
     return Object.freeze({
       // 'shown' draws the selected item's mark; 'hidden' mounts the seat undrawn
       mark: mark,
@@ -814,10 +951,14 @@ export default function createContext (Lib, config, built, breakpoint, platform,
         zIndex: options.level
       }, token('shadow.list')),
       item: function (state) {
+
+        // Take the fill leaf of the state
         const leaf = fill(state);
         // The keyboard's highlight carries the control's focus ring: while
         // the list is open the field's ring moves onto the highlighted row
         const ring = state.highlighted === true ? focusRing('field', { focused: true }) : {};
+
+        // Return the item with its fill and its ring
         return Object.assign({ minHeight: options.itemHeight, justifyContent: 'stretch' }, leaf === null ? {} : { backgroundColor: color(leaf) }, ring);
       },
       // The item's inner block carries the divider line at its top: the
@@ -825,6 +966,8 @@ export default function createContext (Lib, config, built, breakpoint, platform,
       // around the highlighted or selected row); the bottom edge is declared
       // transparent, as the reference's option block is
       option: function (divider) {
+
+        // Return the block with a divider line that is drawn or transparent
         return {
           borderBottomColor: 'transparent',
           borderBottomWidth: options.dividerWidth,
@@ -838,6 +981,8 @@ export default function createContext (Lib, config, built, breakpoint, platform,
       },
       labelLeaf: labelLeaf,
       label: function (state) {
+
+        // Return the item's type set in the color of its state
         return Object.assign({}, typeStyle('list_item'), { color: color(labelLeaf(state)) });
       },
       markStyle: { end: options.paddingInline, position: 'absolute' }
@@ -892,12 +1037,18 @@ export default function createContext (Lib, config, built, breakpoint, platform,
     const hovered = !disabled && state.hovered === true && !(open && mode === 'underline');
     const member = options.member;
     const cell = function (base, stateful) {
+
+      // A disabled field reads its disabled cell, whatever else holds
       if (disabled) {
         return base + '_disabled';
       }
+
+      // An invalid field reads its invalid cell, unless the part ignores states
       if (invalid && stateful !== false) {
         return base + '_invalid' + (focused ? '_focus' : hovered ? '_hover' : '');
       }
+
+      // Any other field reads the cell of its focus or hover
       return base + (focused ? '_focus' : hovered ? '_hover' : '');
     };
 
@@ -925,6 +1076,8 @@ export default function createContext (Lib, config, built, breakpoint, platform,
       minHeight: options.height,
       position: 'relative'
     };
+
+    // Draw the border of the mode
     if (mode === 'underline') {
       Object.assign(frame, { borderBottomWidth: width, paddingEnd: paddingEnd, paddingStart: paddingInline });
     } else {
@@ -935,9 +1088,12 @@ export default function createContext (Lib, config, built, breakpoint, platform,
     // the highlight; the field itself draws none then
     const ring = focusRing('field', { focused: focused && !(open && state.highlighted === true) });
     const invalidRing = token('control.field_invalid_ring_width');
+
+    // Draw the focus ring, or the invalid ring when no focus ring shows
     if (!Utils.isEmptyObject(ring)) {
       Object.assign(frame, ring);
     } else if (invalid && invalidRing > 0) {
+      // Mark an invalid field that has no focus with its own inset ring
       Object.assign(frame, { outlineColor: color('field_ring_invalid'), outlineOffset: -invalidRing, outlineStyle: 'solid', outlineWidth: invalidRing });
     }
 
@@ -1049,25 +1205,39 @@ export default function createContext (Lib, config, built, breakpoint, platform,
   *********************************************************************/
   function withHostTextDefaults (TextComponent, baseStyle) {
 
+    // Keep an absent component absent
     if (Utils.isNullOrUndefined(TextComponent)) {
       return TextComponent;
     }
+
+    // Offer a line break after each dash of a text's own strings
     const breakAfterHyphens = function (children) {
+
+      // Mark the dashes of a string child
       if (Utils.isString(children)) {
         return children.replace(BREAK_AFTER_DASH, '$&\u200B');
       }
+
+      // Mark each child of a list, and leave an element as it is
       return Array.isArray(children) ? children.map(breakAfterHyphens) : children;
     };
 
+    // Render the text component with the host's defaults applied
     function HostTextDefaults (props) {
+
+      // Only switch the system's font scaling off outside Android
       if (platform.os !== 'android') {
         return Lib.React.createElement(TextComponent, Object.assign({ allowFontScaling: false }, props,
           baseStyle === undefined ? {} : { style: [baseStyle, props.style] }));
       }
+
+      // Center a single-line input and drop the font's extra padding
       const androidStyle = TextComponent === Lib.ReactNative.TextInput && !(props && props.multiline === true)
         ? { includeFontPadding: false, textAlignVertical: 'center' }
         : { includeFontPadding: false };
       const text = TextComponent === Lib.ReactNative.Text && props ? { children: breakAfterHyphens(props.children) } : {};
+
+      // Return the Android element, the caller's style last
       return Lib.React.createElement(TextComponent, Object.assign(
         { allowFontScaling: false, textBreakStrategy: 'simple' },
         props,
@@ -1075,8 +1245,10 @@ export default function createContext (Lib, config, built, breakpoint, platform,
         { style: [baseStyle, androidStyle, props && props.style] }));
     }
 
+    // Name the wrapper after the component it wraps
     HostTextDefaults.displayName = 'HostTextDefaults(' + (TextComponent.displayName || TextComponent.name || 'Text') + ')';
 
+    // Return the wrapped component
     return HostTextDefaults;
 
   }
@@ -1110,11 +1282,18 @@ export default function createContext (Lib, config, built, breakpoint, platform,
   *********************************************************************/
   function diagnostic (record) {
 
+    // Build one key for each distinct record
     const key = JSON.stringify(record);
+
+    // Stay silent for a record that is already reported
     if (reportedDiagnostics.has(key)) {
       return;
     }
+
+    // Remember the record before the host sees it
     reportedDiagnostics.add(key);
+
+    // Hand the record to the host when it declared a sink
     if (Utils.isFunction(config === undefined || config === null ? undefined : config.onDiagnostic)) {
       config.onDiagnostic(record);
     }
@@ -1122,6 +1301,7 @@ export default function createContext (Lib, config, built, breakpoint, platform,
   }
 
 
+  // Return the frozen context
   return Object.freeze({
     React: Lib.React,
     ReactNative: reactNative,

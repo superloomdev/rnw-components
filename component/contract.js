@@ -463,8 +463,12 @@ Every token a component's spec sheet names.
 *********************************************************************/
 function specTokens (spec) {
 
+  // Collect the tokens of each metric
   return Object.keys(spec).flatMap(function (metric) {
+    // Read the rule of this metric
     const entry = spec[metric];
+
+    // Return the named token, the operands of a rule, or none for a constant
     return typeof entry === 'string' ? [entry] : Array.isArray(entry.tokens) ? entry.tokens : [];
   });
 
@@ -644,6 +648,7 @@ const MOBILE_REQUIRED = [].concat(bottomNavigationBarApi.tokens, specTokens(bott
 // The hue cells a Tag `type` reads on demand - the variants' hover, border
 // and glyph cells ride the same on-demand rule
 const TAG_SUPPORTED = [].concat(tagApi.colors, dismissibleTagApi.colors, operationalTagApi.colors).map(function (leaf) {
+  // Name the full token of this color leaf
   return 'color.' + leaf;
 });
 
@@ -658,6 +663,7 @@ order.
 *********************************************************************/
 function join (...lists) {
 
+  // Return the joined list; a set keeps the first of each repeat
   return Object.freeze(Array.from(new Set([].concat(...lists))));
 
 }

@@ -30,6 +30,7 @@ export function breakRuns (Utils, text) {
 
   // The runs, empty ones dropped
   return runs.filter(function (run) {
+    // Keep a run that holds text
     return !Utils.isEmptyString(run);
   });
 

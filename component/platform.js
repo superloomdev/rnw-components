@@ -62,6 +62,7 @@ export default function createPlatform (ReactNative, Utils) {
   }
 
 
+  // Return the frozen platform answer
   return Object.freeze({
     os: os,
     isNative: isNative,
