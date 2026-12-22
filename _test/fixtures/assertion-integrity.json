@@ -2178,8 +2178,8 @@
     {
       "id": "select-key-default-claim",
       "file": "behaviors/controls.js",
-      "find": "      const prevent = function () {\n        if (event && typeof event.preventDefault === 'function') {\n          event.preventDefault();\n        }\n      };",
-      "replace": "      const prevent = function () {};",
+      "find": "      const prevent = function () {\n\n        // Claim the default where the host's event has one\n        if (event && typeof event.preventDefault === 'function') {\n          event.preventDefault();\n        }\n      };",
+      "replace": "\n        // Claim the default where the host's event has one\n      const prevent = function () {};",
       "runner": "node",
       "test": "select-behavior.test.js",
       "testName": "handled selection keys prevent browser defaults but Tab does not",
@@ -2198,8 +2198,8 @@
     {
       "id": "combobox-edit-keeps-selection",
       "file": "behaviors/combobox.js",
-      "find": "      const before = live.displayed;\n      if (!live.inputControlled) {\n        live.raw = text;",
-      "replace": "      const before = live.displayed;\n      select.clearSelection();\n      if (!live.inputControlled) {\n        live.raw = text;",
+      "find": "      const before = live.displayed;\n\n      // Write the draft when this hook owns the text\n      if (!live.inputControlled) {\n        // Mark the text as the user's own edit\n        live.raw = text;",
+      "replace": "      const before = live.displayed;\n      select.clearSelection();\n\n      // Write the draft when this hook owns the text\n      if (!live.inputControlled) {\n        // Mark the text as the user's own edit\n        live.raw = text;",
       "runner": "node",
       "test": "combobox-behavior.test.js",
       "testName": "editing filters without changing the committed selection",
