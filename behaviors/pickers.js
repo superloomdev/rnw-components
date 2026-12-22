@@ -20,6 +20,7 @@ Build the pickers behaviors for one component system.
 *********************************************************************/
 export default function createPickersBehaviors (deps) {
 
+  // Bind the injected helpers and React
   const Utils = deps.Utils;
   const React = deps.React;
 
@@ -32,6 +33,8 @@ export default function createPickersBehaviors (deps) {
   @return {String} - Two-digit string
   *********************************************************************/
   function pad2 (value) {
+
+    // Put a zero before a single digit
     return value < 10 ? '0' + value : String(value);
   }
 
@@ -48,26 +51,35 @@ export default function createPickersBehaviors (deps) {
   *********************************************************************/
   function parseDateValue (value) {
 
+    // Return no date for a value that is no text
     if (!Utils.isString(value)) {
       return null;
     }
 
+    // Split the text into its three parts
     const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+
+    // Return no date for a text of another form
     if (match === null) {
       return null;
     }
 
+    // Read the parts as numbers
     const year = Number(match[1]);
     const month = Number(match[2]);
     const day = Number(match[3]);
 
+    // Return no date for a month that does not exist
     if (!Number.isInteger(year) || month < 1 || month > 12) {
       return null;
     }
+
+    // Return no date for a day the month does not have
     if (day < 1 || day > new Date(year, month, 0).getDate()) {
       return null;
     }
 
+    // Return the date with a month that counts from zero
     return { year: year, month: month - 1, day: day };
 
   }
@@ -85,12 +97,15 @@ export default function createPickersBehaviors (deps) {
   *********************************************************************/
   function fallbackDate (getNow) {
 
+    // Read the caller's own clock, else the current time
     const now = typeof getNow === 'function' ? getNow() : new Date();
 
+    // Reject a clock that gives no usable date
     if (!(now instanceof Date) || Number.isNaN(now.getTime())) {
       throw new TypeError('useDatePickerCalendar: getNow must return a valid Date');
     }
 
+    // Return the parts of the date
     return {
       year: now.getFullYear(),
       month: now.getMonth(),
@@ -110,8 +125,10 @@ export default function createPickersBehaviors (deps) {
   *********************************************************************/
   function resolveDateBase (value, getNow) {
 
+    // Read the value
     const parsed = parseDateValue(value);
 
+    // Return the date of the value, else the one of the clock
     return parsed === null ? fallbackDate(getNow) : parsed;
 
   }
@@ -129,14 +146,17 @@ export default function createPickersBehaviors (deps) {
   *********************************************************************/
   function parseTimeValue (value) {
 
+    // Return the start of a working day for an empty value
     if (!Utils.isString(value) || Utils.isEmptyString(value)) {
       return { hour: 9, minute: 0 };
     }
 
+    // Read the two parts as numbers
     const parts = value.split(':');
     const hour = Utils.isEmptyArray(parts) ? NaN : Number(parts[0]);
     const minute = parts.length > 1 ? Number(parts[1]) : NaN;
 
+    // Return each part, or its own default when it is out of range
     return {
       hour: Number.isInteger(hour) && hour >= 0 && hour <= 23 ? hour : 9,
       minute: Number.isInteger(minute) && minute >= 0 && minute <= 59 ? minute : 0
@@ -163,11 +183,16 @@ export default function createPickersBehaviors (deps) {
   *********************************************************************/
   function useDatePickerCalendar (options) {
 
+    // Read the options
     const open = options.open === true;
     const value = options.value;
 
+    // Init the month to show
     const [view, setView] = React.useState(function () {
+      // Start at the month of the value
       const base = resolveDateBase(value, options.getNow);
+
+      // Return the year and the month
       return { year: base.year, month: base.month };
     });
 
@@ -183,7 +208,9 @@ export default function createPickersBehaviors (deps) {
     // Reopening resyncs the view to the current value/fallback; the live
     // box is updated alongside state so a same-batch select sees it.
     React.useEffect(function () {
+      // Move the view only when the picker opens
       if (open) {
+        // Show the month of the value in both places
         const base = resolveDateBase(value, liveRef.current.getNow);
         const next = { year: base.year, month: base.month };
         liveRef.current.view = next;
@@ -191,7 +218,9 @@ export default function createPickersBehaviors (deps) {
       }
     }, [open, value]);
 
+    // Show the month before
     const previousMonth = React.useCallback(function () {
+      // Step back, over the turn of the year when it comes
       const current = liveRef.current.view;
       const next = current.month === 0
         ? { year: current.year - 1, month: 11 }
@@ -200,7 +229,9 @@ export default function createPickersBehaviors (deps) {
       setView(next);
     }, []);
 
+    // Show the month after
     const nextMonth = React.useCallback(function () {
+      // Step on, over the turn of the year when it comes
       const current = liveRef.current.view;
       const next = current.month === 11
         ? { year: current.year + 1, month: 0 }
@@ -209,16 +240,20 @@ export default function createPickersBehaviors (deps) {
       setView(next);
     }, []);
 
+    // Select a day of the shown month
     const selectDay = React.useCallback(function (day) {
+      // Read the shown month and the number of its days
       const live = liveRef.current;
       const days = new Date(live.view.year, live.view.month + 1, 0).getDate();
 
+      // Reject a day the month does not have
       if (!Number.isInteger(day) || day < 1 || day > days) {
         throw new TypeError(
           'useDatePickerCalendar: day must be an integer between 1 and ' + days
         );
       }
 
+      // Report the full date to a caller that listens
       if (typeof live.onSelect === 'function') {
         live.onSelect(
           live.view.year + '-' + pad2(live.view.month + 1) + '-' + pad2(day)
@@ -226,12 +261,14 @@ export default function createPickersBehaviors (deps) {
       }
     }, []);
 
+    // Mark the selected day only in its own month
     const parsed = parseDateValue(value);
     const selectedDay = parsed !== null &&
       parsed.year === view.year && parsed.month === view.month
       ? parsed.day
       : null;
 
+    // Return the state and the actions
     return {
       state: {
         viewYear: view.year,
@@ -247,6 +284,7 @@ export default function createPickersBehaviors (deps) {
 
   }
 
+  // Name the state keys for the callers that check them
   useDatePickerCalendar.stateKeys = [
     'viewYear',
     'viewMonth',
@@ -273,13 +311,17 @@ export default function createPickersBehaviors (deps) {
   *********************************************************************/
   function useTimePickerDraft (options) {
 
+    // Read the options
     const open = options.open === true;
     const value = options.value;
 
+    // Init the draft
     const [draft, setDraft] = React.useState(function () {
+      // Start at the time of the value
       return parseTimeValue(value);
     });
 
+    // Keep the latest callback for the stable action
     const liveRef = React.useRef(null);
     liveRef.current = {
       onConfirm: options.onConfirm
@@ -292,39 +334,54 @@ export default function createPickersBehaviors (deps) {
 
     // Reopening resyncs the draft to the current value
     React.useEffect(function () {
+      // Move the draft only when the picker opens
       if (open) {
+        // Take the time of the value in both places
         const next = parseTimeValue(value);
         draftRef.current = next;
         setDraft(next);
       }
     }, [open, value]);
 
+    // Select an hour
     const selectHour = React.useCallback(function (hour) {
+      // Reject an hour the day does not have
       if (!Number.isInteger(hour) || hour < 0 || hour > 23) {
         throw new TypeError('useTimePickerDraft: hour must be an integer between 0 and 23');
       }
+
+      // Write the hour and keep the minute of the draft
       const next = { hour: hour, minute: draftRef.current.minute };
       draftRef.current = next;
       setDraft(next);
     }, []);
 
+    // Select a minute
     const selectMinute = React.useCallback(function (minute) {
+      // Reject a minute the hour does not have
       if (!Number.isInteger(minute) || minute < 0 || minute > 59) {
         throw new TypeError('useTimePickerDraft: minute must be an integer between 0 and 59');
       }
+
+      // Write the minute and keep the hour of the draft
       const next = { hour: draftRef.current.hour, minute: minute };
       draftRef.current = next;
       setDraft(next);
     }, []);
 
+    // Confirm the draft
     const confirm = React.useCallback(function () {
+      // Read the latest callback and the latest draft
       const live = liveRef.current;
       const current = draftRef.current;
+
+      // Report the time to a caller that listens
       if (typeof live.onConfirm === 'function') {
         live.onConfirm(pad2(current.hour) + ':' + pad2(current.minute));
       }
     }, []);
 
+    // Return the state and the actions
     return {
       state: {
         hour: draft.hour,
@@ -337,9 +394,11 @@ export default function createPickersBehaviors (deps) {
 
   }
 
+  // Name the state keys for the callers that check them
   useTimePickerDraft.stateKeys = ['hour', 'minute'];
 
 
+  // Return the family's public behaviors
   return {
     useDatePickerCalendar: useDatePickerCalendar,
     useTimePickerDraft: useTimePickerDraft

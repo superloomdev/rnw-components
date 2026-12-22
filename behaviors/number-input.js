@@ -20,11 +20,13 @@ Build the numeric field behavior for one component system.
 *********************************************************************/
 export default function createNumberInputBehaviors (deps) {
 
+  // Bind the dependencies the hook composes
   const Utils = deps.Utils;
   const React = deps.React;
   const useControllableState = deps.useControllableState;
   const useButton = deps.useButton;
 
+  // Name the checks and the hook in use
   const { isEmptyString, isNullOrUndefined, isNumber, isString } = Utils;
   const { useCallback } = React;
 
@@ -37,6 +39,8 @@ export default function createNumberInputBehaviors (deps) {
   @return {Boolean}
   *********************************************************************/
   function isFiniteNumber (value) {
+
+    // Return false for a value that is no number, or not a finite one
     return isNumber(value) && Number.isFinite(value);
   }
 
@@ -49,6 +53,8 @@ export default function createNumberInputBehaviors (deps) {
   @return {String|undefined}
   *********************************************************************/
   function asText (value) {
+
+    // Keep an absent value absent, so the default can apply
     return isNullOrUndefined(value) ? undefined : String(value);
   }
 
@@ -62,11 +68,19 @@ export default function createNumberInputBehaviors (deps) {
   @return {Number|undefined}
   *********************************************************************/
   function parseText (text) {
+
+    // Drop the white space around the text
     const trimmed = String(text).trim();
+
+    // Return no number unless the whole text is one
     if (!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(trimmed)) {
       return undefined;
     }
+
+    // Convert the text
     const value = Number(trimmed);
+
+    // Return no number when the text is too large for one
     return Number.isFinite(value) ? value : undefined;
   }
 
@@ -80,12 +94,16 @@ export default function createNumberInputBehaviors (deps) {
   @return {Number}
   *********************************************************************/
   function decimalsOf (value) {
+
+    // Split the text into its digits and its exponent
     const text = String(value);
     const exponent = /[eE][+-]?\d+$/.exec(text);
     const mantissa = exponent === null ? text : text.slice(0, exponent.index);
     const point = mantissa.indexOf('.');
     const digits = point === -1 ? 0 : mantissa.length - point - 1;
     const shift = exponent === null ? 0 : parseInt(text.slice(exponent.index + 1), 10);
+
+    // Return the places, less the ones the exponent takes away
     return Math.max(0, digits - shift);
   }
 
@@ -112,22 +130,31 @@ export default function createNumberInputBehaviors (deps) {
   *********************************************************************/
   function useNumberInput (props) {
 
+    // Read the flags
     const disabled = props.disabled === true;
     const allowEmpty = props.allowEmpty === true;
 
+    // Read the bounds and the step
     const min = props.min;
     const max = props.max;
     const step = isNullOrUndefined(props.step) ? 1 : props.step;
 
+    // Reject a lower bound that is not usable
     if (!isNullOrUndefined(min) && !isFiniteNumber(min)) {
       throw new TypeError('useNumberInput: min must be a finite number');
     }
+
+    // Reject an upper bound that is not usable
     if (!isNullOrUndefined(max) && !isFiniteNumber(max)) {
       throw new TypeError('useNumberInput: max must be a finite number');
     }
+
+    // Reject bounds in the wrong order
     if (!isNullOrUndefined(min) && !isNullOrUndefined(max) && min > max) {
       throw new TypeError('useNumberInput: min must not exceed max');
     }
+
+    // Reject a step that does not move the value
     if (!isFiniteNumber(step) || step <= 0) {
       throw new TypeError('useNumberInput: step must be a finite number greater than 0');
     }
@@ -135,24 +162,37 @@ export default function createNumberInputBehaviors (deps) {
     // Every text request reports the raw text; the number callback reports a
     // finite parse, or '' when the empty request is allowed
     const report = useCallback(function (next) {
+      // Report the raw text
       if (typeof props.onChangeText === 'function') {
         props.onChangeText(next);
       }
+
+      // Leave when the caller wants no number
       if (typeof props.onChange !== 'function') {
         return;
       }
+
+      // Report an empty text only where it is allowed
       if (!isString(next) || isEmptyString(next.trim())) {
+        // Report the empty value
         if (allowEmpty) {
           props.onChange('');
         }
+
+        // Leave: an empty text has no number
         return;
       }
+
+      // Read the number of the text
       const parsed = parseText(next);
+
+      // Report the number; an unfinished one reports nothing
       if (parsed !== undefined) {
         props.onChange(parsed);
       }
     }, [props.onChangeText, props.onChange, allowEmpty]);
 
+    // Resolve the text by its owner
     const [text, setTextInternal] = useControllableState({
       value: asText(props.value),
       defaultValue: asText(props.defaultValue) === undefined ? '0' : asText(props.defaultValue),
@@ -162,13 +202,17 @@ export default function createNumberInputBehaviors (deps) {
     // An empty request rewrites to '' when allowed, else the step start;
     // every other edit is preserved verbatim
     const setText = useCallback(function (request) {
+      // Ignore an edit on a disabled field
       if (disabled) {
         return;
       }
+
+      // Rewrite an empty request and keep every other one
       const empty = !isString(request) || isEmptyString(request.trim());
       setTextInternal(empty ? (allowEmpty ? '' : '0') : request);
     }, [disabled, allowEmpty, setTextInternal]);
 
+    // Derive the number and the validity of the text
     const number = parseText(text);
     const outOfBounds = number !== undefined && (
       (!isNullOrUndefined(min) && number < min) ||
@@ -180,14 +224,22 @@ export default function createNumberInputBehaviors (deps) {
     // Stepping keeps decimal precision through integer math when the scaled
     // operands and their sum stay safe integers
     const applyStep = useCallback(function (direction) {
+      // Ignore a step on a disabled field
       if (disabled) {
         return;
       }
+
+      // Read the start and the distance of the step
       const base = parseText(text) === undefined ? 0 : parseText(text);
       const delta = step * direction;
       const places = Math.max(decimalsOf(base), decimalsOf(delta));
+
+      // Find the next value
       let next;
+
+      // Use whole numbers when the step has decimal places
       if (places > 0) {
+        // Scale both numbers up to whole ones
         const scale = Math.pow(10, places);
         const a = Math.round(base * scale);
         const b = Math.round(delta * scale);
@@ -197,42 +249,69 @@ export default function createNumberInputBehaviors (deps) {
       } else {
         next = base + delta;
       }
+
+      // Stop at the lower bound
       if (!isNullOrUndefined(min) && next < min) {
         next = min;
       }
+
+      // Stop at the upper bound
       if (!isNullOrUndefined(max) && next > max) {
         next = max;
       }
+
+      // Write the value as text
       const nextText = String(next);
+
+      // Ask for nothing when the text stays the same
       if (nextText === text) {
         return;
       }
+
+      // Request the new text
       setTextInternal(nextText);
     }, [disabled, text, step, min, max, setTextInternal]);
 
+    // Step up
     const increment = useCallback(function () {
+      // Move by one step
       applyStep(1);
     }, [applyStep]);
+
+    // Step down
     const decrement = useCallback(function () {
+      // Move by one step in the other direction
       applyStep(-1);
     }, [applyStep]);
 
+    // Handle the arrow keys
     const onKeyPress = useCallback(function (event) {
+      // Ignore a key on a disabled field or without an event
       if (disabled || isNullOrUndefined(event)) {
         return;
       }
+
+      // Read the key from the event of the web or of the native host
       const key = event.key !== undefined
         ? event.key
         : (isNullOrUndefined(event.nativeEvent) ? undefined : event.nativeEvent.key);
+
+      // Step with the vertical arrows
       if (key === 'ArrowUp') {
+        // Keep the cursor of the input in its place
         if (typeof event.preventDefault === 'function') {
           event.preventDefault();
         }
+
+        // Step up
         applyStep(1);
       } else if (key === 'ArrowDown') {
+        // Keep the cursor in its place for the step down too
         if (typeof event.preventDefault === 'function') {
           event.preventDefault();
         }
+
+        // Step down
         applyStep(-1);
       }
     }, [disabled, applyStep]);
@@ -249,6 +328,7 @@ export default function createNumberInputBehaviors (deps) {
       onPress: increment
     });
 
+    // Return the state, the actions and the two steppers
     return {
       state: {
         value: text,
@@ -269,8 +349,10 @@ export default function createNumberInputBehaviors (deps) {
   }
 
 
+  // Name the state keys for the callers that check them
   useNumberInput.stateKeys = ['value', 'number', 'disabled', 'invalid'];
 
+  // Return the family's public behavior
   return {
     useNumberInput: useNumberInput
   };

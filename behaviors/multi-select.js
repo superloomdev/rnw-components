@@ -38,6 +38,7 @@ Build the multiselect behaviors for one component system.
 *********************************************************************/
 export default function createMultiSelectBehaviors (deps) {
 
+  // Bind the dependencies and the hooks in use
   const React = deps.React;
   const Utils = deps.Utils;
   const useSelect = deps.useSelect;
@@ -60,10 +61,15 @@ export default function createMultiSelectBehaviors (deps) {
   *********************************************************************/
   function defaultFilter (args) {
 
+    // Read the text to filter by
     const query = args.inputValue;
+
+    // Keep every item while the query is empty
     if (Utils.isEmptyString(query)) {
       return true;
     }
+
+    // Compare without regard to case
     return args.item.label.toLowerCase().includes(query.toLowerCase());
 
   }
@@ -77,17 +83,27 @@ export default function createMultiSelectBehaviors (deps) {
   *********************************************************************/
   function checkSelectedArray (name, values) {
 
+    // Reject a selection that is not an array
     if (!Utils.isArray(values)) {
       throw new TypeError('useMultiSelect: ' + name + ' must be an array');
     }
+
+    // Remember the values that were seen
     const seen = new Set();
+
+    // Check each value
     for (const value of values) {
+      // Reject a value that cannot be an identity
       if (!Utils.isString(value) && !(Utils.isNumber(value) && Number.isFinite(value))) {
         throw new TypeError('useMultiSelect: ' + name + ' values must be strings or finite numbers');
       }
+
+      // Reject a value that is used two times
       if (seen.has(value)) {
         throw new TypeError('useMultiSelect: ' + name + ' contains a duplicate value');
       }
+
+      // Remember the value
       seen.add(value);
     }
 
@@ -96,6 +112,8 @@ export default function createMultiSelectBehaviors (deps) {
   // onInputChange is a user text REQUEST: an edit or a clear/cancel -
   // never an external-sync notification
   function requestInput (live, text) {
+
+    // Ask only when the caller listens
     if (typeof live.onInputChange === 'function') {
       live.onInputChange(text);
     }
@@ -104,6 +122,8 @@ export default function createMultiSelectBehaviors (deps) {
   // The focus target's ref capability, duck-typed; a clear or caret press
   // returns focus to the input or trigger without any DOM or platform read
   function focusInput (inputRef) {
+
+    // Hand the target's node to the focus helper
     focusNode(inputRef.current);
   }
 
@@ -132,23 +152,33 @@ export default function createMultiSelectBehaviors (deps) {
   *********************************************************************/
   function useMultiSelect (props) {
 
+    // Read the items, with a stable list when the prop is not one
     const items = Utils.isArray(props.items) ? props.items : NO_ITEMS;
 
     // This hook's item contract: every option is a non-null object whose
     // value is a unique string or finite number and whose label is a
     // string
     const itemByValue = new Map();
+
+    // Check each item and index it by its value
     for (const item of items) {
+      // Reject an item whose value cannot be an identity
       if (!Utils.isObject(item) ||
           (!Utils.isString(item.value) && !(Utils.isNumber(item.value) && Number.isFinite(item.value)))) {
         throw new TypeError('useMultiSelect: every item requires a string or finite-number value');
       }
+
+      // Reject an item with no text to show or to filter by
       if (!Utils.isString(item.label)) {
         throw new TypeError('useMultiSelect: every item requires a string label');
       }
+
+      // Reject a value that is used two times
       if (itemByValue.has(item.value)) {
         throw new TypeError('useMultiSelect: duplicate item value');
       }
+
+      // Index the record
       itemByValue.set(item.value, item);
     }
 
@@ -157,13 +187,18 @@ export default function createMultiSelectBehaviors (deps) {
     // catalog - a removed or filtered-out selection still counts until
     // explicitly cleared
     const controlled = props.value !== undefined;
+
+    // Check the array of a controlled selection
     if (controlled) {
       checkSelectedArray('value', props.value);
     }
+
+    // Check the array of a seeded selection
     if (props.defaultValue !== undefined) {
       checkSelectedArray('defaultValue', props.defaultValue);
     }
 
+    // Read the flags; a disabled control is never invalid
     const disabled = props.disabled === true;
     const invalid = props.invalid === true && !disabled;
     const filterable = props.filterable === true;
@@ -171,13 +206,20 @@ export default function createMultiSelectBehaviors (deps) {
     // The query text contract is strings, undefined absent; a
     // nonfilterable control has no text at all and never filters
     const inputControlled = props.inputValue !== undefined;
+
+    // Reject a controlled text that is not a string
     if (inputControlled && !Utils.isString(props.inputValue)) {
       throw new TypeError('useMultiSelect: inputValue must be a string');
     }
+
+    // Reject a seed that is not a string
     if (props.defaultInputValue !== undefined && !Utils.isString(props.defaultInputValue)) {
       throw new TypeError('useMultiSelect: defaultInputValue must be a string');
     }
+
+    // Init the draft of the text
     const [raw, setRaw] = useState(function () {
+      // Start from the seed, else from an empty draft
       return props.defaultInputValue === undefined ? '' : props.defaultInputValue;
     });
     const text = filterable ? (inputControlled ? props.inputValue : raw) : '';
@@ -192,16 +234,26 @@ export default function createMultiSelectBehaviors (deps) {
       defaultValue: props.defaultValue === undefined ? NO_ITEMS : props.defaultValue,
       onChange: props.onChange
     });
+
+    // Index the selection for the checks of each row
     const selectedSet = useMemo(function () {
+      // Return the values as a set
       return new Set(selectedValues);
     }, [selectedValues]);
 
+    // Pick the caller's filter, else the curated one
     const predicate = typeof props.shouldFilterItem === 'function' ? props.shouldFilterItem : defaultFilter;
+
+    // Filter the items again only when an input of the filter changes
     const filtered = useMemo(function () {
+      // Return every item when the control has no filter
       if (filterable !== true) {
         return items;
       }
+
+      // Keep each item the filter accepts
       return items.filter(function (item) {
+        // Take only an explicit true as a match
         return predicate({ item: item, inputValue: query }) === true;
       });
     }, [items, filterable, query, predicate]);
@@ -216,26 +268,37 @@ export default function createMultiSelectBehaviors (deps) {
     const orderingSet = new Set(ordering);
     const rows = [];
     const rest = [];
+
+    // Put each row into its half
     for (const item of filtered) {
+      // Lead with the rows the ordering holds
       if (orderingSet.has(item.value)) {
         rows.push(item);
       } else {
         rest.push(item);
       }
     }
+
+    // Show the selected half first
     const displayed = rows.concat(rest);
 
     // The base hook's navigation selection: the first selected enabled
     // displayed row, or null. It is internal only - real membership
     // lives in the array
     let navValue = null;
+
+    // Look for the first row that is selected and enabled
     for (const item of displayed) {
+      // Take that row and stop
       if (item.disabled !== true && selectedSet.has(item.value)) {
         navValue = item.value;
+
+        // Stop at the first match, because the order decides
         break;
       }
     }
 
+    // Init the latest state, the mount mark and the focus target
     const liveRef = useRef(null);
     const mountedRef = useRef(false);
     const inputRef = useRef(null);
@@ -250,6 +313,7 @@ export default function createMultiSelectBehaviors (deps) {
     // The one live boundary every interactive path answers to: mounted
     // and not currently disabled
     const canInteract = useCallback(function () {
+      // Return true only for a live and enabled control
       return mountedRef.current === true && liveRef.current !== null && liveRef.current.disabled !== true;
     }, []);
 
@@ -260,24 +324,37 @@ export default function createMultiSelectBehaviors (deps) {
     // same-act toggles compose; a controlled selection never moves
     // without the echo
     const toggleValue = useCallback(function (value) {
+      // Ignore a toggle on a control that cannot answer
       if (canInteract() !== true) {
         return;
       }
+
+      // Look up the item of the value
       const live = liveRef.current;
       const item = live.itemByValue.get(value);
+
+      // Ignore a value that is gone or disabled
       if (item === undefined || item.disabled === true) {
         return;
       }
+
+      // Work on a copy of the selection
       const next = live.selected.slice();
       const at = next.indexOf(value);
+
+      // Remove a chosen value, else add it at the end
       if (at >= 0) {
         next.splice(at, 1);
       } else {
         next.push(value);
       }
+
+      // Move the live answer when this control owns the selection
       if (!live.controlled) {
         live.selected = next;
       }
+
+      // Request the new selection
       setSelected(next);
     }, [canInteract, setSelected]);
 
@@ -292,7 +369,11 @@ export default function createMultiSelectBehaviors (deps) {
       value: navValue,
       closeOnSelect: false,
       onSelect: function (value) {
+
+        // Toggle the row the base hook accepted
         toggleValue(value);
+
+        // Return the focus only from a live and enabled control
         if (canInteract() === true) {
           focusInput(inputRef);
         }
@@ -303,12 +384,14 @@ export default function createMultiSelectBehaviors (deps) {
       label: props.label
     });
 
+    // Read the answers of the base hook
     const open = select.state.open;
     const highlightedIndex = select.state.highlightedIndex;
     // The base trigger's stable keydown delegates arrows, ends and
     // activation; activation toggles through onSelect and stays open
     const selectKeyDown = select.triggerProps.onKeyDown;
 
+    // Give the actions this render's answers
     liveRef.current = {
       controlled: controlled,
       inputControlled: inputControlled,
@@ -325,9 +408,14 @@ export default function createMultiSelectBehaviors (deps) {
       onInputChange: props.onInputChange
     };
 
+    // Track the mount, so a retained handler does nothing after it
     useEffect(function () {
+      // Mark the control as mounted
       mountedRef.current = true;
+
+      // Return the cleanup of the mark
       return function () {
+        // Mark the control as gone
         mountedRef.current = false;
       };
     }, []);
@@ -338,14 +426,21 @@ export default function createMultiSelectBehaviors (deps) {
     // same values here cannot produce a wrong frame, and a same-act
     // close/reopen without a committed close stays one visible session
     useEffect(function () {
+      // Read the record of the last commit
       const record = sessionRef.current;
+
+      // Write the first record at the first commit
       if (record === null) {
         sessionRef.current = { open: open === true, values: selectedValues.slice() };
         return;
       }
+
+      // Take the snapshot when the list has just opened
       if (record.open !== true && open === true) {
         record.values = selectedValues.slice();
       }
+
+      // Record the open answer of this commit
       record.open = open === true;
     });
 
@@ -359,18 +454,26 @@ export default function createMultiSelectBehaviors (deps) {
     // highlights first explicitly
     const lastQuery = useRef(NOT_MOUNTED);
     useEffect(function () {
+      // Compare the query with the one of the last commit
       const prev = lastQuery.current;
       lastQuery.current = query;
+
+      // Leave the highlight alone while the list is closed
       if (open !== true) {
         return;
       }
+
+      // Move the highlight to the first row when the query changed
       if (prev !== NOT_MOUNTED && prev !== query) {
         select.highlightFirst();
         return;
       }
+
+      // Restore a highlight that the new rows no longer hold
       if (Utils.isEmptyString(query) !== true &&
           highlightedIndex < 0 &&
           displayed.some(function (item) {
+            // Look for a row that can be chosen
             return item.disabled !== true;
           })) {
         select.highlightFirst();
@@ -384,20 +487,29 @@ export default function createMultiSelectBehaviors (deps) {
     const [announcement, setAnnouncement] = useState('');
     const lastCount = useRef(NOT_MOUNTED);
     useEffect(function () {
+      // Compare the count with the one of the last commit
       const count = selectedValues.length;
       const prev = lastCount.current;
       lastCount.current = count;
+
+      // Say nothing for the first commit or for the same count
       if (prev === NOT_MOUNTED || prev === count) {
         return;
       }
+
+      // Build the message for the new count
       const message = count === 0
         ? (Utils.isString(props.clearAnnouncement) ? props.clearAnnouncement : 'All items cleared')
         : (typeof props.selectionCountLabel === 'function'
           ? props.selectionCountLabel(count)
           : count + ' selected');
+
+      // Reject a message that cannot be read out
       if (!Utils.isString(message)) {
         throw new TypeError('useMultiSelect: selectionCountLabel and clearAnnouncement must produce a string');
       }
+
+      // Announce the message
       setAnnouncement(message);
     });
 
@@ -406,31 +518,48 @@ export default function createMultiSelectBehaviors (deps) {
     // the displayed text emits nothing; a nonfilterable control has no
     // text to edit
     const setInputValue = useCallback(function (next) {
+      // Reject an edit that is not a string
       if (!Utils.isString(next)) {
         throw new TypeError('useMultiSelect: text edits must be strings');
       }
+
+      // Ignore an edit on a control that cannot answer
       if (canInteract() !== true) {
         return;
       }
+
+      // Read the latest state
       const live = liveRef.current;
+
+      // Ignore an edit on a control with no text
       if (live.filterable !== true) {
         return;
       }
+
+      // Read the shown text before the edit
       const before = live.text;
+
+      // Write the draft when this control owns the text
       if (!live.inputControlled) {
+        // Take the edit as the text and as the query
         live.raw = next;
         setRaw(next);
         live.text = next;
         live.query = next;
       }
+
+      // Request the text only when it differs from the shown one
       if (next !== before) {
         requestInput(live, next);
       }
+
+      // Open the list for the new filter
       select.setOpen(true);
     }, [canInteract, select.setOpen]);
 
     // A pointer press in the input opens, never toggles closed
     const onInputPress = useCallback(function () {
+      // Open only on a live and enabled control
       if (canInteract() === true) {
         select.setOpen(true);
       }
@@ -441,38 +570,61 @@ export default function createMultiSelectBehaviors (deps) {
     // while the stored array is nonempty, so a controlled refusal stays
     // requestable and an already-empty clear reports nothing
     const clearSelection = useCallback(function () {
+      // Ignore a clear on a control that cannot answer
       if (canInteract() !== true) {
         return;
       }
+
+      // Read the latest state
       const live = liveRef.current;
+
+      // Empty the text of a control that has one
       if (live.filterable === true) {
+        // Read the shown text before the clear
         const before = live.text;
+
+        // Empty the draft when this control owns the text
         if (!live.inputControlled) {
+          // Clear the text and the query
           live.raw = '';
           setRaw('');
           live.text = '';
           live.query = '';
         }
+
+        // Request the empty text only when a text was shown
         if (!Utils.isEmptyString(before)) {
           requestInput(live, '');
         }
       }
+
+      // Empty the selection only when it holds a value
       if (!Utils.isEmptyArray(live.selected)) {
+        // Request a fresh empty array
         const next = [];
+
+        // Move the live answer when this control owns the selection
         if (!live.controlled) {
           live.selected = next;
         }
+
+        // Request the empty selection
         setSelected(next);
       }
+
+      // Close the list and keep the focus on the control
       select.setOpen(false);
       focusInput(inputRef);
     }, [canInteract, select.setOpen, setSelected]);
 
     // The caret toggles the list and returns focus to the input/trigger
     const onTogglePress = useCallback(function () {
+      // Ignore a press on a control that cannot answer
       if (canInteract() !== true) {
         return;
       }
+
+      // Turn the list around, then return the focus
       select.setOpen(select.getOpen() !== true);
       focusInput(inputRef);
     }, [canInteract, select.getOpen, select.setOpen]);
@@ -482,9 +634,12 @@ export default function createMultiSelectBehaviors (deps) {
     // supplies the selected-value fallback when one exists, and keyboard
     // traversal keeps its own highlight answers
     const onTriggerPress = useCallback(function () {
+      // Ignore a press on a control that cannot answer
       if (canInteract() !== true) {
         return;
       }
+
+      // Turn the list around
       select.setOpen(select.getOpen() !== true);
     }, [canInteract, select.getOpen, select.setOpen]);
 
@@ -494,20 +649,35 @@ export default function createMultiSelectBehaviors (deps) {
     // onSelect without closing, Escape only closes and Tab closes
     // without claiming the default
     const onTriggerKeyDown = useCallback(function (event) {
+      // Ignore a call with no event or on a control that cannot answer
       if (event === null || event === undefined || canInteract() !== true) {
         return;
       }
+
+      // Read the key
       const key = event.key || (event.nativeEvent && event.nativeEvent.key);
+
+      // Clear the selection on the two delete keys
       if (key === 'Backspace' || key === 'Delete') {
+        // Read the latest state
         const live = liveRef.current;
+
+        // Clear only from a closed list with a value to clear
         if (select.getOpen() !== true && !Utils.isEmptyArray(live.selected)) {
+          // Claim the default where the host's event has one
           if (typeof event.preventDefault === 'function') {
             event.preventDefault();
           }
+
+          // Clear the selection
           clearSelection();
         }
+
+        // Leave: the delete keys have no other meaning here
         return;
       }
+
+      // Hand every other key to the base hook
       selectKeyDown(event);
     }, [canInteract, select.getOpen, selectKeyDown, clearSelection]);
 
@@ -519,44 +689,67 @@ export default function createMultiSelectBehaviors (deps) {
     // composing (IME) event is ignored entirely: no commit, no claimed
     // default
     const onInputKeyDown = useCallback(function (event) {
+      // Ignore a call that carries no event
       if (event === null || event === undefined) {
         return;
       }
+
+      // Tell if the key belongs to an unfinished composition
       const composing = event.isComposing === true ||
         (event.nativeEvent !== null && event.nativeEvent !== undefined && event.nativeEvent.isComposing === true);
+
+      // Leave a composing key to the input, and ignore a dead control
       if (composing === true || canInteract() !== true) {
         return;
       }
+
+      // Read the latest state and the key
       const live = liveRef.current;
       const key = event.key || (event.nativeEvent && event.nativeEvent.key);
       const prevent = function () {
+
+        // Claim the default where the host's event has one
         if (typeof event.preventDefault === 'function') {
           event.preventDefault();
         }
       };
+
+      // Hand the moves and the choice to the base hook
       if (key === 'ArrowDown' || key === 'ArrowUp' || key === 'Enter') {
         selectKeyDown(event);
         return;
       }
+
+      // Cancel on Escape
       if (key === 'Escape') {
         // Close and clear the query, keeping the values; the default is
         // claimed only while there is something to cancel
         if (select.getOpen() === true || !Utils.isEmptyString(live.query)) {
+          // Claim the key, then read the shown text
           prevent();
           const before = live.text;
+
+          // Empty the draft when this control owns the text
           if (!live.inputControlled) {
+            // Clear the text and the query
             live.raw = '';
             setRaw('');
             live.text = '';
             live.query = '';
           }
+
+          // Request the empty text only when a text was shown
           if (!Utils.isEmptyString(before)) {
             requestInput(live, '');
           }
+
+          // Close the list and keep the values
           select.setOpen(false);
         }
         return;
       }
+
+      // Let Tab leave the field
       if (key === 'Tab') {
         // Close, but never claim the default: focus still leaves
         if (select.getOpen() === true) {
@@ -564,6 +757,8 @@ export default function createMultiSelectBehaviors (deps) {
         }
         return;
       }
+
+      // Clear the selection on the two delete keys
       if (key === 'Backspace' || key === 'Delete') {
         // Only a closed control with an empty query clears: while typing
         // the key edits the text and never touches the selection
@@ -580,31 +775,47 @@ export default function createMultiSelectBehaviors (deps) {
     // [offset, offset + viewport]. A row taller than the viewport aligns
     // its top once instead of alternating top and bottom targets
     const scrollRowIntoView = useCallback(function (value) {
+      // Scroll nothing while closed or on a control that cannot answer
       if (canInteract() !== true || select.getOpen() !== true) {
         return;
       }
+
+      // Read the measured list and the measured row
       const node = scrollRef.current;
       const row = rowRef.current.get(value);
       const viewport = viewportRef.current;
       const offset = offsetRef.current;
+
+      // Leave when a part of the geometry is missing
       if (node === null || node === undefined || typeof node.scrollTo !== 'function' ||
           row === undefined || viewport <= 0 ||
           !Number.isFinite(row.top) || !Number.isFinite(row.bottom)) {
         return;
       }
+
+      // Find the offset that shows the row
       let target;
+
+      // Pick the offset by the edge the row is over
       if (row.bottom - row.top > viewport) {
+        // Leave when a tall row is at the top already
         if (row.top === offset) {
           return;
         }
+
+        // Show the top of a row that is taller than the view
         target = row.top;
       } else if (row.top < offset) {
+        // A row above the view goes to its top edge
         target = row.top;
       } else if (row.bottom > offset + viewport) {
+        // A row below the view goes to its bottom edge
         target = row.bottom - viewport;
       } else {
         return;
       }
+
+      // Leave when the offset is not usable
       if (!Number.isFinite(target)) {
         return;
       }
@@ -618,27 +829,38 @@ export default function createMultiSelectBehaviors (deps) {
     // The ScrollView's measured extent and offset; invalid, nonfinite or
     // negative reports are ignored
     const onScrollLayout = useCallback(function (event) {
+      // Read the height from the layout event
       const layout = event !== null && event !== undefined &&
         event.nativeEvent !== null && event.nativeEvent !== undefined ? event.nativeEvent.layout : undefined;
       const height = layout === null || layout === undefined ? undefined : layout.height;
+
+      // Ignore a height that is not usable
       if (!Utils.isNumber(height) || !Number.isFinite(height) || height < 0) {
         return;
       }
+
+      // Record the height of the view
       viewportRef.current = height;
       // A late-arriving or resized viewport reconciles the current active
       // row itself: the active value did not change, so no effect reruns.
       // scrollRowIntoView still gates on interactive and open
       const live = liveRef.current;
+
+      // Show the highlighted row in the new view
       if (live !== null && live.highlightedIndex >= 0 &&
           Utils.isObject(live.rows[live.highlightedIndex])) {
         scrollRowIntoView(live.rows[live.highlightedIndex].value);
       }
     }, [scrollRowIntoView]);
 
+    // Follow the scroll of the list
     const onScrollTrack = useCallback(function (event) {
+      // Read the offset from the scroll event
       const content = event !== null && event !== undefined &&
         event.nativeEvent !== null && event.nativeEvent !== undefined ? event.nativeEvent.contentOffset : undefined;
       const y = content === null || content === undefined ? undefined : content.y;
+
+      // Keep only an offset that is usable
       if (Utils.isNumber(y) && Number.isFinite(y) && y >= 0) {
         offsetRef.current = y;
       }
@@ -649,12 +871,19 @@ export default function createMultiSelectBehaviors (deps) {
     // onLayout lands
     const lastActive = useRef(NOT_MOUNTED);
     useEffect(function () {
+      // Name the value the open list highlights
       const active = open === true && highlightedIndex >= 0 && Utils.isObject(displayed[highlightedIndex])
         ? displayed[highlightedIndex].value : NOT_MOUNTED;
+
+      // Leave when the highlight did not change
       if (active === lastActive.current) {
         return;
       }
+
+      // Remember the highlight
       lastActive.current = active;
+
+      // Show the row when there is one
       if (active !== NOT_MOUNTED) {
         scrollRowIntoView(active);
       }
@@ -667,31 +896,52 @@ export default function createMultiSelectBehaviors (deps) {
     // writes nothing - and reconciles the scroll when it is the active
     // row
     const getOptionProps = function (index) {
+
+      // Take the props of the base row
       const option = select.getOptionProps(index);
       const item = displayed[index];
       const chosen = Utils.isObject(item) && selectedSet.has(item.value);
       const overridden = Object.assign({}, option);
       overridden['aria-selected'] = chosen === true;
       overridden['aria-checked'] = chosen === true;
+
+      // Measure the row when it holds an item
       if (Utils.isObject(item)) {
+        // Record the geometry under the value of the row
         const value = item.value;
         overridden.onLayout = function (event) {
+
+          // Read the layout of the row
           const layout = event !== null && event !== undefined &&
             event.nativeEvent !== null && event.nativeEvent !== undefined ? event.nativeEvent.layout : undefined;
+
+          // Ignore an event with no layout
           if (layout === null || layout === undefined) {
             return;
           }
+
+          // Read the top and the height
           const top = layout.y;
           const height = layout.height;
+
+          // Ignore a geometry that is not usable
           if (!Utils.isNumber(top) || !Number.isFinite(top) || top < 0 ||
               !Utils.isNumber(height) || !Number.isFinite(height) || height < 0) {
             return;
           }
+
+          // Read the latest state
           const live = liveRef.current;
+
+          // Ignore a row whose value is gone
           if (live === null || !live.itemByValue.has(value)) {
             return;
           }
+
+          // Record the two edges of the row
           rowRef.current.set(value, { top: top, bottom: top + height });
+
+          // Show the row when it is the highlighted one
           if (select.getOpen() === true && live.highlightedIndex >= 0 &&
               Utils.isObject(live.rows[live.highlightedIndex]) &&
               live.rows[live.highlightedIndex].value === value) {
@@ -699,10 +949,14 @@ export default function createMultiSelectBehaviors (deps) {
           }
         };
       }
+
+      // Return the props of the row
       return overridden;
     };
 
+    // Build the state again only when a part of it changes
     const state = useMemo(function () {
+      // Return the state a component styles by
       return {
         open: open,
         focused: select.state.focused,
@@ -719,6 +973,7 @@ export default function createMultiSelectBehaviors (deps) {
     }, [open, select.state.focused, select.state.hovered, disabled, highlightedIndex,
       selectedValues, text, query, invalid, announcement]);
 
+    // Return the props of each part and the actions
     return {
       rootProps: select.rootProps,
       // The nonfilterable trigger delegates everything but the toggle
@@ -796,9 +1051,11 @@ export default function createMultiSelectBehaviors (deps) {
 
   }
 
+  // Name the state keys for the callers that check them
   useMultiSelect.stateKeys = ['open', 'focused', 'hovered', 'disabled', 'highlightedIndex',
     'selectedCount', 'inputValue', 'query', 'invalid', 'populated', 'announcement'];
 
+  // Return the family's public behavior
   return {
     useMultiSelect: useMultiSelect
   };

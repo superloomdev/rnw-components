@@ -17,9 +17,11 @@ Build the keyboard behaviors for one component system.
 *********************************************************************/
 export default function createKeyboardBehaviors (deps) {
 
+  // Bind the injected helpers and React
   const Utils = deps.Utils;
   const React = deps.React;
 
+  // Name the checks and the reach helpers in use
   const { isNullOrUndefined } = Utils;
   const { focusNode, onDocumentEvent } = deps.dom;
 
@@ -37,16 +39,22 @@ export default function createKeyboardBehaviors (deps) {
   *********************************************************************/
   function useEscapeKey (onEscape, active = true, source) {
 
+    // Keep the latest callback without a new listener for each render
     const callbackRef = React.useRef(onEscape);
     callbackRef.current = onEscape;
 
+    // Attach the listener while the hook is active
     React.useEffect(function () {
 
+      // Attach nothing while the hook is inactive
       if (!active) {
         return undefined;
       }
 
+      // Tell if the caller names the source of the events
       const explicit = !Utils.isNullOrUndefined(source);
+
+      // Reject a source that takes no listeners
       if (explicit &&
           (typeof source.addEventListener !== 'function' || typeof source.removeEventListener !== 'function')) {
         // A caller-supplied source that cannot take listeners is a
@@ -54,16 +62,25 @@ export default function createKeyboardBehaviors (deps) {
         throw new TypeError('useEscapeKey: source must provide addEventListener and removeEventListener');
       }
 
+      // Handle a key of the source
       const handler = function (event) {
+
+        // Leave every key but Escape alone
         if (event.key === 'Escape') {
+          // Call the latest callback, when there is one
           if (typeof callbackRef.current === 'function') {
             callbackRef.current(event);
           }
         }
       };
+
+      // Listen on the caller's own source
       if (explicit) {
         source.addEventListener('keydown', handler);
+
+        // Return the cleanup of the listener
         return function () {
+          // Remove the same handler
           source.removeEventListener('keydown', handler);
         };
       }
@@ -96,39 +113,60 @@ export default function createKeyboardBehaviors (deps) {
   *********************************************************************/
   function getSearchHandlers (options) {
 
+    // Reject a call without its wiring
     if (isNullOrUndefined(options)) {
       throw new TypeError('getSearchHandlers requires options');
     }
 
+    // Read the flag; a disabled field answers no key
     const disabled = options.disabled === true;
 
+    // Return the focus to the input
     const focusInput = function () {
+
+      // Read the input behind the ref, when there is one
       const ref = options.inputRef;
       const input = isNullOrUndefined(ref) ? undefined : ref.current;
       focusNode(input);
     };
 
+    // Empty the field
     const clear = function () {
+
+      // Ignore a clear on a disabled field
       if (disabled) {
         return;
       }
+
+      // Request the empty text
       if (typeof options.onChangeText === 'function') {
         options.onChangeText('');
       }
+
+      // Tell a caller that listens for the clear itself
       if (typeof options.onClear === 'function') {
         options.onClear();
       }
+
+      // Keep the focus in the field
       focusInput();
     };
 
+    // Handle a key of the input
     const onKeyPress = function (event) {
+
+      // Ignore a key on a disabled field
       if (disabled) {
         return;
       }
+
+      // Read the key from the event of the web or of the native host
       const key = isNullOrUndefined(event)
         ? undefined
         : (event.key !== undefined ? event.key
           : (isNullOrUndefined(event.nativeEvent) ? undefined : event.nativeEvent.key));
+
+      // Leave every key but Escape to the input
       if (key !== 'Escape') {
         return;
       }
@@ -137,24 +175,34 @@ export default function createKeyboardBehaviors (deps) {
       if (typeof event.preventDefault === 'function') {
         event.preventDefault();
       }
+
+      // Clear a field that holds text, and keep it open
       if (options.populated === true) {
         clear();
         return;
       }
+
+      // Ask the owner to collapse an empty field
       if (typeof options.onCollapseRequest === 'function') {
         options.onCollapseRequest();
       }
     };
 
+    // Handle the submission of the text
     const onSubmitEditing = function () {
+
+      // Ignore a submission on a disabled field
       if (disabled) {
         return;
       }
+
+      // Report the current text
       if (typeof options.onSubmit === 'function') {
         options.onSubmit(options.value);
       }
     };
 
+    // Return the handlers a component wires
     return {
       clear: clear,
       onKeyPress: onKeyPress,
@@ -164,6 +212,7 @@ export default function createKeyboardBehaviors (deps) {
   }
 
 
+  // Return the family's public behaviors
   return {
     useEscapeKey: useEscapeKey,
     getSearchHandlers: getSearchHandlers
