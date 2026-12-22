@@ -24,8 +24,11 @@ Run one step, recording failure without stopping the batch.
 *********************************************************************/
 function step (label, cmd, args, cwd) {
 
+  // Print the step's title, then run it with its output shown
   process.stdout.write('\n=== ' + label + ' ===\n');
   const result = spawnSync(cmd, args, { cwd: cwd, stdio: 'inherit' });
+
+  // Record a failed step and let the batch go on
   if (result.status !== 0) {
     failed.push(label);
   }

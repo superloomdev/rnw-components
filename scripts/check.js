@@ -19,10 +19,12 @@ if (!name) {
 
 const components = await discoverComponents();
 const component = components.find(function (entry) {
+  // Take the component's name to compare with
   return entry.name === name;
 });
 if (!component) {
   process.stdout.write('check: no component folder for "' + name + '" (' + components.map(function (entry) {
+    // Name each component that does exist
     return entry.name;
   }).join(', ') + ')\n');
   process.exit(2);
@@ -41,8 +43,11 @@ Run one named step, recording failure without stopping.
 *********************************************************************/
 function step (label, cmd, args, cwd) {
 
+  // Print the step's title, then run it with its output shown
   process.stdout.write('\n=== ' + label + ' ===\n');
   const result = spawnSync(cmd, args, { cwd: cwd || REPO_ROOT, stdio: 'inherit' });
+
+  // Record a failed step and let the check go on
   if (result.status !== 0) {
     failed.push(label);
   }
@@ -63,6 +68,7 @@ guarded again here.
 *********************************************************************/
 function guardedStep (label, cmd, args, cwd) {
 
+  // Start the step through the memory guard
   step(label, 'node', [join(REPO_ROOT, 'scripts', 'guard.js'), '--', cmd].concat(args), cwd);
 
 }
@@ -71,6 +77,7 @@ function guardedStep (label, cmd, args, cwd) {
 // Lint the changed files (tracked changes and untracked additions)
 const changed = execSync('git diff --name-only HEAD; git ls-files --others --exclude-standard', { cwd: REPO_ROOT, encoding: 'utf8' })
   .split('\n').filter(function (file) {
+    // Keep a source file that still exists; the test folder has its own run
     return file.endsWith('.js') && !file.startsWith('_test/') && existsSync(join(REPO_ROOT, file));
   });
 if (changed.length > 0) {

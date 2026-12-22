@@ -21,8 +21,10 @@ const BUDGET = 2;
 
 
 const runs = existsSync(RUNS) ? readdirSync(RUNS).filter(function (file) {
+  // Keep the record files
   return file.endsWith('.json');
 }).sort().map(function (file) {
+  // Read the record of one run
   return JSON.parse(readFileSync(join(RUNS, file), 'utf8'));
 }) : [];
 
@@ -37,7 +39,9 @@ lines.push('| Row | Reference | Scheme | States measured | Disagreements | State
 lines.push('|---|---|---|---|---|---|---|---|');
 let total = 0;
 for (const run of runs) {
+  // Find the states of the run that are over the budget
   const over = Object.keys(run.perceptual).filter(function (key) {
+    // Keep a state with a ratio above the budget
     return run.perceptual[key] > BUDGET;
   });
   total += run.lines.length;
@@ -50,27 +54,40 @@ lines.push('');
 lines.push('## Disagreements');
 lines.push('');
 for (const run of runs) {
+  // Skip a run with no disagreement
   if (run.lines.length === 0) {
     continue;
   }
+
+  // Open the run's section
   lines.push('### ' + run.component + ' / ' + run.set + ' / ' + run.scheme);
   lines.push('');
+
+  // List each disagreement of the run
   for (const line of run.lines) {
     lines.push('- ' + line);
   }
+
+  // Close the section with a blank line
   lines.push('');
 }
 
 lines.push('## Perceptual ratio per state (percent of pixels; budget ' + BUDGET + '%)');
 lines.push('');
 for (const run of runs) {
+  // Read the states the run measured
   const keys = Object.keys(run.perceptual);
+
+  // Skip a run with no perceptual reading
   if (keys.length === 0) {
     continue;
   }
+
+  // Open the section of the run
   lines.push('### ' + run.component + ' / ' + run.set + ' / ' + run.scheme);
   lines.push('');
   lines.push(keys.map(function (key) {
+    // Write the state's ratio and mark one over the budget
     return key + ' ' + run.perceptual[key] + (run.perceptual[key] > BUDGET ? ' (over)' : '');
   }).join('; '));
   lines.push('');

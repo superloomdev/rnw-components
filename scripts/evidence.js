@@ -12,7 +12,11 @@ import { dirname, join, resolve } from 'node:path';
 import { REPO_ROOT, getRoster } from './lib/components.js';
 
 const arg = function (flag, fallback) {
+
+  // Find the flag among the arguments
   const index = process.argv.indexOf(flag);
+
+  // Return the value after the flag, or the fallback without one
   return index === -1 ? fallback : process.argv[index + 1];
 };
 const LABEL = arg('--label', 'evidence');
@@ -29,6 +33,7 @@ const exported = Object.keys(await import(join(REPO_ROOT, 'all.js'))).length;
 
 const census = execSync('node scripts/ci-census.js --json', { cwd: REPO_ROOT, encoding: 'utf8' });
 const gates = JSON.parse(census).filter(function (step) {
+  // Keep an enforcement gate
   return /^G\d+/.test(step.name);
 }).length;
 
@@ -59,10 +64,15 @@ const head = execSync('git log -1 --format=%h', { cwd: REPO_ROOT, encoding: 'utf
 const browserTitles = [];
 if (existsSync(pw)) {
   const collect = function (suites) {
+
+    // Read each suite of this level
     for (const suite of suites) {
+      // Record the title of each spec under its suite
       for (const spec of suite.specs || []) {
         browserTitles.push(suite.title + ' > ' + spec.title);
       }
+
+      // Collect the suites nested in this one
       collect(suite.suites || []);
     }
   };
@@ -72,7 +82,10 @@ const nodeRan = existsSync(tap);
 const fireLog = join(RESULTS, 'fire.txt');
 const fireRan = existsSync(fireLog) && /fired and recovered/.test(readFileSync(fireLog, 'utf8'));
 const specRan = function (fragment) {
+
+  // Look for a title that holds the fragment
   return browserTitles.some(function (title) {
+    // Match the fragment anywhere in the title
     return title.indexOf(fragment) !== -1;
   });
 };
@@ -80,7 +93,9 @@ const specRan = function (fragment) {
 const WIDTH_TO_CLASS = { '375': 'compact', '768': 'medium', '1280': 'expanded' };
 const matrix = [];
 for (const template of ['default', 'carbon']) {
+  // Add the cells of each form class
   for (const width of ['375', '768', '1280']) {
+    // Name the class of this width
     const form = WIDTH_TO_CLASS[width];
     matrix.push({
       cell: 'structural ' + template + ' light ' + form,
@@ -92,6 +107,8 @@ for (const template of ['default', 'carbon']) {
       note: 'dark schemes run at the milestone sweep'
     });
   }
+
+  // Add the cells that hold for one width only
   matrix.push({
     cell: 'structural ' + template + ' light compact textScale=2',
     ran: specRan('a text scale of 2 clips and overflows no text at the compact width')
@@ -120,6 +137,7 @@ const matrixText = [
   'TEST MATRIX - ' + LABEL + ' (' + new Date().toISOString() + ')',
   'commit ' + head,
   matrix.map(function (entry) {
+    // Write whether the cell ran, with its note
     return (entry.ran ? 'run     ' : 'not-run ') + entry.cell + (entry.note ? '  (' + entry.note + ')' : '');
   }).join('\n'),
   ''
@@ -132,6 +150,7 @@ const block = [
   LABEL + ' (' + new Date().toISOString() + ')',
   '  commit ' + head,
   '  roster ' + Object.keys(status).sort().map(function (key) {
+    // Write the count of this status
     return key + ' ' + status[key];
   }).join(', ') + ' (' + roster.rows.length + ' rows)',
   '  all.js exports ' + exported,
