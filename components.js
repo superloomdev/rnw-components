@@ -68,12 +68,17 @@ export function createSystem (shared_libs, config, built, breakpoint, factories)
       shared_libs.Utils === undefined || shared_libs.Utils === null) {
     throw new TypeError('createSystem requires shared_libs.Utils');
   }
+
+  // Bind the helpers for the checks below
   const Utils = shared_libs.Utils;
 
   // Validate the remaining injected libraries; one error names every gap
   const missingLibs = REQUIRED_LIBS.filter(function (name) {
+    // Keep each library the host did not pass
     return Utils.isNullOrUndefined(shared_libs[name]);
   });
+
+  // Reject the container when a library is missing
   if (!Utils.isEmptyArray(missingLibs)) {
     throw new TypeError('createSystem requires shared_libs.' + missingLibs.join(', shared_libs.'));
   }
@@ -104,14 +109,22 @@ export function createSystem (shared_libs, config, built, breakpoint, factories)
 
   // Validate the optional adapter map: every present adapter is a component
   if (shared_libs.adapters !== undefined) {
+    // Reject an adapter map that is not an object
     if (!Utils.isObject(shared_libs.adapters)) {
       throw new TypeError('shared_libs.adapters must be a map of components');
     }
+
+    // Collect the names of the adapters React cannot render
     const nonComponents = Object.keys(shared_libs.adapters).filter(function (name) {
+      // Read the adapter the host passed for this name
       const adapter = shared_libs.adapters[name];
+
+      // Keep a name that is neither a function component nor an object component
       return !Utils.isFunction(adapter) &&
         !(Utils.isObject(adapter) && (Utils.isFunction(adapter.render) || adapter.$$typeof !== undefined));
     });
+
+    // Reject the map when it holds an entry that is not a component
     if (!Utils.isEmptyArray(nonComponents)) {
       throw new TypeError('shared_libs.adapters.' + nonComponents.join(', shared_libs.adapters.') + ' must be a component');
     }
@@ -119,9 +132,12 @@ export function createSystem (shared_libs, config, built, breakpoint, factories)
 
   // Validate the optional config inputs
   if (config !== undefined && config !== null) {
+    // Reject a diagnostic sink that cannot be called
     if (config.onDiagnostic !== undefined && !Utils.isFunction(config.onDiagnostic)) {
       throw new TypeError('config.onDiagnostic must be a function');
     }
+
+    // Reject a text scale that is not a number
     if (config.textScale !== undefined && !Utils.isNumber(config.textScale)) {
       throw new TypeError('config.textScale must be a number');
     }
@@ -130,10 +146,14 @@ export function createSystem (shared_libs, config, built, breakpoint, factories)
   // Validate the breakpoint against the contract's breakpoint tokens
   const contract = Lib.Themer.getContract();
   const breakpoints = Object.keys(contract.tokens).filter(function (name) {
+    // Keep the breakpoint tokens
     return name.indexOf('breakpoint.') === 0;
   }).map(function (name) {
+    // Take the leaf name, the form a caller passes
     return name.slice('breakpoint.'.length);
   });
+
+  // Reject a breakpoint the contract does not name
   if (!Utils.inArray(breakpoints, breakpoint)) {
     throw new TypeError('breakpoint must be one of ' + breakpoints.join(', '));
   }
@@ -144,10 +164,14 @@ export function createSystem (shared_libs, config, built, breakpoint, factories)
     supported: SUPPORTED_TOKENS
   });
   const presence = report.errors.filter(function (entry) {
+    // Keep the findings about token presence
     return Utils.inArray(PRESENCE_CODES, entry.code);
   });
+
+  // Reject the theme when a required token is absent
   if (!Utils.isEmptyArray(presence)) {
     throw new TypeError('theme is missing required tokens: ' + presence.map(function (entry) {
+      // Name the token of this finding
       return entry.token;
     }).join(', '));
   }
@@ -155,16 +179,22 @@ export function createSystem (shared_libs, config, built, breakpoint, factories)
   // Validate every required token carries a value; the engine reports a
   // key whose rule resolved to nothing as present, so this closes that gap
   const empty = REQUIRED_TOKENS.filter(function (name) {
+    // Keep each required token with no value
     return built.tokens[name] === undefined;
   });
+
+  // Reject the theme when a required token resolves to nothing
   if (!Utils.isEmptyArray(empty)) {
     throw new TypeError('theme resolves required tokens to no value: ' + empty.join(', '));
   }
 
   // Validate the native projection: a dimension token must be a number
   const dimension = Object.keys(contract.meta).find(function (name) {
+    // Match the first dimension token the theme carries
     return contract.meta[name].group === 'dimension' && built.tokens[name] !== undefined;
   });
+
+  // Reject a theme whose dimensions carry units
   if (dimension !== undefined && !Utils.isNumber(built.tokens[dimension])) {
     throw new TypeError('theme must be built with the native projection; "' + dimension + '" is ' +
       JSON.stringify(built.tokens[dimension]) + ', not a number');
@@ -172,9 +202,14 @@ export function createSystem (shared_libs, config, built, breakpoint, factories)
 
   // Validate every required icon is present and an icon literal
   const missingIcons = REQUIRED_ICONS.filter(function (name) {
+    // Read the icon token of this name
     const literal = built.tokens['icon.' + name];
+
+    // Keep a name with no icon literal
     return Utils.isNullOrUndefined(literal) || literal.icon !== true;
   });
+
+  // Reject the theme when a required icon is absent
   if (!Utils.isEmptyArray(missingIcons)) {
     throw new TypeError('theme is missing required icons: ' + missingIcons.join(', '));
   }
@@ -183,14 +218,21 @@ export function createSystem (shared_libs, config, built, breakpoint, factories)
   const platform = createPlatform(Lib.ReactNative, Utils);
   const names = Object.keys(factories);
   const specs = {};
+
+  // Check each factory and collect its spec sheet
   for (const name of names) {
+    // Reject a factory that cannot be called
     if (!Utils.isFunction(factories[name])) {
       throw new TypeError('factory "' + name + '" must be a function');
     }
+
+    // Keep the spec sheet when the factory carries one
     if (factories[name].spec !== undefined) {
       specs[name] = factories[name].spec;
     }
   }
+
+  // Init the registry the contexts share before it has any member
   const Registry = {};
 
   // Build the contexts for the three painted levels. The first call builds
@@ -200,24 +242,34 @@ export function createSystem (shared_libs, config, built, breakpoint, factories)
   // matter
   const context1 = createContext(Lib, config, built, breakpoint, platform, contract, specs, Registry);
   const contexts = [context1];
+
+  // Build the two deeper levels on the behaviors of the first
   for (const level of [2, 3]) {
     contexts.push(createContext(Lib, config, built, breakpoint, platform, contract, specs, Registry, { level: level, behaviors: context1.behaviors }));
   }
 
+  // Take the two contexts each registry component reads
   const LayerContext = context1.behaviors.LayerContext;
   const DisabledContext = context1.behaviors.DisabledContext;
 
   // Build each factory's three level-bound implementations once, then wrap
   // them in the stable registry function every consumer sees
   for (const name of names) {
+    // Build the implementation for each painted level
     const impls = contexts.map(function (context) {
+      // Return the implementation bound to this level
       return factories[name](context);
     });
+
+    // Check the implementation of each level
     for (const impl of impls) {
+      // Reject a factory that did not return a component
       if (!Utils.isFunction(impl)) {
         throw new TypeError('factory "' + name + '" must return a function component');
       }
     }
+
+    // Register the one component that dispatches between the levels
     Registry[name] = registryComponent(name, impls, factories[name], Lib, LayerContext, DisabledContext);
   }
 
@@ -250,6 +302,7 @@ over a child's own `disabled: false`.
 *********************************************************************/
 function registryComponent (name, impls, factory, Lib, LayerContext, DisabledContext) {
 
+  // Take the level-1 implementation, the source of the statics
   const impl1 = impls[0];
 
 
@@ -262,13 +315,17 @@ function registryComponent (name, impls, factory, Lib, LayerContext, DisabledCon
   *********************************************************************/
   function RegistryComponent (props) {
 
+    // Read the painted level and the inherited disabled flag
     const level = Lib.React.useContext(LayerContext);
     const inheritedDisabled = Lib.React.useContext(DisabledContext);
     const impl = impls[level - 1];
+
+    // Reject a painted level the system did not build
     if (!Lib.Utils.isFunction(impl)) {
       throw new TypeError(name + ': painted level ' + JSON.stringify(level) + ' has no implementation');
     }
 
+    // Return the element of this level, disabled when an enclosing group is
     return impl(inheritedDisabled === true
       ? Object.assign({}, props, { disabled: true })
       : props);
@@ -281,10 +338,13 @@ function registryComponent (name, impls, factory, Lib, LayerContext, DisabledCon
   for (const key of Object.keys(impl1)) {
     RegistryComponent[key] = impl1[key];
   }
+
+  // Attach the factory's spec sheet when the implementation has none
   if (RegistryComponent.spec === undefined && factory.spec !== undefined) {
     RegistryComponent.spec = factory.spec;
   }
 
+  // Return the dispatching component
   return RegistryComponent;
 
 }
