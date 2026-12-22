@@ -1,3 +1,5 @@
+/* eslint-disable superloom/utils-primitives -- a script of the repository has no Lib.Utils in scope */
+
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';

@@ -6,6 +6,8 @@
 //
 // Usage: node scripts/docs-generate.js [outDir]   (default: docs/components)
 
+/* eslint-disable superloom/utils-primitives -- a script of the repository has no Lib.Utils in scope */
+
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 

@@ -5,6 +5,8 @@
 //
 // Usage: node scripts/census.js [--out <path>]   (default: _test/test-results/census.md)
 
+/* eslint-disable superloom/utils-primitives -- a script of the repository has no Lib.Utils in scope */
+
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 

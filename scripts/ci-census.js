@@ -19,6 +19,8 @@
 // Writes TSV to the path when given, otherwise to stdout. A summary always
 // goes to stderr so it stays out of the TSV. Flags override the TSV default.
 
+/* eslint-disable superloom/utils-primitives -- a script of the repository has no Lib.Utils in scope */
+
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';

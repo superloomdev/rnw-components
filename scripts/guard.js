@@ -28,6 +28,8 @@
 // detached grandchild that outlives its parent still counts against the
 // ceilings and still dies; the run ends only when every seen pid is gone.
 
+/* eslint-disable superloom/utils-primitives -- a script of the repository has no Lib.Utils in scope */
+
 import { execFileSync, spawn } from 'node:child_process';
 import { appendFileSync, closeSync, mkdirSync, openSync, writeSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';

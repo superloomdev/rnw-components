@@ -3,6 +3,8 @@
 // component's own test file when it has one, and its accessibility-identity
 // rows. Fast by design; `npm run batch` and `npm run verify` run everything.
 
+/* eslint-disable superloom/utils-primitives -- a script of the repository has no Lib.Utils in scope */
+
 import { execSync, spawnSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';

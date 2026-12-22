@@ -11,6 +11,8 @@
 //
 // Usage: node scripts/names-check.js   (the self-test, then every tracked file)
 
+/* eslint-disable superloom/utils-primitives -- a script of the repository has no Lib.Utils in scope */
+
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { join, resolve, dirname } from 'node:path';

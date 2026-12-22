@@ -14,6 +14,8 @@
 // The guard also stops a run when the operating system reports critical
 // memory pressure, whatever the per-process numbers say.
 
+/* eslint-disable superloom/utils-primitives -- a script of the repository has no Lib.Utils in scope */
+
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 

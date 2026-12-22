@@ -3,6 +3,8 @@
 // then the defects list and the evidence block from the machine output.
 // Does not reinstall; `npm run verify` does that before a push to main.
 
+/* eslint-disable superloom/utils-primitives -- a script of the repository has no Lib.Utils in scope */
+
 import { spawnSync } from 'node:child_process';
 import { join } from 'node:path';
 
