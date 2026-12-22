@@ -19,6 +19,7 @@ Build the compound behaviors for one component system.
 *********************************************************************/
 export default function createCompoundBehaviors (deps) {
 
+  // Bind the injected React
   const React = deps.React;
 
   // Named contexts are cached per system: the same name always returns the
@@ -38,11 +39,14 @@ export default function createCompoundBehaviors (deps) {
   *********************************************************************/
   function createCompoundContext (displayName) {
 
+    // Create the context with a name that shows in the developer tools
     const Context = React.createContext(undefined);
     Context.displayName = displayName + 'Context';
 
+    // Wrap the read, so a missing Provider is an error with a name
     const useContext = function () {
 
+      // Read the nearest Provider's value
       const value = React.useContext(Context);
 
       // An invalid compound tree fails during render, before commit
@@ -53,10 +57,12 @@ export default function createCompoundBehaviors (deps) {
         );
       }
 
+      // Return the Provider's value
       return value;
 
     };
 
+    // Return the triple
     return {
       Provider: Context.Provider,
       useContext: useContext,
@@ -78,15 +84,18 @@ export default function createCompoundBehaviors (deps) {
   *********************************************************************/
   function getCompoundContext (displayName) {
 
+    // Build the context at the first use of the name
     if (!compoundContexts.has(displayName)) {
       compoundContexts.set(displayName, createCompoundContext(displayName));
     }
 
+    // Return the one context of this name
     return compoundContexts.get(displayName);
 
   }
 
 
+  // Return the family's public behaviors
   return {
     createCompoundContext: createCompoundContext,
     getCompoundContext: getCompoundContext

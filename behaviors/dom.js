@@ -18,6 +18,7 @@ Build the DOM reach helpers for one component system.
 *********************************************************************/
 export default function createDomBehaviors (deps) {
 
+  // Bind the injected helpers
   const Utils = deps.Utils;
 
 
@@ -28,6 +29,7 @@ export default function createDomBehaviors (deps) {
   *********************************************************************/
   function getActiveElement () {
 
+    // Return the focused element, or null without a document
     return typeof document === 'undefined' ? null : (document.activeElement || null);
 
   }
@@ -42,10 +44,15 @@ export default function createDomBehaviors (deps) {
   *********************************************************************/
   function focusNode (node) {
 
+    // Refuse a node that cannot take the focus
     if (Utils.isNullOrUndefined(node) || typeof node.focus !== 'function') {
       return false;
     }
+
+    // Focus the node
     node.focus();
+
+    // Report that the node was asked
     return true;
 
   }
@@ -60,10 +67,15 @@ export default function createDomBehaviors (deps) {
   *********************************************************************/
   function blurNode (node) {
 
+    // Refuse a node that cannot lose the focus
     if (Utils.isNullOrUndefined(node) || typeof node.blur !== 'function') {
       return false;
     }
+
+    // Blur the node
     node.blur();
+
+    // Report that the node was asked
     return true;
 
   }
@@ -79,9 +91,12 @@ export default function createDomBehaviors (deps) {
   *********************************************************************/
   function nodeContains (root, node) {
 
+    // Answer false where the host cannot tell
     if (Utils.isNullOrUndefined(root) || Utils.isNullOrUndefined(node) || typeof root.contains !== 'function') {
       return false;
     }
+
+    // Return the node's own answer
     return root.contains(node);
 
   }
@@ -97,9 +112,12 @@ export default function createDomBehaviors (deps) {
   *********************************************************************/
   function queryNode (root, selector) {
 
+    // Answer null where the host has no queries
     if (Utils.isNullOrUndefined(root) || typeof root.querySelector !== 'function') {
       return null;
     }
+
+    // Return the first match
     return root.querySelector(selector);
 
   }
@@ -115,9 +133,12 @@ export default function createDomBehaviors (deps) {
   *********************************************************************/
   function queryNodes (root, selector) {
 
+    // Answer an empty list where the host has no queries
     if (Utils.isNullOrUndefined(root) || typeof root.querySelectorAll !== 'function') {
       return [];
     }
+
+    // Return the matches as a real array
     return Array.prototype.slice.call(root.querySelectorAll(selector));
 
   }
@@ -132,10 +153,15 @@ export default function createDomBehaviors (deps) {
   *********************************************************************/
   function measureRect (node) {
 
+    // Answer null where the host cannot measure
     if (Utils.isNullOrUndefined(node) || typeof node.getBoundingClientRect !== 'function') {
       return null;
     }
+
+    // Read the rectangle
     const rect = node.getBoundingClientRect();
+
+    // Return its place and its size
     return { x: rect.left, y: rect.top, width: rect.width, height: rect.height };
 
   }
@@ -148,6 +174,7 @@ export default function createDomBehaviors (deps) {
   *********************************************************************/
   function getViewportSize () {
 
+    // Return the inner size of the window
     return {
       width: typeof window === 'undefined' ? 0 : window.innerWidth,
       height: typeof window === 'undefined' ? 0 : window.innerHeight
@@ -165,9 +192,12 @@ export default function createDomBehaviors (deps) {
   *********************************************************************/
   function getComputedStyleOf (node) {
 
+    // Answer null where styles are not computed
     if (typeof window === 'undefined' || typeof window.getComputedStyle !== 'function') {
       return null;
     }
+
+    // Return the node's style
     return window.getComputedStyle(node);
 
   }
@@ -184,12 +214,18 @@ export default function createDomBehaviors (deps) {
   *********************************************************************/
   function onWindowEvent (name, handler, capture) {
 
+    // Return a cancel that does nothing where there is no window
     if (typeof window === 'undefined' || typeof window.addEventListener !== 'function' ||
         typeof window.removeEventListener !== 'function') {
       return function () {};
     }
+
+    // Listen on the window
     window.addEventListener(name, handler, capture);
+
+    // Return the cancel
     return function () {
+      // Remove the same listener
       window.removeEventListener(name, handler, capture);
     };
 
@@ -206,12 +242,18 @@ export default function createDomBehaviors (deps) {
   *********************************************************************/
   function onDocumentEvent (name, handler) {
 
+    // Return a cancel that does nothing where there is no document
     if (typeof document === 'undefined' || typeof document.addEventListener !== 'function' ||
         typeof document.removeEventListener !== 'function') {
       return function () {};
     }
+
+    // Listen on the document
     document.addEventListener(name, handler);
+
+    // Return the cancel
     return function () {
+      // Remove the same listener
       document.removeEventListener(name, handler);
     };
 
@@ -230,12 +272,18 @@ export default function createDomBehaviors (deps) {
   *********************************************************************/
   function onNodeEvent (node, name, handler) {
 
+    // Return a cancel that does nothing where the node takes no listener
     if (node === null || node === undefined || typeof node.addEventListener !== 'function' ||
         typeof node.removeEventListener !== 'function') {
       return function () {};
     }
+
+    // Listen on the node
     node.addEventListener(name, handler);
+
+    // Return the cancel
     return function () {
+      // Remove the same listener
       node.removeEventListener(name, handler);
     };
 
@@ -251,10 +299,14 @@ export default function createDomBehaviors (deps) {
   *********************************************************************/
   function fileEntries (list) {
 
+    // Answer an empty list for a value that is no file list
     if (list === null || list === undefined || typeof list.length !== 'number') {
       return [];
     }
+
+    // Return one entry for each file
     return Array.from(list).map(function (file) {
+      // Return the plain fields with the file itself
       return { name: file.name, size: file.size, type: file.type, file: file };
     });
 
@@ -268,6 +320,7 @@ export default function createDomBehaviors (deps) {
   *********************************************************************/
   function canPickFiles () {
 
+    // Return true where an input can be made and attached
     return typeof document !== 'undefined' && typeof document.createElement === 'function' &&
       document.body !== null && document.body !== undefined;
 
@@ -286,27 +339,41 @@ export default function createDomBehaviors (deps) {
   *********************************************************************/
   function pickFiles (options) {
 
+    // Resolve with null where no chooser can open
     if (!canPickFiles()) {
       return Promise.resolve(null);
     }
+
+    // Build the file input
     const opts = options || {};
     const input = document.createElement('input');
     input.type = 'file';
     input.multiple = opts.multiple === true;
+
+    // Limit the chooser to the types the caller accepts
     if (Array.isArray(opts.accept)) {
       input.accept = opts.accept.join(',');
     }
+
+    // Attach the input out of sight; some hosts open only an attached one
     input.style.display = 'none';
     document.body.appendChild(input);
+
+    // Resolve when the user has answered the chooser
     return new Promise(function (resolve) {
+      // Settle the promise one way for both answers
       const finish = function (files) {
+
+        // Remove the input, then resolve with the files
         input.remove();
         resolve(files);
       };
       input.addEventListener('change', function () {
+        // Resolve with the chosen files
         finish(fileEntries(input.files));
       });
       input.addEventListener('cancel', function () {
+        // Resolve with no file when the user cancels
         finish([]);
       });
       input.click();
@@ -324,18 +391,25 @@ export default function createDomBehaviors (deps) {
   *********************************************************************/
   function requestFrame (callback) {
 
+    // Return a cancel that does nothing where there are no frames
     if (typeof window === 'undefined' || typeof window.requestAnimationFrame !== 'function' ||
         typeof window.cancelAnimationFrame !== 'function') {
       return function () {};
     }
+
+    // Ask for the frame
     const frame = window.requestAnimationFrame(callback);
+
+    // Return the cancel
     return function () {
+      // Cancel the same frame
       window.cancelAnimationFrame(frame);
     };
 
   }
 
 
+  // Return the family's public helpers
   return {
     getActiveElement: getActiveElement,
     focusNode: focusNode,

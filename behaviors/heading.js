@@ -16,9 +16,11 @@ Build the heading behaviors for one component system.
 *********************************************************************/
 export default function createHeadingBehaviors (deps) {
 
+  // Bind the injected React
   const React = deps.React;
 
 
+  // Create the context; a page starts at level one
   const HeadingLevelContext = React.createContext(1);
   HeadingLevelContext.displayName = 'HeadingLevelContext';
 
@@ -30,6 +32,7 @@ export default function createHeadingBehaviors (deps) {
   *********************************************************************/
   function useHeadingLevel () {
 
+    // Return the level of the nearest section
     return React.useContext(HeadingLevelContext);
 
   }
@@ -46,12 +49,19 @@ export default function createHeadingBehaviors (deps) {
   *********************************************************************/
   function useSectionLevel (levelOverride) {
 
+    // Read the level of the section around this one
     const parentLevel = useHeadingLevel();
+
+    // Reject an override outside the levels that exist
     if (levelOverride !== undefined &&
         (!Number.isInteger(levelOverride) || levelOverride < 1 || levelOverride > 6)) {
       throw new TypeError('Section level must be an integer from 1 through 6');
     }
+
+    // Take the override, else go one level deeper
     const level = levelOverride === undefined ? parentLevel + 1 : levelOverride;
+
+    // Return the level, with six as the deepest
     return Math.min(level, 6);
 
   }
@@ -66,6 +76,7 @@ export default function createHeadingBehaviors (deps) {
   *********************************************************************/
   function HeadingLevelProvider ({ level, children }) {
 
+    // Return the provider around the children
     return React.createElement(
       HeadingLevelContext.Provider,
       { value: level },
@@ -75,6 +86,7 @@ export default function createHeadingBehaviors (deps) {
   }
 
 
+  // Return the family's public behaviors
   return {
     HeadingLevelContext: HeadingLevelContext,
     useHeadingLevel: useHeadingLevel,

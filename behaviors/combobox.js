@@ -29,6 +29,7 @@ Build the combobox behaviors for one component system.
 *********************************************************************/
 export default function createComboboxBehaviors (deps) {
 
+  // Bind the dependencies and the hooks in use
   const React = deps.React;
   const Utils = deps.Utils;
   const useSelect = deps.useSelect;
@@ -50,10 +51,15 @@ export default function createComboboxBehaviors (deps) {
   *********************************************************************/
   function defaultFilter (args) {
 
+    // Read the text to filter by
     const query = args.inputValue;
+
+    // Keep every item while the query is empty
     if (Utils.isEmptyString(query)) {
       return true;
     }
+
+    // Compare without regard to case
     return args.item.label.toLowerCase().includes(query.toLowerCase());
 
   }
@@ -62,12 +68,16 @@ export default function createComboboxBehaviors (deps) {
   // when the text is controlled, the raw draft while editing, the
   // committed label otherwise
   function syncDisplayed (live) {
+
+    // Pick the text by its owner: the host, the edit, then the selection
     live.displayed = live.inputControlled ? live.inputText : (live.dirty ? live.raw : live.storedLabel);
   }
 
   // onInputChange is a user text REQUEST: an edit, a selection or a
   // clear/cancel restoration - never an external-sync notification
   function requestInput (live, text) {
+
+    // Ask only when the caller listens
     if (typeof live.onInputChange === 'function') {
       live.onInputChange(text);
     }
@@ -76,18 +86,27 @@ export default function createComboboxBehaviors (deps) {
   // The index of the first enabled filtered row whose label matches the
   // text exactly, or -1
   function filteredIndexOfLabel (live, text) {
+
+    // Look through the visible rows in order
     for (let index = 0; index < live.filtered.length; index = index + 1) {
+      // Read the row
       const item = live.filtered[index];
+
+      // Return the first row that can be chosen and shows this text
       if (item.disabled !== true && item.label === text) {
         return index;
       }
     }
+
+    // Return no index when no row matches
     return -1;
   }
 
   // The input's ref focus capability, duck-typed; a clear or caret press
   // returns focus to the input without any DOM or platform read
   function focusInput (inputRef) {
+
+    // Hand the input's node to the focus helper
     focusNode(inputRef.current);
   }
 
@@ -113,6 +132,7 @@ export default function createComboboxBehaviors (deps) {
   *********************************************************************/
   function useCombobox (props) {
 
+    // Read the items, with a stable list when the prop is not one
     const items = Utils.isArray(props.items) ? props.items : NO_ITEMS;
 
     // This hook's item contract: every option is a non-null object whose
@@ -121,39 +141,56 @@ export default function createComboboxBehaviors (deps) {
     // selection filtered out of the visible rows still resolves
     const labelByValue = new Map();
     const itemByValue = new Map();
+
+    // Check each item and index it by its value
     for (const item of items) {
+      // Reject an item whose value cannot be an identity
       if (!Utils.isObject(item) ||
           (!Utils.isString(item.value) && !(Utils.isNumber(item.value) && Number.isFinite(item.value)))) {
         throw new TypeError('useCombobox: every item requires a string or finite-number value');
       }
+
+      // Reject an item with no text to show or to filter by
       if (!Utils.isString(item.label)) {
         throw new TypeError('useCombobox: every item requires a string label');
       }
+
+      // Reject a value that is used two times
       if (labelByValue.has(item.value)) {
         throw new TypeError('useCombobox: duplicate item value');
       }
+
+      // Index the label and the record
       labelByValue.set(item.value, item.label);
       itemByValue.set(item.value, item);
     }
 
+    // Read the two flags; a disabled field is never invalid
     const disabled = props.disabled === true;
     const invalid = props.invalid === true && !disabled;
     // The text contract is strings: a provided inputValue, a seeded
     // defaultInputValue and every edit payload are strings, undefined
     // means absent
     const inputControlled = props.inputValue !== undefined;
+
+    // Reject a controlled text that is not a string
     if (inputControlled && !Utils.isString(props.inputValue)) {
       throw new TypeError('useCombobox: inputValue must be a string');
     }
+
+    // Reject a seed that is not a string
     if (props.defaultInputValue !== undefined && !Utils.isString(props.defaultInputValue)) {
       throw new TypeError('useCombobox: defaultInputValue must be a string');
     }
+
+    // Read the host's text only when the host owns it
     const inputText = inputControlled ? props.inputValue : undefined;
 
     // The draft: the raw edit plus the dirty flag that says the user, not
     // the committed label, owns the text. A seeded defaultInputValue
     // arrives already dirty so it both shows and filters
     const [raw, setRaw] = useState(function () {
+      // Start from the seed, else from an empty draft
       return props.defaultInputValue === undefined ? '' : props.defaultInputValue;
     });
     const [dirty, setDirty] = useState(props.defaultInputValue !== undefined);
@@ -162,9 +199,14 @@ export default function createComboboxBehaviors (deps) {
     // while editing, empty while a committed label shows
     const query = inputControlled ? inputText : (dirty ? raw : '');
 
+    // Pick the caller's filter, else the curated one
     const predicate = typeof props.shouldFilterItem === 'function' ? props.shouldFilterItem : defaultFilter;
+
+    // Filter the items again only when an input of the filter changes
     const filtered = useMemo(function () {
+      // Keep each item the filter accepts
       return items.filter(function (item) {
+        // Take only an explicit true as a match
         return predicate({ item: item, inputValue: query }) === true;
       });
     }, [items, query, predicate]);
@@ -192,7 +234,11 @@ export default function createComboboxBehaviors (deps) {
       disabled: props.disabled,
       label: props.label,
       onSelect: function (value) {
+
+        // Read the latest state of the hook
         const live = liveRef.current;
+
+        // Ignore a choice before the first render has completed
         if (live === null) {
           return;
         }
@@ -204,25 +250,40 @@ export default function createComboboxBehaviors (deps) {
         // that old label
         const before = live.displayed;
         const label = live.labelByValue.get(value);
+
+        // Move the draft when this hook owns the text
         if (!live.inputControlled) {
+          // Drop the edit and take the label as the text
           live.dirty = false;
           setDirty(false);
           live.raw = label;
           setRaw(label);
+
+          // Remember the label when this hook owns the selection too
           if (!live.controlled) {
             live.storedLabel = label;
           }
+
+          // Bring the displayed text up to date for the same act
           syncDisplayed(live);
         }
+
+        // Remember the value when this hook owns the selection
         if (!live.controlled) {
           live.storedValue = value;
         }
+
+        // Request the text only when the label changes what is shown
         if (label !== before) {
           requestInput(live, label);
         }
       },
       onChange: function (value) {
+
+        // Read the latest state of the hook
         const live = liveRef.current;
+
+        // Ignore a change before the first render has completed
         if (live === null) {
           return;
         }
@@ -235,6 +296,7 @@ export default function createComboboxBehaviors (deps) {
       }
     });
 
+    // Derive the committed label and the text to show
     const storedValue = select.value;
     const storedLabel = storedValue === undefined || !labelByValue.has(storedValue) ? '' : labelByValue.get(storedValue);
     const displayed = inputControlled ? inputText : (dirty ? raw : storedLabel);
@@ -243,6 +305,7 @@ export default function createComboboxBehaviors (deps) {
     // The base hook's stable keydown handler, delegated to for the arrows
     const selectKeyDown = select.triggerProps.onKeyDown;
 
+    // Give the actions this render's answers
     liveRef.current = {
       controlled: props.value !== undefined,
       inputControlled: inputControlled,
@@ -261,9 +324,14 @@ export default function createComboboxBehaviors (deps) {
       disabled: disabled
     };
 
+    // Track the mount, so a retained handler does nothing after it
     useEffect(function () {
+      // Mark the hook as mounted
       mountedRef.current = true;
+
+      // Return the cleanup of the mark
       return function () {
+        // Mark the hook as gone
         mountedRef.current = false;
       };
     }, []);
@@ -271,6 +339,7 @@ export default function createComboboxBehaviors (deps) {
     // The one live boundary every interactive path answers to: mounted
     // and not currently disabled
     const canInteract = useCallback(function () {
+      // Return true only for a live and enabled control
       return mountedRef.current === true && liveRef.current !== null && liveRef.current.disabled !== true;
     }, []);
 
@@ -278,12 +347,18 @@ export default function createComboboxBehaviors (deps) {
     // the uncontrolled draft drops its edit; a controlled text keeps the
     // host's answer and only requests the restoration
     const restoreDraft = useCallback(function (live) {
+      // Read the shown text before the draft changes
       const before = live.displayed;
+
+      // Drop an edit this hook owns
       if (!live.inputControlled && live.dirty) {
+        // Clear the edit and bring the shown text up to date
         live.dirty = false;
         setDirty(false);
         syncDisplayed(live);
       }
+
+      // Request the committed label when another text was shown
       if (live.storedLabel !== before) {
         requestInput(live, live.storedLabel);
       }
@@ -294,11 +369,15 @@ export default function createComboboxBehaviors (deps) {
     // reorder or a changed default
     const lastValue = useRef(NOT_MOUNTED);
     useEffect(function () {
+      // Compare the selection with the one of the last commit
       const current = select.value;
       const changed = lastValue.current !== NOT_MOUNTED && current !== lastValue.current;
       lastValue.current = current;
       const live = liveRef.current;
+
+      // Drop the edit when the selection changed from outside
       if (changed === true && !live.inputControlled && live.dirty) {
+        // Clear the edit without a request
         live.dirty = false;
         setDirty(false);
         syncDisplayed(live);
@@ -314,18 +393,27 @@ export default function createComboboxBehaviors (deps) {
     // first enabled one
     const lastQuery = useRef(NOT_MOUNTED);
     useEffect(function () {
+      // Compare the query with the one of the last commit
       const prev = lastQuery.current;
       lastQuery.current = query;
+
+      // Leave the highlight alone while the list is closed
       if (open !== true) {
         return;
       }
+
+      // Move the highlight to the first row when the query changed
       if (prev !== NOT_MOUNTED && prev !== query) {
+        // Highlight the first row of the new filter
         select.highlightFirst();
         return;
       }
+
+      // Restore a highlight that the new rows no longer hold
       if ((liveRef.current.inputControlled === true || liveRef.current.dirty === true) &&
           highlightedIndex < 0 &&
           filtered.some(function (item) {
+            // Look for a row that can be chosen
             return item.disabled !== true;
           })) {
         select.highlightFirst();
@@ -335,29 +423,42 @@ export default function createComboboxBehaviors (deps) {
     // An edit writes the draft, requests the new text and opens the
     // list; a request matching the displayed text emits nothing
     const onChangeText = useCallback(function (text) {
+      // Reject an edit that is not a string
       if (!Utils.isString(text)) {
         throw new TypeError('useCombobox: text edits must be strings');
       }
+
+      // Ignore an edit on a control that cannot answer
       if (canInteract() !== true) {
         return;
       }
+
+      // Read the shown text before the edit
       const live = liveRef.current;
       const before = live.displayed;
+
+      // Write the draft when this hook owns the text
       if (!live.inputControlled) {
+        // Mark the text as the user's own edit
         live.raw = text;
         setRaw(text);
         live.dirty = true;
         setDirty(true);
         syncDisplayed(live);
       }
+
+      // Request the text only when it differs from the shown one
       if (text !== before) {
         requestInput(live, text);
       }
+
+      // Open the list for the new filter
       select.setOpen(true);
     }, [canInteract, select.setOpen]);
 
     // A pointer press in the input opens, never toggles closed
     const onInputPress = useCallback(function () {
+      // Open only on a live and enabled control
       if (canInteract() === true) {
         select.setOpen(true);
       }
@@ -366,9 +467,12 @@ export default function createComboboxBehaviors (deps) {
     // Dismiss: restore the committed label, then request the close. The
     // overlay host's dismissal lands here too
     const dismiss = useCallback(function () {
+      // Ignore a dismissal on a control that cannot answer
       if (canInteract() !== true) {
         return;
       }
+
+      // Restore the label first, then request the close
       restoreDraft(liveRef.current);
       select.setOpen(false);
     }, [canInteract, restoreDraft, select.setOpen]);
@@ -378,21 +482,33 @@ export default function createComboboxBehaviors (deps) {
     // menu and keeps the input focused. A numeric zero selection clears
     // like any other
     const clearSelection = useCallback(function () {
+      // Ignore a clear on a control that cannot answer
       if (canInteract() !== true) {
         return;
       }
+
+      // Read the shown text before the clear
       const live = liveRef.current;
       const before = live.displayed;
+
+      // Empty the draft when this hook owns the text
       if (!live.inputControlled) {
+        // Drop the edit and its text
         live.dirty = false;
         setDirty(false);
         live.raw = '';
         setRaw('');
+
+        // Forget the label when this hook owns the selection too
         if (!live.controlled) {
           live.storedLabel = '';
         }
+
+        // Bring the shown text up to date for the same act
         syncDisplayed(live);
       }
+
+      // Request the empty text only when a text was shown
       if (!Utils.isEmptyString(before)) {
         requestInput(live, '');
       }
@@ -402,24 +518,33 @@ export default function createComboboxBehaviors (deps) {
       // owner refuses stays requestable on the next clear
       if (live.storedValue !== undefined && live.storedValue !== null) {
         select.clearSelection();
+
+        // Forget the value when this hook owns the selection
         if (!live.controlled) {
           live.storedValue = undefined;
         }
       }
+
+      // Close the list and keep the input focused
       select.setOpen(false);
       focusInput(inputRef);
     }, [canInteract, select.clearSelection, select.setOpen]);
 
     // The caret toggles the list and returns focus to the input
     const onTogglePress = useCallback(function () {
+      // Ignore a press on a control that cannot answer
       if (canInteract() !== true) {
         return;
       }
+
+      // Close an open list with its restoration, else open the list
       if (select.getOpen() === true) {
         dismiss();
       } else {
         select.setOpen(true);
       }
+
+      // Return the focus to the input
       focusInput(inputRef);
     }, [canInteract, dismiss, select.getOpen, select.setOpen]);
 
@@ -430,43 +555,65 @@ export default function createComboboxBehaviors (deps) {
     // editing. A composing (IME) event is ignored entirely: no commit,
     // no claimed default
     const onKeyDown = useCallback(function (event) {
+      // Ignore a call that carries no event
       if (event === null || event === undefined) {
         return;
       }
+
+      // Tell if the key belongs to an unfinished composition
       const composing = event.isComposing === true ||
         (event.nativeEvent !== null && event.nativeEvent !== undefined && event.nativeEvent.isComposing === true);
+
+      // Leave a composing key to the input, and ignore a dead control
       if (composing === true || canInteract() !== true) {
         return;
       }
+
+      // Read the latest state and the key
       const live = liveRef.current;
       const key = event.key || (event.nativeEvent && event.nativeEvent.key);
       const prevent = function () {
+
+        // Claim the default where the host's event has one
         if (typeof event.preventDefault === 'function') {
           event.preventDefault();
         }
       };
+
+      // Move over the rows with the vertical arrows
       if (key === 'ArrowDown' || key === 'ArrowUp') {
         // The base handler opens or moves over the filtered rows and
         // claims the default
         selectKeyDown(event);
         return;
       }
+
+      // Commit on Enter, or open the list when nothing can be committed
       if (key === 'Enter') {
+        // Keep the Enter from a form around the field
         prevent();
         // An open list commits its LIVE highlight - including one set by
         // an ArrowDown earlier in this act that no render snapshot saw
         if (select.getOpen() === true && select.commitHighlighted() === true) {
           return;
         }
+
+        // Look for a row with exactly the shown text
         const match = filteredIndexOfLabel(live, live.displayed);
+
+        // Commit that row
         if (match >= 0) {
           select.selectValue(live.filtered[match].value);
           return;
         }
         // Never accept arbitrary text: open the filtered list
         select.setOpen(true);
+
+        // Leave: the open list is the answer to this Enter
         return;
       }
+
+      // Cancel on Escape
       if (key === 'Escape') {
         // Restore the committed label and close; the default is claimed
         // only while there is something to cancel: an open list, a dirty
@@ -475,14 +622,20 @@ export default function createComboboxBehaviors (deps) {
           prevent();
           dismiss();
         }
+
+        // Leave: Escape has no other meaning here
         return;
       }
+
+      // Let Tab leave the field
       if (key === 'Tab') {
         // Restore and close, but never claim the default: focus still
         // leaves the input
         if (select.getOpen() === true || live.dirty === true || live.displayed !== live.storedLabel) {
           dismiss();
         }
+
+        // Leave: the host moves the focus
         return;
       }
     }, [canInteract, dismiss, select.getOpen, select.commitHighlighted, select.selectValue,
@@ -491,6 +644,7 @@ export default function createComboboxBehaviors (deps) {
     // Focus only tracks; blur never unmounts the menu, so an option
     // press can still finish
     const state = useMemo(function () {
+      // Return the state a component styles by
       return {
         open: open,
         focused: select.state.focused,
@@ -506,6 +660,7 @@ export default function createComboboxBehaviors (deps) {
     }, [open, select.state.focused, select.state.hovered, disabled, select.state.selectedIndex,
       highlightedIndex, displayed, query, invalid]);
 
+    // Return the props of each part and the actions
     return {
       rootProps: select.rootProps,
       labelProps: select.labelProps,
@@ -569,9 +724,11 @@ export default function createComboboxBehaviors (deps) {
 
   }
 
+  // Name the state keys for the callers that check them
   useCombobox.stateKeys = ['open', 'focused', 'hovered', 'disabled', 'selectedIndex', 'highlightedIndex',
     'inputValue', 'query', 'populated', 'invalid'];
 
+  // Return the family's public behavior
   return {
     useCombobox: useCombobox
   };

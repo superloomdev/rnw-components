@@ -54,6 +54,7 @@ export default function createBehaviors (deps) {
 
   // Validate the injected dependencies
   for (const name of ['React', 'ReactNative', 'Utils', 'Debug', 'platform']) {
+    // Reject the container when a dependency is missing
     if (deps === undefined || deps === null || deps[name] === undefined || deps[name] === null) {
       throw new TypeError('createBehaviors requires deps.' + name);
     }
@@ -119,8 +120,12 @@ export default function createBehaviors (deps) {
 
   // Merge into one map, refusing a duplicate name
   const behaviors = {};
+
+  // Merge each family
   for (const family of families) {
+    // Add each behavior of the family
     for (const name of Object.keys(family)) {
+      // Reject a name that another family already has
       if (name in behaviors) {
         throw new TypeError('createBehaviors: duplicate behavior name "' + name + '"');
       }

@@ -19,10 +19,12 @@ Build the a11y behaviors for one component system.
 *********************************************************************/
 export default function createA11yBehaviors (deps) {
 
+  // Bind the injected helpers and React
   const Utils = deps.Utils;
   const React = deps.React;
 
 
+  // Map each state option to its aria prop
   const STATE_KEYS = {
     checked: 'aria-checked',
     disabled: 'aria-disabled',
@@ -38,6 +40,7 @@ export default function createA11yBehaviors (deps) {
     modal: 'aria-modal'
   };
 
+  // Map each range option to its aria prop
   const VALUE_KEYS = {
     min: 'aria-valuemin',
     max: 'aria-valuemax',
@@ -45,6 +48,7 @@ export default function createA11yBehaviors (deps) {
     text: 'aria-valuetext'
   };
 
+  // Map each relation option to its aria prop
   const RELATION_KEYS = {
     controls: 'aria-controls',
     describedby: 'aria-describedby',
@@ -53,6 +57,7 @@ export default function createA11yBehaviors (deps) {
     activedescendant: 'aria-activedescendant'
   };
 
+  // Map each position option to its aria prop
   const POSITION_KEYS = {
     colspan: 'aria-colspan',
     posinset: 'aria-posinset',
@@ -60,6 +65,7 @@ export default function createA11yBehaviors (deps) {
     level: 'aria-level'
   };
 
+  // Map the live option to its aria prop
   const LIVE_KEYS = {
     live: 'aria-live'
   };
@@ -76,19 +82,27 @@ export default function createA11yBehaviors (deps) {
   *********************************************************************/
   function emit (opts, keys) {
 
+    // Emit nothing when the caller passes no options
     if (Utils.isNullOrUndefined(opts)) {
       return {};
     }
 
+    // Init the props and list the options of the map
     const props = {};
     const names = Object.keys(keys);
+
+    // Translate each option of the map
     for (let i = 0; i < names.length; i++) {
+      // Read the caller's answer for this option
       const value = opts[names[i]];
+
+      // Keep every present value, so an explicit false is announced
       if (!Utils.isNullOrUndefined(value)) {
         props[keys[names[i]]] = value;
       }
     }
 
+    // Return the translated props
     return props;
 
   }
@@ -105,6 +119,7 @@ export default function createA11yBehaviors (deps) {
   *********************************************************************/
   function getA11yState (opts) {
 
+    // Return the state props
     return emit(opts, STATE_KEYS);
 
   }
@@ -119,6 +134,7 @@ export default function createA11yBehaviors (deps) {
   *********************************************************************/
   function getA11yValue (opts) {
 
+    // Return the value props
     return emit(opts, VALUE_KEYS);
 
   }
@@ -134,6 +150,7 @@ export default function createA11yBehaviors (deps) {
   *********************************************************************/
   function getA11yRelation (opts) {
 
+    // Return the relation props
     return emit(opts, RELATION_KEYS);
 
   }
@@ -149,6 +166,7 @@ export default function createA11yBehaviors (deps) {
   *********************************************************************/
   function getA11yPosition (opts) {
 
+    // Return the position props
     return emit(opts, POSITION_KEYS);
 
   }
@@ -167,14 +185,17 @@ export default function createA11yBehaviors (deps) {
   *********************************************************************/
   function getA11yLive (opts) {
 
+    // Translate the live option
     const props = emit(opts, LIVE_KEYS);
 
+    // Add the host's own prop when the caller answers for atomic
     if (!Utils.isNullOrUndefined(opts) && !Utils.isNullOrUndefined(opts.atomic)) {
       return Object.assign(props, {
         accessibilityAtomic: opts.atomic
       });
     }
 
+    // Return the live prop alone
     return props;
 
   }
@@ -189,13 +210,16 @@ export default function createA11yBehaviors (deps) {
   *********************************************************************/
   function useA11yId (prefix) {
 
+    // Read an id that is equal on the server and on the client
     const id = React.useId();
 
+    // Return the id with its prefix
     return (prefix || 'sl') + '-' + id;
 
   }
 
 
+  // Return the family's public behaviors
   return {
     getA11yState: getA11yState,
     getA11yValue: getA11yValue,
