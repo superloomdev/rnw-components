@@ -18,6 +18,7 @@ Build the scope contexts for one component system.
 *********************************************************************/
 export default function createScopeBehaviors (deps) {
 
+  // Bind the injected React
   const React = deps.React;
 
 
@@ -30,6 +31,7 @@ export default function createScopeBehaviors (deps) {
   DisabledContext.displayName = 'DisabledContext';
 
 
+  // Return the two contexts
   return {
     LayerContext: LayerContext,
     DisabledContext: DisabledContext

@@ -25,11 +25,13 @@ Build the radio-group behavior for one component system.
 *********************************************************************/
 export default function createRadioGroupBehaviors (deps) {
 
+  // Bind the dependencies in use
   const React = deps.React;
   const Utils = deps.Utils;
   const useControllableState = deps.useControllableState;
   const { focusNode } = deps.dom;
 
+  // Name the checks in use
   const { isArray, isNumber, isString } = Utils;
 
 
@@ -41,6 +43,8 @@ export default function createRadioGroupBehaviors (deps) {
   @return {Boolean}
   *********************************************************************/
   function isValidValue (value) {
+
+    // Return false for a value that cannot be an identity
     return isString(value) || (isNumber(value) && Number.isFinite(value));
   }
 
@@ -57,13 +61,22 @@ export default function createRadioGroupBehaviors (deps) {
   @return {Number}
   *********************************************************************/
   function scanEnabled (items, start, direction) {
+
+    // Read the number of candidates
     const count = items.length;
+
+    // Look at each member one time
     for (let step = 0; step < count; step = step + 1) {
+      // Bring the index back into the list on both sides
       const index = (((start + direction * step) % count) + count) % count;
+
+      // Return the first member that can be chosen
       if (items[index].disabled !== true) {
         return index;
       }
     }
+
+    // Return no index when every member is disabled
     return -1;
   }
 
@@ -83,23 +96,34 @@ export default function createRadioGroupBehaviors (deps) {
   *********************************************************************/
   function useRadioGroup (options) {
 
+    // Read the members and the flag
     const items = isArray(options.items) ? options.items : [];
     const disabled = options.disabled === true;
 
     // Member values are the identity: each must be present, valid and
     // unique before any state is read
     const values = new Set();
+
+    // Check each member and collect its value
     for (const item of items) {
+      // Read the value, also from an entry that is no object
       const itemValue = item === null || item === undefined ? undefined : item.value;
+
+      // Reject a member whose value cannot be an identity
       if (!isValidValue(itemValue)) {
         throw new TypeError('useRadioGroup: every item requires a string or finite-number value');
       }
+
+      // Reject a value that is used two times
       if (values.has(itemValue)) {
         throw new TypeError('useRadioGroup: duplicate item value ' + JSON.stringify(itemValue));
       }
+
+      // Remember the value
       values.add(itemValue);
     }
 
+    // Resolve the selection by its owner
     const [value, setValue] = useControllableState({
       value: options.value,
       defaultValue: options.defaultValue,
@@ -115,28 +139,38 @@ export default function createRadioGroupBehaviors (deps) {
     // dropped so a deleted value can never receive focus
     const refs = React.useRef(new Map()).current;
     React.useEffect(function () {
+      // Look at each ref that is kept
       for (const refValue of Array.from(refs.keys())) {
+        // Drop the ref of a member that is gone
         if (!values.has(refValue)) {
           refs.delete(refValue);
         }
       }
     });
 
+    // Find the places of the selected and of the focused member
     const selectedIndex = items.findIndex(function (item) {
+      // Match the selected value
       return item.value === value;
     });
     const activeIndex = items.findIndex(function (item) {
+      // Match the value that reported the focus
       return item.value === activeValue;
     });
 
     // The one tab stop: the selected member when enabled, else the first
     // enabled member; a disabled group has no tab stop at all
     let focusIndex = -1;
+
+    // Look for the tab stop only in an enabled group
     if (!disabled) {
+      // Find the selected member when it can take the focus
       const selectedEnabled = items.findIndex(function (item) {
+        // Match the selected value on an enabled member
         return item.value === value && item.disabled !== true;
       });
       focusIndex = selectedEnabled !== -1 ? selectedEnabled : items.findIndex(function (item) {
+        // Match the first enabled member
         return item.disabled !== true;
       });
     }
@@ -154,13 +188,19 @@ export default function createRadioGroupBehaviors (deps) {
     // selected value are no-ops; the controllable setter decides who
     // mutates
     const select = React.useCallback(function (next) {
+      // Look up the member in the latest list
       const live = liveRef.current;
       const member = live.items.find(function (item) {
+        // Match the requested value
         return item.value === next;
       });
+
+      // Leave the selection alone for a request that cannot count
       if (live.disabled || member === undefined || member.disabled === true || next === live.value) {
         return;
       }
+
+      // Request the new selection
       setValue(next);
     }, [setValue]);
 
@@ -168,71 +208,105 @@ export default function createRadioGroupBehaviors (deps) {
     // enabled group; a retained callback on a removed or disabled member
     // activates nothing
     const activate = React.useCallback(function (memberValue) {
+      // Look up the member in the latest list
       const live = liveRef.current;
       const member = live.items.find(function (item) {
+        // Match the value that reported the focus
         return item.value === memberValue;
       });
+
+      // Remember nothing for a member that cannot be chosen
       if (live.disabled || member === undefined || member.disabled === true) {
         return;
       }
+
+      // Remember the member
       setActiveValue(memberValue);
     }, []);
 
+    // Build the props of one member
     const getItemProps = function (index) {
+
+      // Look up the ref of the member's value
       const item = items[index];
       const memberValue = item.value;
       let ref = refs.get(memberValue);
+
+      // Make the ref at the first sight of the value
       if (ref === undefined) {
         ref = React.createRef();
         refs.set(memberValue, ref);
       }
+
+      // Return the props of the member
       return {
         checked: memberValue === value,
         disabled: disabled || item.disabled === true,
         focusable: index === focusIndex,
         onChange: function (nextChecked) {
+
+          // Select on a check only; a radio is never unchecked by itself
           if (nextChecked === true) {
             select(memberValue);
           }
         },
         onGroupFocus: function () {
+
+          // Remember this member as the one with the focus
           activate(memberValue);
         },
         rootRef: ref
       };
     };
 
+    // Handle a key of the group
     const onKeyDown = function (event) {
+
+      // Ignore a key on a disabled group
       if (disabled) {
         return;
       }
+
+      // Read the key
       const key = event === null || event === undefined ? undefined : event.key;
       // Arrows move from the member holding focus, falling back to the
       // selection; Home and End jump to the ends
       const from = activeIndex >= 0 ? activeIndex : selectedIndex;
       let target;
+
+      // Find the member the key moves to
       if (key === 'ArrowRight' || key === 'ArrowDown') {
         target = scanEnabled(items, from < 0 ? 0 : from + 1, 1);
       } else if (key === 'ArrowLeft' || key === 'ArrowUp') {
+        // Move to the member before
         target = scanEnabled(items, from < 0 ? items.length - 1 : from - 1, -1);
       } else if (key === 'Home') {
+        // Jump to the first enabled member
         target = scanEnabled(items, 0, 1);
       } else if (key === 'End') {
+        // Jump to the last enabled member
         target = scanEnabled(items, items.length - 1, -1);
       } else {
         return;
       }
+
+      // Leave the key to the host when no member is enabled
       if (target === -1) {
         return;
       }
+
+      // Keep the page from scrolling, then select the member
       event.preventDefault();
       select(items[target].value);
       const ref = refs.get(items[target].value);
+
+      // Move the focus with the selection
       if (ref !== undefined) {
         focusNode(ref.current);
       }
     };
 
+    // Return the props and the state
     return {
       containerProps: {
         onKeyDown: onKeyDown
@@ -248,9 +322,11 @@ export default function createRadioGroupBehaviors (deps) {
 
   }
 
+  // Name the state keys for the callers that check them
   useRadioGroup.stateKeys = ['value', 'selectedIndex', 'activeIndex', 'disabled'];
 
 
+  // Return the family's public behavior
   return {
     useRadioGroup: useRadioGroup
   };

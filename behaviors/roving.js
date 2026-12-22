@@ -20,6 +20,7 @@ Build the roving behaviors for one component system.
 *********************************************************************/
 export default function createRovingBehaviors (deps) {
 
+  // Bind the injected React and the platform
   const React = deps.React;
   const platform = deps.platform;
 
@@ -38,12 +39,14 @@ export default function createRovingBehaviors (deps) {
   *********************************************************************/
   function useRovingTabIndex (options) {
 
+    // Read the options; the ends wrap by default
     const count = options.count;
     const activeIndex = options.activeIndex;
     const onActiveIndexChange = options.onActiveIndexChange;
     const orientation = options.orientation || 'horizontal';
     const loop = options.loop !== false;
 
+    // Handle a key of the container
     const handleKeyDown = React.useCallback(function (event) {
 
       // An empty set has no valid index to move to
@@ -51,27 +54,37 @@ export default function createRovingBehaviors (deps) {
         return;
       }
 
+      // Name the two arrows of this orientation
       const isHorizontal = orientation === 'horizontal';
       const forwardKey = isHorizontal ? 'ArrowRight' : 'ArrowDown';
       const backwardKey = isHorizontal ? 'ArrowLeft' : 'ArrowUp';
 
+      // Init the place the key moves to
       let nextIndex;
+
+      // Find that place
       if (event.key === forwardKey) {
         nextIndex = activeIndex + 1;
       } else if (event.key === backwardKey) {
+        // Move to the item before
         nextIndex = activeIndex - 1;
       } else if (event.key === 'Home') {
+        // Jump to the first item
         nextIndex = 0;
       } else if (event.key === 'End') {
+        // Jump to the last item
         nextIndex = count - 1;
       } else {
         return;
       }
 
+      // Bring a place past an end back into the set
       if (loop) {
+        // Wrap past the last item to the first
         if (nextIndex >= count) {
           nextIndex = 0;
         } else if (nextIndex < 0) {
+          // Wrap past the first item to the last
           nextIndex = count - 1;
         }
       } else {
@@ -81,23 +94,31 @@ export default function createRovingBehaviors (deps) {
       // Only handled keys suppress the browser's default scroll/focus move
       event.preventDefault();
 
+      // Report the move, but not a move to the same item
       if (nextIndex !== activeIndex && typeof onActiveIndexChange === 'function') {
         onActiveIndexChange(nextIndex);
       }
 
     }, [activeIndex, count, orientation, loop, onActiveIndexChange]);
 
+    // Mark the one item that takes the focus
     const getItemProps = function (index) {
+
+      // Return true for the active item alone
       return {
         focusable: index === activeIndex
       };
     };
 
+    // Init the props of the container
     const containerProps = {};
+
+    // Handle keys on the web only
     if (platform.os === 'web') {
       containerProps.onKeyDown = handleKeyDown;
     }
 
+    // Return the props of the items and of the container
     return {
       getItemProps: getItemProps,
       containerProps: containerProps
@@ -106,6 +127,7 @@ export default function createRovingBehaviors (deps) {
   }
 
 
+  // Return the family's public behavior
   return {
     useRovingTabIndex: useRovingTabIndex
   };

@@ -20,6 +20,7 @@ Build the press behaviors for one component system.
 *********************************************************************/
 export default function createPressBehaviors (deps) {
 
+  // Bind the injected React and the platform
   const React = deps.React;
   const platform = deps.platform;
 
@@ -47,6 +48,7 @@ export default function createPressBehaviors (deps) {
   *********************************************************************/
   function usePressKeys (options) {
 
+    // Keep the latest options for the stable handler
     const optionsRef = React.useRef(null);
     optionsRef.current = {
       role: options.role,
@@ -54,24 +56,33 @@ export default function createPressBehaviors (deps) {
       disabled: options.disabled
     };
 
+    // Handle a key of the pressable
     const handleKeyDown = React.useCallback(function (event) {
 
+      // Read the latest options
       const live = optionsRef.current;
+
+      // Ignore a key on a disabled control
       if (live.disabled) {
         return;
       }
 
+      // Activate on Enter for every role
       if (event.key === 'Enter') {
+        // Call the latest callback, when there is one
         if (typeof live.onActivate === 'function') {
           live.onActivate(event);
         }
 
+        // Leave: Enter is used up
         return;
       }
 
       // preventDefault keeps Space from scrolling the page
       if (event.key === ' ' && SPACE_ACTIVATING_ROLES[live.role]) {
         event.preventDefault();
+
+        // Call the latest callback, when there is one
         if (typeof live.onActivate === 'function') {
           live.onActivate(event);
         }
@@ -84,6 +95,7 @@ export default function createPressBehaviors (deps) {
       return {};
     }
 
+    // Return the key handler
     return {
       onKeyDown: handleKeyDown
     };
@@ -91,6 +103,7 @@ export default function createPressBehaviors (deps) {
   }
 
 
+  // Return the family's public behavior
   return {
     usePressKeys: usePressKeys
   };

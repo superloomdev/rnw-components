@@ -15,6 +15,7 @@ Build the utilities behaviors for one component system.
 *********************************************************************/
 export default function createUtilitiesBehaviors (deps) {
 
+  // Bind the injected helpers and the platform
   const Utils = deps.Utils;
   const { I18nManager } = deps.ReactNative;
   const platform = deps.platform;
@@ -35,6 +36,7 @@ export default function createUtilitiesBehaviors (deps) {
       return true;
     }
 
+    // Compare without regard to case
     return String(label).toLowerCase().includes(String(inputValue).toLowerCase());
 
   }
@@ -52,48 +54,63 @@ export default function createUtilitiesBehaviors (deps) {
   *********************************************************************/
   function isRtl (config) {
 
+    // Read the flag of the host's config on the web
     if (platform.os === 'web') {
       return Boolean(config && config.locale && config.locale.IS_RTL);
     }
 
+    // Return the direction of the native layout
     return I18nManager.isRTL === true;
 
   }
 
 
+  // Keep a progress value inside its range
   function getProgressValue (value, min, max) {
 
+    // Return no value for one that is not usable; the progress is then unknown
     if (!Utils.isNumber(value) || !Number.isFinite(value)) {
       return undefined;
     }
+
+    // Reject a range that is not usable
     if (!Utils.isNumber(min) || !Number.isFinite(min) ||
         !Utils.isNumber(max) || !Number.isFinite(max) || min > max) {
       throw new TypeError('getProgressValue: min and max must be finite numbers with min less than or equal to max');
     }
 
+    // Return the value, kept between the two ends
     return Math.min(max, Math.max(min, value));
 
   }
 
 
+  // Turn an inset into a usable length
   function normalizeInset (value) {
 
+    // Return zero for a missing or a negative inset
     return Number.isFinite(value) ? Math.max(0, value) : 0;
 
   }
 
+  // Read the insets of the safe area
   function getSafeAreaInsets (source) {
 
+    // Return no inset without a source to ask
     if (Utils.isNullOrUndefined(source) ||
         typeof source.getSafeAreaInsets !== 'function') {
       return { top: 0, bottom: 0, left: 0, right: 0 };
     }
 
+    // Ask the source
     const result = source.getSafeAreaInsets();
+
+    // Return no inset when the source could not answer
     if (Utils.isNullOrUndefined(result) || result.success !== true) {
       return { top: 0, bottom: 0, left: 0, right: 0 };
     }
 
+    // Return the four insets
     return {
       top: normalizeInset(result.top),
       bottom: normalizeInset(result.bottom),
@@ -104,6 +121,7 @@ export default function createUtilitiesBehaviors (deps) {
   }
 
 
+  // Return the family's public helpers
   return {
     isLabelMatch: isLabelMatch,
     isRtl: isRtl,
