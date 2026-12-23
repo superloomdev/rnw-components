@@ -18,6 +18,7 @@ FileUploaderItem factory.
 *********************************************************************/
 export default function FileUploaderItem (ctx) {
 
+  // Bind the injected React, the utilities, the host elements and the behaviors
   const React = ctx.React;
   const Utils = ctx.Utils;
   const { Text, View } = ctx.ReactNative;
@@ -40,6 +41,7 @@ export default function FileUploaderItem (ctx) {
   *********************************************************************/
   function FileUploaderItemComponent (props) {
 
+    // Read the id, the flags and the size of the item
     const generated = useA11yId('file');
     const uuid = Utils.isString(props.uuid) ? props.uuid : generated;
     const disabled = props.disabled === true;
@@ -55,6 +57,7 @@ export default function FileUploaderItem (ctx) {
       outlineWidth: ctx.metric('FileUploaderItem', 'outlineWidth')
     } : {};
 
+    // Return the item with its name, its state and its errors
     return React.createElement(View, {
       dataSet: { part: 'item' },
       style: Object.assign({
@@ -85,6 +88,8 @@ export default function FileUploaderItem (ctx) {
         invalid: invalid,
         name: props.name,
         onPress: function (event) {
+
+          // Tell the parent which file to delete
           if (props.status === 'edit' && Utils.isFunction(props.onDelete)) {
             props.onDelete(event, { uuid: uuid });
           }
@@ -113,8 +118,10 @@ export default function FileUploaderItem (ctx) {
 
   }
 
+  // Name the component for the inspector
   FileUploaderItemComponent.displayName = 'FileUploaderItem';
 
+  // Return the component
   return FileUploaderItemComponent;
 
 }

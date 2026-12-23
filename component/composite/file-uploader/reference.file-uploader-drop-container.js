@@ -7,6 +7,8 @@ export default Object.freeze({
   kind: 'render-web',
   body: Object.freeze({ width: 320 }),
   mount: function (React, upstream, props) {
+
+    // Return the upstream drop area with the same label
     return React.createElement(upstream.FileUploaderDropContainer, {
       disabled: props.disabled === true,
       labelText: props.labelText

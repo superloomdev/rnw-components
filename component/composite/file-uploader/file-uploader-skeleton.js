@@ -15,6 +15,7 @@ FileUploaderSkeleton factory.
 *********************************************************************/
 export default function FileUploaderSkeleton (ctx) {
 
+  // Bind the injected React and the host elements
   const React = ctx.React;
   const { View } = ctx.ReactNative;
 
@@ -28,6 +29,7 @@ export default function FileUploaderSkeleton (ctx) {
   *********************************************************************/
   function FileUploaderSkeletonComponent (props) {
 
+    // Return the bars, hidden from assistive technology
     return React.createElement(View, {
       accessibilityElementsHidden: true,
       'aria-hidden': true,
@@ -43,8 +45,10 @@ export default function FileUploaderSkeleton (ctx) {
 
   }
 
+  // Name the component for the inspector
   FileUploaderSkeletonComponent.displayName = 'FileUploaderSkeleton';
 
+  // Return the component
   return FileUploaderSkeletonComponent;
 
 }

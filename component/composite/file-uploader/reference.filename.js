@@ -8,6 +8,8 @@ export default Object.freeze({
   kind: 'render-web',
   body: Object.freeze({ width: 320 }),
   mount: function (React, upstream, props) {
+
+    // Return the upstream file name in its state container
     return React.createElement('span', { className: 'cds--file__state-container' },
       React.createElement(upstream.Filename, {
         disabled: props.disabled === true,

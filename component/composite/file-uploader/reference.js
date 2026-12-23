@@ -8,6 +8,8 @@ export default Object.freeze({
   kind: 'render-web',
   body: Object.freeze({ width: 320 }),
   mount: function (React, upstream, props) {
+
+    // Return the upstream uploader with the same labels and flags
     return React.createElement(upstream.FileUploader, {
       buttonKind: props.buttonKind,
       buttonLabel: props.buttonLabel,

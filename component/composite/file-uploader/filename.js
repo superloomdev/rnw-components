@@ -20,6 +20,7 @@ Filename factory.
 *********************************************************************/
 export default function Filename (ctx) {
 
+  // Bind the injected React, the utilities and the host elements
   const React = ctx.React;
   const Utils = ctx.Utils;
   const { Pressable, View } = ctx.ReactNative;
@@ -34,6 +35,7 @@ export default function Filename (ctx) {
   *********************************************************************/
   function FilenameComponent (props) {
 
+    // Read the status, the description and the sizes
     const status = Utils.isString(props.status) ? props.status : 'uploading';
     const description = Utils.isString(props.iconDescription) ? props.iconDescription : 'Uploading file';
     const disabled = props.disabled === true;
@@ -42,12 +44,15 @@ export default function Filename (ctx) {
 
     // The state's glyph: each sits in the one seat width
     let content = null;
+
+    // Draw the glyph of the status
     if (status === 'uploading') {
       content = React.createElement(View, {
         dataSet: { part: 'loading' },
         style: { alignItems: 'center', height: glyph, justifyContent: 'center', width: seat }
       }, React.createElement(ctx.Registry.Loading, { description: description, small: true, withOverlay: false }));
     } else if (status === 'complete') {
+      // A complete file has the check mark
       content = React.createElement(View, {
         'aria-label': description,
         dataSet: { part: 'complete' },
@@ -55,6 +60,7 @@ export default function Filename (ctx) {
         style: { alignItems: 'center', height: glyph, justifyContent: 'center', width: seat }
       }, React.createElement(ctx.Registry.Icon, { color: 'file_uploader_complete_icon', name: 'checkmark_filled', size: glyph }));
     } else if (status === 'edit') {
+      // A file to edit has the close button, after its warning
       content = [
         props.invalid === true ? React.createElement(View, { dataSet: { part: 'invalidIcon' }, key: 'invalid', style: { marginEnd: ctx.metric('Filename', 'invalidGap') } },
           React.createElement(ctx.Registry.Icon, { color: 'file_uploader_invalid_icon', name: 'warning_filled', size: glyph })) : null,
@@ -64,7 +70,10 @@ export default function Filename (ctx) {
           disabled: disabled,
           key: 'close',
           onKeyDown: function (event) {
+
+            // Delete with Enter or with the space key
             if ((event.key === 'Enter' || event.key === ' ') && Utils.isFunction(props.onPress)) {
+              // Stop the default action of the browser
               if (typeof event.preventDefault === 'function') {
                 event.preventDefault();
               }
@@ -74,6 +83,8 @@ export default function Filename (ctx) {
           onPress: disabled ? undefined : props.onPress,
           role: 'button',
           style: function (state) {
+
+            // Return the seat with its focus ring
             return [{ alignItems: 'center', height: seat, justifyContent: 'center', width: seat }, ctx.focusRing('field', state)];
           },
           testID: props.testID
@@ -81,6 +92,7 @@ export default function Filename (ctx) {
       ];
     }
 
+    // Return the seat with its glyph
     return React.createElement(View, {
       dataSet: { part: 'state' },
       style: {
@@ -94,8 +106,10 @@ export default function Filename (ctx) {
 
   }
 
+  // Name the component for the inspector
   FilenameComponent.displayName = 'Filename';
 
+  // Return the component
   return FilenameComponent;
 
 }

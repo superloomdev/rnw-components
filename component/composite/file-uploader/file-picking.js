@@ -18,6 +18,7 @@ Build the picking helpers for one component system.
 *********************************************************************/
 export default function createFilePicking (ctx) {
 
+  // Bind the utilities, the behaviors and the adapter of the host
   const Utils = ctx.Utils;
   const { canPickFiles, pickFiles } = ctx.behaviors;
   const Adapter = ctx.adapters.FilePicker;
@@ -30,6 +31,8 @@ export default function createFilePicking (ctx) {
   @return {Boolean} - True with the adapter or a document
   *********************************************************************/
   function available () {
+
+    // Return true with an adapter or a document
     return hosted || canPickFiles();
   }
 
@@ -42,6 +45,8 @@ export default function createFilePicking (ctx) {
   @return {Promise<Array|null>} - The chosen entries
   *********************************************************************/
   function pick (options) {
+
+    // Pick with the adapter of the host, or with the document
     return hosted ? Adapter(options) : pickFiles(options);
   }
 
@@ -54,6 +59,8 @@ export default function createFilePicking (ctx) {
   @return {void}
   *********************************************************************/
   function report (component) {
+
+    // Report a host that cannot pick files
     if (!available()) {
       ctx.diagnostic({ code: 'adapter_missing', adapter: 'FilePicker', component: component });
     }
@@ -72,18 +79,26 @@ export default function createFilePicking (ctx) {
   @return {Array} - The entries, each with `invalidFileType` when it breaks a rule
   *********************************************************************/
   function validate (entries, rules) {
+
+    // Read the accepted types and the pattern of an extension
     const accept = Array.isArray(rules.accept) ? rules.accept : [];
     const pattern = new RegExp(Utils.isString(rules.pattern) ? rules.pattern : '\\.[0-9a-z]+$', 'i');
+
+    // Return each entry with the result of its check
     return (Array.isArray(entries) ? entries : []).map(function (entry) {
+      // Check the size, the type and the extension
       const tooLarge = Utils.isNumber(rules.maxFileSize) && entry.size > rules.maxFileSize;
       const match = pattern.exec(entry.name || '');
       const extension = match === null ? null : match[0].toLowerCase();
       const refused = !Utils.isEmptyArray(accept) && !Utils.inArray(accept, entry.type) && (extension === null || !Utils.inArray(accept, extension));
+
+      // Mark an entry that breaks a rule
       return tooLarge || refused ? Object.assign({}, entry, { invalidFileType: true }) : entry;
     });
   }
 
 
+  // Return the public functions
   return {
     available: available,
     pick: pick,

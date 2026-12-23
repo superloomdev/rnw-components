@@ -5,6 +5,8 @@
 export default Object.freeze({
   kind: 'render-web',
   mount: function (React, upstream, props) {
+
+    // Return the upstream button with the same label and size
     return React.createElement(upstream.FileUploaderButton, {
       buttonKind: props.buttonKind,
       disabled: props.disabled === true,

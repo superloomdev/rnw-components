@@ -11,6 +11,8 @@ export default Object.freeze({
   // same body in a 375 window
   narrow: Object.freeze({ window: 375, width: 320 }),
   mount: function (React, upstream, props) {
+
+    // Return the upstream item with the same status and errors
     return React.createElement(upstream.FileUploaderItem, {
       disabled: props.disabled === true,
       errorBody: props.errorBody,
