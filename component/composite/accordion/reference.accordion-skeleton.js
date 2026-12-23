@@ -10,6 +10,8 @@ export default Object.freeze({
   // body in a 375 window
   narrow: Object.freeze({ window: 375, width: 320 }),
   mount: function (React, upstream, props) {
+
+    // Return the upstream skeleton with the same count and flags
     return React.createElement(upstream.AccordionSkeleton, {
       count: props.count,
       open: props.open !== false,

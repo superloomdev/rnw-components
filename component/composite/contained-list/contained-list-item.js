@@ -20,11 +20,13 @@ ContainedListItem factory.
 *********************************************************************/
 export default function ContainedListItem (ctx) {
 
+  // Bind the injected React, the utilities, the host elements and the behaviors
   const React = ctx.React;
   const Utils = ctx.Utils;
   const { Pressable, Text, View } = ctx.ReactNative;
   const { useButton } = ctx.behaviors;
 
+  // Map each size to its metric name
   const SIZES = Object.freeze({ lg: 'size_large', md: 'size_medium', sm: 'size_small', xl: 'size_xlarge' });
 
 
@@ -92,13 +94,18 @@ export default function ContainedListItem (ctx) {
     // (`:189-191`, `:203-222`); inset at both ends when the list is inset
     const ruler = ctx.token('border.width_01');
     const rulerInset = props.inset === true ? metrics.paddingInline : 0;
+
+    // Return the item with its body, its action and its ruler
     return React.createElement(View, { dataSet: { part: 'item' }, style: { marginBottom: props.last === false ? -ruler : 0 }, testID: props.testID },
       body,
       action !== null ? React.createElement(View, { dataSet: { part: 'action' }, pointerEvents: 'box-none', style: { alignItems: 'flex-start', end: 0, flexDirection: 'row', justifyContent: 'flex-end', position: 'absolute', start: 0, top: 0 } }, action) : null,
       props.last !== true ? React.createElement(View, { dataSet: { part: 'ruler' }, pointerEvents: 'none', style: { backgroundColor: ctx.color('contained_list_divider'), bottom: 0, end: rulerInset, height: ruler, position: 'absolute', start: rulerInset } }) : null);
   }
 
+  // Name the component for the inspector
   ContainedListItemComponent.displayName = 'ContainedListItem';
+
+  // Return the component
   return ContainedListItemComponent;
 }
 ContainedListItem.spec = SPEC;

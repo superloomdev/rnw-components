@@ -18,10 +18,12 @@ ContainedList factory.
 *********************************************************************/
 export default function ContainedList (ctx) {
 
+  // Bind the injected React, the utilities and the host elements
   const React = ctx.React;
   const Utils = ctx.Utils;
   const { Text, View } = ctx.ReactNative;
 
+  // Declare the sizes
   const SIZES = Object.freeze(['lg', 'md', 'sm', 'xl']);
 
 
@@ -48,6 +50,8 @@ export default function ContainedList (ctx) {
     const isSearch = props.action === 'search' || (React.isValidElement(props.action) && (props.action.type === ctx.Registry.Search || props.action.type === ctx.Registry.ExpandableSearch));
     const [query, setQuery] = React.useState('');
     const onQuery = function (event) {
+
+      // Keep the query from the event or from the plain value
       setQuery(event && event.target ? event.target.value : event);
     };
 
@@ -66,10 +70,12 @@ export default function ContainedList (ctx) {
     // Build the items, filtered by the search query on the label
     const entries = Utils.isObject(props.items) ? props.items : [];
     const shown = isSearch === true ? entries.filter(function (entry) {
+      // Return true for an entry whose label has the query
       return Utils.isObject(entry) && Utils.isString(entry.label) && entry.label.toLowerCase().includes(query.toLowerCase());
     }) : entries;
     const items = React.createElement(View, { accessibilityLabelledBy: labelId, accessibilityRole: 'list' },
       shown.map(function (entry, index) {
+        // Return the list item of this entry
         return React.createElement(ctx.Registry.ContainedListItem, {
           action: entry.action, disabled: entry.disabled, icon: entry.icon, inset: props.isInset === true,
           key: index, label: entry.label, last: index === shown.length - 1, onPress: entry.onPress, size: size, testID: props.testID
@@ -80,7 +86,10 @@ export default function ContainedList (ctx) {
     return React.createElement(View, { dataSet: { part: 'root' }, testID: props.testID }, header, search, props.action !== undefined && isSearch !== true ? props.action : null, items);
   }
 
+  // Name the component for the inspector
   ContainedListComponent.displayName = 'ContainedList';
+
+  // Return the component
   return ContainedListComponent;
 }
 ContainedList.spec = SPEC;

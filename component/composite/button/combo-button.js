@@ -28,11 +28,13 @@ ComboButton factory.
 *********************************************************************/
 export default function ComboButton (ctx) {
 
+  // Bind the injected React, the utilities, the host elements and the behaviors
   const React = ctx.React;
   const Utils = ctx.Utils;
   const { View } = ctx.ReactNative;
   const { useAnchoredPosition, useA11yId } = ctx.behaviors;
 
+  // Declare the sizes and the menu alignments
   const SIZES = Object.freeze(['xs', 'sm', 'md', 'lg']);
   const ALIGNMENTS = Object.freeze(['top', 'top-start', 'top-end', 'bottom', 'bottom-start', 'bottom-end']);
 
@@ -73,6 +75,7 @@ export default function ComboButton (ctx) {
     const containerRef = React.useRef(null);
     const anchored = useAnchoredPosition({ anchor: containerRef, offset: 0, placement: 'bottom', track: open });
     React.useEffect(function () {
+      // Measure the anchor when the menu opens
       if (open) {
         anchored.measure();
       }
@@ -112,12 +115,17 @@ export default function ComboButton (ctx) {
       // mousedown handler prevents the default, so a pointer press draws
       // no focused border while the press itself still lands
       onMouseDown: function (event) {
+
+        // Prevent the default so that a pointer press draws no focus
         if (event && typeof event.preventDefault === 'function') {
           event.preventDefault();
         }
       },
       onPress: function () {
+
+        // Open or close the menu
         setOpen(function (previous) {
+          // Return the opposite of the previous state
           return !previous;
         });
       },
@@ -130,6 +138,8 @@ export default function ComboButton (ctx) {
       menuAlignment: alignment,
       onChange: props.onChange,
       onClose: function () {
+
+        // Close the menu
         setOpen(false);
       },
       open: true,
@@ -142,8 +152,10 @@ export default function ComboButton (ctx) {
 
   }
 
+  // Name the component for the inspector
   ComboButtonComponent.displayName = 'ComboButton';
 
+  // Return the component
   return ComboButtonComponent;
 
 }

@@ -18,13 +18,18 @@
 export default Object.freeze({
   kind: 'render-web',
   mount: function (React, upstream, props) {
+
+    // Read the items of the menu
     const items = Array.isArray(props.items) ? props.items : [];
+
+    // Return the upstream combo button with its menu items
     return React.createElement(upstream.ComboButton, {
       label: props.label,
       size: props.size || 'lg',
       disabled: props.disabled === true,
       menuAlignment: props.menuAlignment || 'bottom'
     }, items.map(function (item, index) {
+      // Return the upstream menu item of this entry
       return React.createElement(upstream.MenuItem, {
         key: index,
         label: item.label,

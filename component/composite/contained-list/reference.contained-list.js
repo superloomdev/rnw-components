@@ -8,12 +8,19 @@ export default Object.freeze({
   ]),
   body: Object.freeze({ width: 400 }),
   mount: function (React, upstream, props) {
+
+    // Build the upstream items
     const items = (props.items || []).map(function (entry, index) {
+      // Build the action of the entry: a tag, a button or none
       const action = entry.action === 'tag' ? React.createElement(upstream.Tag, { size: props.size === 'sm' ? 'sm' : 'md' }, 'Tag')
         : entry.action === 'button' ? React.createElement(upstream.IconButton, { kind: 'ghost', renderIcon: upstream.icon('close') }) : undefined;
+
+      // Return the upstream item with its action and its icon
       return React.createElement(upstream.ContainedListItem, { action: action, disabled: entry.disabled, key: index, onClick: entry.onPress, renderIcon: entry.icon !== undefined ? upstream.icon(entry.icon) : undefined }, entry.label);
     });
     const action = props.action === 'search' ? React.createElement(upstream.Search, { labelText: 'Search' }) : undefined;
+
+    // Return the upstream list with its action and its items
     return React.createElement(upstream.ContainedList, { action: action, isInset: props.isInset, kind: props.kind, label: props.label, size: props.size }, items);
   },
   parts: Object.freeze({

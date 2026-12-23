@@ -11,6 +11,8 @@ export default Object.freeze({
   // the narrow set draws the same body in a 375 window
   narrow: Object.freeze({ window: 375, width: 320 }),
   mount: function (React, upstream, props) {
+
+    // Return the upstream accordion with its items
     return React.createElement(upstream.Accordion, {
       align: props.align,
       size: props.size,
@@ -18,6 +20,7 @@ export default Object.freeze({
       isFlush: props.isFlush === true,
       ordered: props.ordered === true
     }, (props.items || []).map(function (item) {
+      // Return the upstream item of this entry
       return React.createElement(upstream.AccordionItem, {
         key: item.title,
         title: item.title,

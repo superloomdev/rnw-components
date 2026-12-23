@@ -22,6 +22,7 @@ AccordionSkeleton factory.
 *********************************************************************/
 export default function AccordionSkeleton (ctx) {
 
+  // Bind the injected React, the host elements and the behaviors
   const React = ctx.React;
   const { View } = ctx.ReactNative;
   const { useViewportSize } = ctx.behaviors;
@@ -37,6 +38,7 @@ export default function AccordionSkeleton (ctx) {
   *********************************************************************/
   function Item (props) {
 
+    // Read the metrics of an item
     const headingPadding = ctx.metric('AccordionSkeleton', 'headingPaddingInline');
     const iconSize = ctx.metric('AccordionSkeleton', 'iconSize');
     const iconTop = ctx.metric('AccordionSkeleton', 'iconTop');
@@ -46,9 +48,14 @@ export default function AccordionSkeleton (ctx) {
     const chevronFirst = props.align === 'start';
     const flush = props.flush === true;
 
+    // Measure the item width for the end padding of the content
     const [itemWidth, setItemWidth] = React.useState(0);
     const onItemLayout = function (event) {
+
+      // Read the measured width of the item
       const width = event.nativeEvent.layout.width;
+
+      // Keep the width only when it changed
       if (width !== itemWidth) {
         setItemWidth(width);
       }
@@ -58,6 +65,7 @@ export default function AccordionSkeleton (ctx) {
       : windowWidth > 0 && windowWidth < CONTENT_END_STEPS.spacing ? ctx.token('spacing.spacing_09')
         : Math.min(ctx.metric('AccordionSkeleton', 'contentPaddingEnd'), Math.floor(itemWidth * ctx.metric('AccordionSkeleton', 'contentEndRatio')));
 
+    // Build the chevron
     const chevron = React.createElement(ctx.Registry.Icon, {
       color: 'accordion_icon',
       name: 'chevron_right',
@@ -79,11 +87,16 @@ export default function AccordionSkeleton (ctx) {
       paddingStart: titleGap
     } }, React.createElement(ctx.Registry.SkeletonText, {}));
 
+    // Collect the three text bars of the open content
     const bars = [];
     const widths = [90, 80, 95];
+
+    // Add one bar for each width
     for (let i = 0; i < widths.length; i = i + 1) {
       bars.push(React.createElement(ctx.Registry.SkeletonText, { key: i, width: widths[i] + PCT }));
     }
+
+    // Build the content of an open item
     const content = props.open === true ? React.createElement(View, {
       role: 'region',
       style: {
@@ -95,6 +108,7 @@ export default function AccordionSkeleton (ctx) {
       }
     }, bars) : null;
 
+    // Return the list item with its heading and its bars
     return React.createElement(View, {
       onLayout: onItemLayout,
       role: 'listitem',
@@ -138,10 +152,13 @@ export default function AccordionSkeleton (ctx) {
   *********************************************************************/
   function AccordionSkeletonComponent (props) {
 
+    // Read the count and the open flag
     const count = props.count || 4;
     const open = props.open !== false;
     const ListTag = props.ordered === true ? 'ol' : 'ul';
     const items = [];
+
+    // Build one item for each count, with only the first one open
     for (let i = 0; i < count; i = i + 1) {
       items.push(React.createElement(Item, {
         align: props.align,
@@ -151,11 +168,15 @@ export default function AccordionSkeleton (ctx) {
         open: open === true && i === 0
       }));
     }
+
+    // Return the list of skeleton items
     return React.createElement(View, { accessibilityRole: 'list', role: ListTag === 'ol' ? 'list' : 'list' }, items);
   }
 
+  // Name the component for the inspector
   AccordionSkeletonComponent.displayName = 'AccordionSkeleton';
 
+  // Return the component
   return AccordionSkeletonComponent;
 
 }

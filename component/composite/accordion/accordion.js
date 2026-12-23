@@ -15,6 +15,7 @@ Accordion factory.
 *********************************************************************/
 export default function Accordion (ctx) {
 
+  // Bind the injected React and the host elements
   const React = ctx.React;
   const { View } = ctx.ReactNative;
 
@@ -28,23 +29,32 @@ export default function Accordion (ctx) {
   *********************************************************************/
   function AccordionComponent (props) {
 
+    // Hold the index of the hovered item
     const items = props.items || [];
     const hoveredRef = React.useRef(-1);
     const [, bump] = React.useState(0);
     const setHovered = function (index) {
+
+      // Draw again only when the hovered item changed
       if (hoveredRef.current !== index) {
         hoveredRef.current = index;
         bump(function (n) {
+          // Return the next value of the counter
           return n + 1;
         });
       }
     };
 
+    // Choose the list tag
     const ListTag = props.ordered === true ? 'ol' : 'ul';
 
+    // Return the list with one item for each entry
     return React.createElement(View, { accessibilityRole: 'list', role: ListTag === 'ol' ? 'list' : 'list' },
       items.map(function (item, index) {
+        // Resolve the id of the content
         const contentId = item.id || 'accordion-content-' + index;
+
+        // Return the accordion item of this entry
         return React.createElement(ctx.Registry.AccordionItem, {
           key: item.id || index,
           align: props.align,
@@ -57,14 +67,20 @@ export default function Accordion (ctx) {
           last: index === items.length - 1,
           size: props.size || 'md',
           onOpenChange: function (open) {
+
+            // Tell the entry that it opened or closed
             if (typeof item.onOpenChange === 'function') {
               item.onOpenChange(open);
             }
+
+            // Tell the accordion which item changed
             if (typeof props.onChange === 'function') {
               props.onChange({ index: index, open: open });
             }
           },
           onHoverChange: function (hovered) {
+
+            // Keep the index of the hovered item, or none
             setHovered(hovered === true ? index : -1);
           },
           ordered: props.ordered === true,
@@ -74,8 +90,10 @@ export default function Accordion (ctx) {
       }));
   }
 
+  // Name the component for the inspector
   AccordionComponent.displayName = 'Accordion';
 
+  // Return the component
   return AccordionComponent;
 
 }
