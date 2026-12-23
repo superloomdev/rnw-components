@@ -8,6 +8,8 @@
 export default Object.freeze({
   kind: 'render-web',
   mount: function (React, upstream, props) {
+
+    // Return the upstream layer with the same level and background
     return React.createElement(upstream.Layer, {
       level: props.level,
       withBackground: props.withBackground === true
