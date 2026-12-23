@@ -50,6 +50,7 @@ One frozen state.
 *********************************************************************/
 function state (label, props) {
 
+  // Return the state with its properties
   return Object.freeze({ label: label, props: Object.freeze(props) });
 
 }

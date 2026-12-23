@@ -23,6 +23,7 @@ One frozen state: a row in the body of a list with these props.
 *********************************************************************/
 function state (label, row, list) {
 
+  // Return the state with its upstream list and its wrappers
   return Object.freeze({
     label: label,
     props: Object.freeze({ cells: row.cells, id: row.id }),

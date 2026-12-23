@@ -33,38 +33,53 @@ The column widths for a table width.
 *********************************************************************/
 export function distributeColumns (columns, width) {
 
+  // Read the smallest, the fixed and the largest width of each column
   const sum = function (values) {
+
+    // Return the sum of the values
     return values.reduce(function (total, value) {
+      // Return the sum with this value
       return total + value;
     }, 0);
   };
   const mins = columns.map(function (column) {
+    // Return the smallest width of the column
     return column.min;
   });
   const specified = columns.map(function (column) {
+    // Return the fixed width, but not less than the smallest one
     return column.fixed === null ? column.min : Math.max(column.fixed, column.min);
   });
   const maxes = columns.map(function (column, index) {
+    // Return the largest width, or the fixed one
     return column.fixed === null ? Math.max(column.max, column.min) : specified[index];
   });
   const automatic = columns.map(function (column) {
+    // Return true for a column with no fixed width
     return column.fixed === null;
   });
 
   // Room for every column's max: the rest grows the automatic columns
   // in proportion to their max (the fixed ones when there is none)
   if (width >= sum(maxes)) {
+    // Choose the columns that grow
     const growing = automatic.some(function (flag, index) {
+      // Return true for an automatic column with content
       return flag && maxes[index] > 0;
     })
       ? automatic
       : columns.map(function () {
+        // Let each column grow
         return true;
       });
     const share = sum(maxes.filter(function (value, index) {
+      // Keep the widths of the columns that grow
       return growing[index];
     }));
+
+    // Return the widths that fill the room
     return maxes.map(function (value, index) {
+      // Return the width with its share of the rest
       return growing[index] && share > 0 ? value + (width - sum(maxes)) * value / share : value;
     });
   }
@@ -72,9 +87,11 @@ export function distributeColumns (columns, width) {
   // Room for the fixed columns: the automatic ones grow from min to max
   if (width >= sum(specified)) {
     const spread = sum(maxes.map(function (value, index) {
+      // Return the room between the smallest and the largest width
       return automatic[index] ? value - mins[index] : 0;
     }));
     return specified.map(function (value, index) {
+      // Return the width with its share of the rest
       return automatic[index] && spread > 0 ? value + (width - sum(specified)) * (maxes[index] - mins[index]) / spread : value;
     });
   }
@@ -82,12 +99,16 @@ export function distributeColumns (columns, width) {
   // Room for the mins: the fixed columns grow from min toward their width
   if (width >= sum(mins)) {
     const spread = sum(specified.map(function (value, index) {
+      // Return the room between the smallest and the fixed width
       return value - mins[index];
     }));
     return mins.map(function (value, index) {
+      // Return the width with its share of the rest
       return spread > 0 ? value + (width - sum(mins)) * (specified[index] - value) / spread : value;
     });
   }
+
+  // Return the smallest widths: the list is wider than its room
   return mins;
 
 }

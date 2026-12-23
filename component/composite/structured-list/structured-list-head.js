@@ -16,6 +16,7 @@ StructuredListHead factory.
 *********************************************************************/
 export default function StructuredListHead (ctx) {
 
+  // Bind the injected React, the utilities and the host elements
   const React = ctx.React;
   const Utils = ctx.Utils;
   const { View } = ctx.ReactNative;
@@ -30,15 +31,22 @@ export default function StructuredListHead (ctx) {
   *********************************************************************/
   function StructuredListHeadComponent (props) {
 
+    // Build the head row of the data
     const row = Utils.isArray(props.columns) ? React.createElement(ctx.Registry.StructuredListRow, { head: true, key: 'row' },
       props.columns.map(function (label, index) {
+        // Return the header cell of this column
         return React.createElement(ctx.Registry.StructuredListCell, { head: true, key: index }, label);
       })) : null;
+
+    // Return the head with its row and its children
     return React.createElement(View, { dataSet: { part: 'head' }, role: 'rowgroup', testID: props.testID }, row, props.children);
 
   }
 
+  // Name the component for the inspector
   StructuredListHeadComponent.displayName = 'StructuredListHead';
+
+  // Return the component
   return StructuredListHeadComponent;
 
 }

@@ -13,6 +13,8 @@ export default Object.freeze({
   // height so the cell spans its rows
   body: Object.freeze({ width: 800, height: 120, stage: true }),
   mount: function (React, upstream, props) {
+
+    // Return the upstream list of this state
     return mountList(React, upstream, props.list);
   },
   parts: partsOf(['root', 'headRow', 'headCells', 'headLabels', 'rows', 'cells', 'labels'])

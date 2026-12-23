@@ -13,6 +13,8 @@ export default Object.freeze({
   // height so the cell spans its rows
   body: Object.freeze({ width: 800, height: 260, stage: true }),
   mount: function (React, upstream, props) {
+
+    // Return the upstream skeleton with the same row count
     return React.createElement(upstream.StructuredListSkeleton, { rowCount: props.rowCount });
   },
   parts: Object.freeze({

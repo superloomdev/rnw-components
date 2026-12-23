@@ -12,9 +12,12 @@ let cellContext = null;
 
 export function createTableContext (ctx) {
 
+  // Create the list context one time for each load
   if (tableContext === null) {
     tableContext = ctx.React.createContext(null);
   }
+
+  // Return the shared list context
   return tableContext;
 
 }
@@ -22,9 +25,12 @@ export function createTableContext (ctx) {
 
 export function createRowContext (ctx) {
 
+  // Create the row context one time, with a plain row
   if (rowContext === null) {
     rowContext = ctx.React.createContext(Object.freeze({ active: false, head: false, id: null }));
   }
+
+  // Return the shared row context
   return rowContext;
 
 }
@@ -32,9 +38,12 @@ export function createRowContext (ctx) {
 
 export function createCellContext (ctx) {
 
+  // Create the cell context one time, with the first column
   if (cellContext === null) {
     cellContext = ctx.React.createContext(Object.freeze({ column: 0, first: true }));
   }
+
+  // Return the shared cell context
   return cellContext;
 
 }

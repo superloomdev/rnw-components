@@ -35,10 +35,15 @@ The parts a member's states draw.
 *********************************************************************/
 export function partsOf (names) {
 
+  // Collect the named parts
   const picked = {};
+
+  // Copy each part from the shared list
   for (const name of names) {
     picked[name] = PARTS[name];
   }
+
+  // Return the frozen parts
   return Object.freeze(picked);
 
 }
@@ -63,17 +68,23 @@ The upstream list for our props.
 *********************************************************************/
 export function mountList (React, upstream, props) {
 
+  // Read the marker and build the head and the body
   const marker = props.selection === true ? (props.marker === 'radio' ? 'radio' : 'check') : null;
   const radio = marker === 'radio';
   const Check = upstream.icon('checkmark_filled');
   const head = Array.isArray(props.columns) ? React.createElement(upstream.StructuredListHead, { key: 'head' },
     React.createElement(upstream.StructuredListRow, { head: true, selection: radio },
       props.columns.map(function (label, index) {
+        // Return the header cell of this column
         return React.createElement(upstream.StructuredListCell, { head: true, key: index }, label);
       }))) : null;
   const body = Array.isArray(props.rows) ? React.createElement(upstream.StructuredListBody, { key: 'body' }, props.rows.map(function (row) {
+    // Build the cells of the row
     const cells = row.cells.map(function (cell, index) {
+      // Read the cell, which can be a plain text
       const text = typeof cell === 'string' ? cell : cell.text;
+
+      // Return the upstream cell with its text
       return React.createElement(upstream.StructuredListCell, { key: index, noWrap: typeof cell === 'string' ? undefined : cell.noWrap === true }, text);
     });
     // Each input keeps its own default name: a shared one would join every
@@ -81,12 +92,18 @@ export function mountList (React, upstream, props) {
     if (marker !== null) {
       cells.push(React.createElement(upstream.StructuredListInput, { key: 'input', id: row.id, value: row.id, title: row.id, 'aria-label': row.id }));
     }
+
+    // Add the check of a row that can be selected
     if (marker === 'check') {
       cells.push(React.createElement(upstream.StructuredListCell, { key: 'check' },
         React.createElement(Check, { className: 'cds--structured-list-svg', 'aria-label': 'select an option' })));
     }
+
+    // Return the upstream row with its cells
     return React.createElement(upstream.StructuredListRow, { key: row.id, id: row.id, selection: radio }, cells);
   })) : null;
+
+  // Return the upstream list with its head and its body
   return React.createElement(upstream.StructuredListWrapper, {
     'aria-label': props.accessibilityLabel,
     isCondensed: props.isCondensed === true,

@@ -21,6 +21,7 @@ One frozen state: the body of a list with these props.
 *********************************************************************/
 function state (label, rows, list) {
 
+  // Return the state with its upstream list and its wrapper
   return Object.freeze({
     label: label,
     props: Object.freeze({ rows: rows }),

@@ -40,6 +40,7 @@ StructuredListCell factory.
 *********************************************************************/
 export default function StructuredListCell (ctx) {
 
+  // Bind the injected React, the utilities, the host elements, the behaviors and the shared contexts
   const React = ctx.React;
   const Utils = ctx.Utils;
   const { Text, View } = ctx.ReactNative;
@@ -48,6 +49,8 @@ export default function StructuredListCell (ctx) {
   const RowContext = createRowContext(ctx);
   const CellContext = createCellContext(ctx);
   const NO_TABLE = Object.freeze({ condensed: false, flush: false, offset: 0, report: null, selection: false, widthOf: function () {
+
+    // Return no width outside a list
     return null;
   } });
 
@@ -69,6 +72,8 @@ export default function StructuredListCell (ctx) {
     const head = props.head === true || row.head === true;
     const marker = props.marker === 'radio' || props.marker === 'check' ? props.marker : null;
     const metric = function (name) {
+
+      // Return the metric of this component
       return ctx.metric('StructuredListCell', name);
     };
 
@@ -79,13 +84,19 @@ export default function StructuredListCell (ctx) {
     const inline = condensed ? metric('paddingCondensed') : metric(table.selection === true ? 'selectionPaddingInline' : 'paddingInline');
     let start = place.first === true ? metric('paddingStart') : inline;
     let end = inline;
+
+    // A flush list has no start padding and its own end padding
     if (table.flush === true) {
       start = 0;
       end = metric('flushPaddingEnd');
     }
+
+    // Remove the end padding of a radio cell
     if (marker === 'radio' && !head) {
       end = 0;
     }
+
+    // Remove the start padding of a check cell
     if (marker === 'check') {
       start = 0;
     }
@@ -101,10 +112,14 @@ export default function StructuredListCell (ctx) {
     // from its fractional box, as Select's sizer is; a host without one
     // keeps the event's width
     const measure = function (which, ref) {
+
+      // Return the layout handler of one copy
       return function (event) {
+        // Read the fractional width of the copy, or the width of the event
         const box = measureRect(ref.current);
         const width = box !== null && box.width > 0 ? box.width : event.nativeEvent.layout.width;
         setSizes(function (previous) {
+          // Return the same state when the width did not change
           return previous[which] === width ? previous : Object.assign({}, previous, { [which]: width });
         });
       };
@@ -120,11 +135,17 @@ export default function StructuredListCell (ctx) {
     // A body cell's max-content share is capped, its min-content is not
     const cap = head ? Infinity : metric('cellMaxWidth');
     React.useEffect(function () {
+      // Report nothing until both widths are known
       if (typeof report !== 'function' || contentMax === null || contentMin === null) {
         return undefined;
       }
+
+      // Report the widths of the cell to the list
       report(key, { column: column, fixed: fixed, max: Math.min(start + end + contentMax, cap), min: start + end + contentMin });
+
+      // Return the cleanup of the report
       return function () {
+        // Withdraw the widths of the cell
         report(key, null);
       };
     }, [report, key, column, fixed, start, end, contentMax, contentMin, cap]);
@@ -137,20 +158,26 @@ export default function StructuredListCell (ctx) {
       React.createElement(Text, { onLayout: measure('max', maxRef), ref: maxRef, style: [type, { flexShrink: 0 }] }, text),
       noWrap ? null : React.createElement(View, { onLayout: measure('min', minRef), ref: minRef, style: { alignItems: 'flex-start', flexShrink: 0 } },
         breakRuns(Utils, text).map(function (run, index) {
+          // Return the text of this run
           return React.createElement(Text, { key: index, style: type }, run);
         }))));
 
     // The content: the label, a marker's glyph, or the children
     let content = props.children;
+
+    // Choose the content by the kind of the cell
     if (marker === 'radio' && !head) {
       content = React.createElement(View, { dataSet: { part: 'radio' }, key: 'radio', style: { marginTop: metric('iconTop') } },
         React.createElement(ctx.Registry.Icon, { color: row.active ? 'structured_list_cell_label_selected' : 'structured_list_cell_label', name: row.checked ? 'radio_button_checked' : 'radio_button', size: metric('iconSize') }));
     } else if (marker === 'check') {
+      // A check cell shows its check glyph
       content = React.createElement(View, { dataSet: { part: row.checked ? 'checkOn' : 'check' }, key: 'check', style: { marginTop: metric('iconTop'), opacity: row.checked ? 1 : 0 } },
         React.createElement(ctx.Registry.Icon, { color: 'structured_list_check', name: 'checkmark_filled', size: metric('iconSize') }));
     } else if (marker === 'radio') {
+      // The head of the radio column is empty
       content = null;
     } else if (text !== null) {
+      // A text cell shows its label
       content = React.createElement(Text, {
         dataSet: { part: 'label' },
         dir: 'auto',
@@ -163,6 +190,8 @@ export default function StructuredListCell (ctx) {
     // (a glyph cell keeps its marker width until the table has measured)
     const shared = table.widthOf(marker === 'radio' ? 0 : marker === 'check' ? 'check' : table.offset + column);
     const width = shared === null && fixed ? metric('markerColumn') : shared;
+
+    // Return the cell with its padding and its width
     return React.createElement(View, {
       dataSet: { part: head ? 'headCell' : 'cell' },
       role: head ? 'columnheader' : 'cell',
@@ -184,7 +213,10 @@ export default function StructuredListCell (ctx) {
 
   }
 
+  // Name the component for the inspector
   StructuredListCellComponent.displayName = 'StructuredListCell';
+
+  // Return the component
   return StructuredListCellComponent;
 
 }

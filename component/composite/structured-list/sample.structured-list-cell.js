@@ -19,7 +19,10 @@ One frozen state: a cell alone in a row of a list with these props.
 *********************************************************************/
 function state (label, text, list, head) {
 
+  // Put the text in a head or in a row
   const reference = head === true ? { columns: Object.freeze([text]) } : { rows: Object.freeze([Object.freeze({ id: 'row-0', cells: Object.freeze([text]) })]) };
+
+  // Return the state with its upstream list and its wrappers
   return Object.freeze({
     label: label,
     props: Object.freeze(head === true ? { children: text, head: true } : { children: text }),

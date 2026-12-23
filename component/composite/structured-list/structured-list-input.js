@@ -21,6 +21,7 @@ StructuredListInput factory.
 *********************************************************************/
 export default function StructuredListInput (ctx) {
 
+  // Bind the injected React, the utilities, the host elements, the behaviors and the shared contexts, and map each arrow key to its step
   const React = ctx.React;
   const Utils = ctx.Utils;
   const { Pressable } = ctx.ReactNative;
@@ -39,6 +40,7 @@ export default function StructuredListInput (ctx) {
   *********************************************************************/
   function StructuredListInputComponent (props) {
 
+    // Read the list and the row around the input
     const table = React.useContext(TableContext);
     const row = React.useContext(RowContext);
     const id = row.id;
@@ -47,39 +49,63 @@ export default function StructuredListInput (ctx) {
 
     // The list finds a row's radio to move focus to it
     React.useEffect(function () {
+      // Register only an input of a list row
       if (inputs === null || id === null) {
         return undefined;
       }
+
+      // Keep the node of the input for the list
       inputs[id] = inputRef.current;
+
+      // Return the cleanup of the node
       return function () {
+        // Remove the node only when it is still this one
         if (inputs[id] === inputRef.current) {
           delete inputs[id];
         }
       };
     }, [inputs, id]);
 
+    // Select the row with a press or with a key
     const select = function () {
+
+      // Select only a row of a list
       if (table !== null && id !== null) {
         table.select(id);
       }
     };
     const keys = usePressKeys({ role: 'radio', onActivate: select });
     const onKeyDown = function (event) {
+
+      // Read the step of the key
       const delta = STEPS[event.key];
+
+      // Move the selection with an arrow key
       if (delta !== undefined && table !== null && id !== null) {
+        // Select the next or the previous row
         event.preventDefault();
         table.step(id, delta);
+
+        // The arrow key is done
         return;
       }
+
+      // Leave the other keys to the press behavior
       keys.onKeyDown(event);
     };
     const setFocused = typeof row.setFocused === 'function' ? row.setFocused : function () {};
+
+    // Return the radio, which draws nothing itself
     return React.createElement(Pressable, Object.assign(getA11yState({ checked: row.checked === true }), {
       'aria-label': Utils.isString(props.accessibilityLabel) ? props.accessibilityLabel : id === null ? undefined : id,
       onBlur: function () {
+
+        // Keep that it lost the focus
         setFocused(false);
       },
       onFocus: function () {
+
+        // Keep that it has the focus
         setFocused(true);
       },
       onKeyDown: onKeyDown,
@@ -93,7 +119,10 @@ export default function StructuredListInput (ctx) {
 
   }
 
+  // Name the component for the inspector
   StructuredListInputComponent.displayName = 'StructuredListInput';
+
+  // Return the component
   return StructuredListInputComponent;
 
 }

@@ -31,6 +31,7 @@ StructuredListRow factory.
 *********************************************************************/
 export default function StructuredListRow (ctx) {
 
+  // Bind the injected React, the utilities, the host elements, the behaviors and the shared contexts
   const React = ctx.React;
   const Utils = ctx.Utils;
   const { Pressable, View } = ctx.ReactNative;
@@ -58,6 +59,8 @@ export default function StructuredListRow (ctx) {
     const selectable = table.selection === true && !head && id !== null;
     const [focused, setFocused] = React.useState(false);
     const select = function () {
+
+      // Select the row and focus its input
       table.select(id);
       focusNode(table.inputs[id]);
     };
@@ -69,12 +72,16 @@ export default function StructuredListRow (ctx) {
     const setHovered = table.setHovered;
     const hoveredId = table.hovered;
     React.useEffect(function () {
+      // Track the hover only of a row that can be selected
       if (!selectable) {
         return;
       }
+
+      // Tell the list when the hover starts or ends
       if (hovered && hoveredId !== id) {
         setHovered(id);
       } else if (!hovered && hoveredId === id) {
+        // Clear the hover that this row had
         setHovered(null);
       }
     }, [hovered, hoveredId, id, selectable, setHovered]);
@@ -85,41 +92,61 @@ export default function StructuredListRow (ctx) {
     const previousHovered = selectable && previous !== null && table.hovered === previous && table.selected !== previous;
     const previousSelected = selectable && previous !== null && table.selected === previous;
     let fill = 'transparent';
+
+    // Fill the row by its state
     if (selectable && own) {
       fill = ctx.color('structured_list_row_container_selected');
     } else if (hovered) {
+      // A hovered row has its own fill
       fill = ctx.color('structured_list_row_container_hover');
     }
+
+    // Choose the rule above the row
     let rule = 'structured_list_border';
+
+    // Color the rule by this row and the row before it
     if (previousHovered || (hovered && !own)) {
       rule = 'structured_list_row_container_hover';
     } else if (selectable && (own || previousSelected)) {
+      // A selected row, this one or the one before it, hides the rule in its fill
       rule = 'structured_list_row_container_selected';
     }
+
+    // Read if the row shows the focus ring
     const ring = selectable && table.marker === 'radio' && focused && (table.selected === null || own);
     const focusWidth = ctx.metric('StructuredListRow', 'focusWidth');
 
     // The cells: a radio marker first, the data cells, then the children;
     // a selectable row without a radio child draws its own
     const data = Utils.isArray(props.cells) ? props.cells.map(function (cell, index) {
+      // Read the cell, which can be a plain text
       const text = Utils.isObject(cell) ? cell.text : cell;
+
+      // Return the cell of this text
       return React.createElement(ctx.Registry.StructuredListCell, { head: head, key: 'cell-' + index, noWrap: Utils.isObject(cell) && cell.noWrap === true }, text);
     }) : [];
     const children = React.Children.toArray(props.children).filter(function (element) {
+      // Keep only the elements
       return React.isValidElement(element);
     });
     const isInput = function (element) {
+
+      // Return true for the radio input
       return element.type === ctx.Registry.StructuredListInput;
     };
     const cells = data.concat(children.filter(function (element) {
+      // Keep each child that is not an input
       return !isInput(element);
     }));
     const inputs = children.filter(isInput);
     const radio = table.marker === 'radio' && (selectable || head);
     const placed = cells.map(function (element, index) {
+      // Return the cell with its place in the row
       return React.createElement(CellContext.Provider, { key: element.key === null ? 'cell-' + index : element.key, value: { column: index, first: !radio && index === 0 } }, element);
     });
     const markerCell = function (marker) {
+
+      // Return the cell that shows the marker
       return React.createElement(CellContext.Provider, { key: 'marker-' + marker, value: { column: marker, first: marker === 'radio' } },
         React.createElement(ctx.Registry.StructuredListCell, { head: head, marker: marker }));
     };
@@ -158,9 +185,13 @@ export default function StructuredListRow (ctx) {
       style: { borderColor: ctx.color('focus'), borderWidth: focusWidth, bottom: 0, end: 0, position: 'absolute', start: 0, top: 0 }
     }) : null;
     const content = React.createElement(RowContext.Provider, { value: value }, drawn, ringLayer);
+
+    // Draw a plain row when it cannot be selected
     if (!selectable) {
       return React.createElement(View, { dataSet: { part: head ? 'headRow' : 'row' }, role: 'row', testID: props.testID, style: style }, content);
     }
+
+    // Return the row that a press selects
     return React.createElement(Pressable, Object.assign({}, interaction.rootProps, {
       dataSet: { part: 'row' },
       role: 'row',
@@ -171,7 +202,10 @@ export default function StructuredListRow (ctx) {
 
   }
 
+  // Name the component for the inspector
   StructuredListRowComponent.displayName = 'StructuredListRow';
+
+  // Return the component
   return StructuredListRowComponent;
 
 }

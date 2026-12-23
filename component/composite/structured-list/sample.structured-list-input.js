@@ -22,6 +22,7 @@ One frozen state: the radio of a row in a list with these props.
 *********************************************************************/
 function state (label, list) {
 
+  // Return the state with its upstream list and its wrappers
   return Object.freeze({
     label: label,
     props: Object.freeze({ accessibilityLabel: ROW.id }),

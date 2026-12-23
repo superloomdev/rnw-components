@@ -23,6 +23,7 @@ One frozen state: the head of a list with these props.
 *********************************************************************/
 function state (label, columns, list) {
 
+  // Return the state with its upstream list and its wrapper
   return Object.freeze({
     label: label,
     props: Object.freeze({ columns: columns }),
