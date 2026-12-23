@@ -18,13 +18,16 @@ ContentSwitcher factory.
 *********************************************************************/
 export default function ContentSwitcher (ctx) {
 
+  // Bind the injected React, the host elements and the behaviors
   const React = ctx.React;
   const { View } = ctx.ReactNative;
   const { useRovingTabIndex, useTabsState } = ctx.behaviors;
 
 
+  // Draw the switcher from its items
   function ContentSwitcherComponent (props) {
 
+    // Read the items and hold the active and the selected one
     const items = ctx.Utils.isArray(props.items) ? props.items : [];
     const tabs = useTabsState({
       defaultSelectedIndex: props.defaultSelectedIndex,
@@ -37,20 +40,31 @@ export default function ContentSwitcher (ctx) {
     const separatorMode = ctx.enum('anatomy.content_switcher_separator');
     const selectedMark = ctx.enum('anatomy.content_switcher_selected_mark');
 
+    // Select an item with a press or with a key
     const select = function (index) {
+
+      // Leave a disabled item as it is
       if (items[index] && items[index].disabled === true) {
         return;
       }
+
+      // Make the item active and selected
       tabs.setActiveIndex(index);
       tabs.setSelectedIndex(index);
     };
     const move = function (next) {
+
+      // Read the direction of the move
       const diff = next - tabs.state.activeIndex;
       const dir = Math.abs(diff) === 1 ? Math.sign(diff) : diff > 0 ? -1 : 1;
       let target = next;
+
+      // Step past the disabled items
       for (let step = 0; step < items.length && items[target] && items[target].disabled === true; step = step + 1) {
         target = (target + dir + items.length) % items.length;
       }
+
+      // Select the item only when it is not disabled
       if (!(items[target] && items[target].disabled === true)) {
         select(target);
       }
@@ -70,15 +84,19 @@ export default function ContentSwitcher (ctx) {
     // icon-only members take no slot (-1)
     let textCount = 0;
     const textIndexes = items.map(function (i) {
+      // Return the slot of a text member, or none for an icon
       return i.icon !== undefined && i.text === undefined ? -1 : textCount++;
     });
     const segments = ctx.useSegmentBasis(textCount);
 
+    // Read the contrast and if each member is an icon
     const lowContrast = props.lowContrast === true;
     const iconOnly = items.every(function (i) {
+      // Return true for a member with only an icon
       return i.icon !== undefined && i.text === undefined;
     });
 
+    // Return the list with its members
     return React.createElement(View, Object.assign({}, roving.containerProps, {
       role: 'tablist',
       accessibilityLabel: props.accessibilityLabel,
@@ -90,6 +108,7 @@ export default function ContentSwitcher (ctx) {
         backgroundColor: lowContrast ? ctx.color('content_switcher_low_contrast_container') : 'transparent',
         borderRadius: ctx.metric('ContentSwitcher', 'radius'),
         outlineColor: ctx.color(items.some(function (i) {
+          // Return true for a disabled member
           return i.disabled === true;
         }) ? 'content_switcher_outline_disabled' : lowContrast ? 'content_switcher_low_contrast_outline' : 'content_switcher_outline'),
         outlineOffset: -ctx.metric('ContentSwitcher', 'outlineWidth'),
@@ -101,11 +120,14 @@ export default function ContentSwitcher (ctx) {
       }
     }),
     items.map(function (item, index) {
+      // Read the kind and the separator of the member
       const iconOnly = item.icon !== undefined && item.text === undefined;
       const Member = iconOnly ? ctx.Registry.IconSwitch : ctx.Registry.Switch;
       const separator = separatorMode === 'short' && index > 0
         && index !== selectedIndex && index - 1 !== selectedIndex;
       const fullSeparator = separatorMode === 'full';
+
+      // Return the member of this item
       return React.createElement(Member, {
         active: index === tabs.state.activeIndex,
         disabled: item.disabled === true,
@@ -120,6 +142,8 @@ export default function ContentSwitcher (ctx) {
         last: index === items.length - 1,
         lowContrast: lowContrast,
         onSelect: function () {
+
+          // Select this item
           select(index);
         },
         selected: index === selectedIndex,
@@ -135,8 +159,10 @@ export default function ContentSwitcher (ctx) {
 
   }
 
+  // Name the component for the inspector
   ContentSwitcherComponent.displayName = 'ContentSwitcher';
 
+  // Return the component
   return ContentSwitcherComponent;
 
 }

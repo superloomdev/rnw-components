@@ -1,9 +1,11 @@
 // Info: TabsVertical sample states.
 
 const ITEMS = Object.freeze([1, 2, 3].map(function (n) {
+  // Return the numbered tab
   return Object.freeze({ label: 'Tab ' + n });
 }));
 const LONG = Object.freeze(Array.from({ length: 12 }, function (_, i) {
+  // Return the numbered tab with a longer label
   return Object.freeze({ label: 'Tab number ' + (i + 1) });
 }));
 

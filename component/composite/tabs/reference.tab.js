@@ -5,9 +5,12 @@ export default Object.freeze({
   kind: 'render-web',
   interactions: Object.freeze(['hover', 'focus', 'pressed']),
   mount: function (React, upstream, props) {
+
+    // Return the upstream tab in its list
     return React.createElement(upstream.Tabs, { selectedIndex: -1 }, React.createElement(upstream.TabList, {
       'aria-label': 'Sections'
     }, React.createElement(upstream.Tab, { disabled: props.disabled === true, renderIcon: props.icon !== undefined ? function () {
+      // Return an empty box with the size of the icon
       return React.createElement('span', { style: { display: 'inline-block', width: 16, height: 16 } });
     } : undefined }, props.label)));
   },

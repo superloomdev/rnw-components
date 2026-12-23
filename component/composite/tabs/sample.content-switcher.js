@@ -1,6 +1,7 @@
 // Info: ContentSwitcher sample states.
 
 const TEXTS = Object.freeze([1, 2, 3].map(function (n) {
+  // Return the numbered section
   return Object.freeze({ text: 'Section ' + n });
 }));
 const ICONS = Object.freeze([

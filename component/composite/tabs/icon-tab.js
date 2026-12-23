@@ -15,13 +15,16 @@ IconTab factory.
 *********************************************************************/
 export default function IconTab (ctx) {
 
+  // Bind the injected React, the host elements and the behaviors
   const React = ctx.React;
   const { Pressable } = ctx.ReactNative;
   const { useButton } = ctx.behaviors;
 
 
+  // Draw a tab with only an icon
   function IconTabComponent (props) {
 
+    // Track the button and read its state
     const item = useButton({ disabled: props.disabled === true, onPress: props.onSelect, selected: props.selected === true });
     const state = item.state;
     const live = state.disabled !== true;
@@ -34,6 +37,7 @@ export default function IconTab (ctx) {
     const iconSize = ctx.metric('IconTab', 'iconSize');
     const ring = ctx.focusRing('tab', state, 0);
 
+    // Build the face with its icon
     const face = React.createElement(Pressable, Object.assign({}, item.rootProps, {
       'aria-label': props.label,
       role: 'tab',
@@ -62,8 +66,10 @@ export default function IconTab (ctx) {
 
   }
 
+  // Name the component for the inspector
   IconTabComponent.displayName = 'IconTab';
 
+  // Return the component
   return IconTabComponent;
 
 }

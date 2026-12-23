@@ -17,6 +17,7 @@ Tabs factory.
 *********************************************************************/
 export default function Tabs (ctx) {
 
+  // Bind the injected React, the host elements and the behaviors
   const React = ctx.React;
   const { View } = ctx.ReactNative;
   const { useTabsState } = ctx.behaviors;
@@ -31,6 +32,7 @@ export default function Tabs (ctx) {
   *********************************************************************/
   function TabsComponent (props) {
 
+    // Read the items, or none
     const items = ctx.Utils.isArray(props.items) ? props.items : [];
     const panels = ctx.Utils.isArray(props.panels) ? props.panels : null;
     const tabs = useTabsState({
@@ -65,8 +67,10 @@ export default function Tabs (ctx) {
 
   }
 
+  // Name the component for the inspector
   TabsComponent.displayName = 'Tabs';
 
+  // Return the component
   return TabsComponent;
 
 }

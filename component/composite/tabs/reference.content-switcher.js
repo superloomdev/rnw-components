@@ -5,28 +5,41 @@
 export default Object.freeze({
   kind: 'render-web',
   mount: function (React, upstream, props) {
+
+    // Read the items, or none
     const items = Array.isArray(props.items) ? props.items : [];
+
+    // Return the upstream switcher with its members
     return React.createElement(upstream.ContentSwitcher, {
       'aria-label': props.accessibilityLabel || 'Views',
       selectedIndex: props.defaultSelectedIndex || 0,
       size: props.size === 'lg' ? 'lg' : props.size === 'sm' ? 'sm' : 'md',
       lowContrast: props.lowContrast === true,
       onChange: function () {
+
+        // Keep the state as it is
         return undefined;
       }
     }, items.map(function (item, index) {
+      // Draw a member with only an icon
       if (item.icon !== undefined && item.text === undefined) {
+        // Read the glyph at its small size
         const literal = upstream.tokens['icon.' + item.icon];
         const sized = literal !== undefined && literal.sizes !== undefined && literal.sizes['16'] !== undefined ? literal.sizes['16'] : literal;
+
+        // Return the upstream icon member with the glyph
         return React.createElement(upstream.IconSwitch, {
           key: index,
           disabled: item.disabled === true,
           name: item.label
         }, React.createElement('svg', { viewBox: sized !== undefined ? sized.viewBox : '0 0 16 16', 'aria-hidden': true, fill: 'currentColor', width: 16, height: 16 },
           sized !== undefined && sized.children !== undefined ? sized.children.map(function (child, i) {
+            // Return the path of the glyph
             return React.createElement('path', { key: i, d: child });
           }) : null));
       }
+
+      // Return the upstream text member
       return React.createElement(upstream.Switch, {
         'aria-label': item.label,
         key: index,

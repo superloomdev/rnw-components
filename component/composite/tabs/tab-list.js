@@ -17,10 +17,12 @@ TabList factory.
 *********************************************************************/
 export default function TabList (ctx) {
 
+  // Bind the injected React, the host elements and the behaviors
   const React = ctx.React;
   const { Pressable, ScrollView, View } = ctx.ReactNative;
   const { useRovingTabIndex, useTabsState } = ctx.behaviors;
 
+  // Read the tab components that the list composes
   const TabItem = ctx.Registry.Tab;
   const IconTabItem = ctx.Registry.IconTab;
 
@@ -46,6 +48,7 @@ export default function TabList (ctx) {
     const selectedIndex = tabs.state.selectedIndex;
     const contained = props.variant === 'contained';
     const tall = contained && items.some(function (i) {
+      // Return true for a tab with a second line
       return i.secondaryLabel !== undefined;
     });
     const metrics = {
@@ -82,33 +85,52 @@ export default function TabList (ctx) {
     const contentWidth = naturalWidth - items.length * (gapRest - gap);
     const overflows = overflowMode === 'buttons' && contentWidth > boxWidth + 1;
     const onBoxLayout = function (event) {
+
+      // Read the measured width of the box
       const w = event.nativeEvent.layout.width;
+
+      // Keep the width only when it changed
       if (w > 0 && w !== boxWidth) {
         setBoxWidth(w);
       }
     };
     const onContentLayout = function (event) {
+
+      // Read the measured width of the tabs at their resting gap
       const w = event.nativeEvent.layout.width + items.length * (gapRest - gapRef.current);
+
+      // Keep the width only when it changed
       if (w > 0 && w !== naturalWidth) {
         setNaturalWidth(w);
       }
     };
     const itemMetrics = gap === gapRest ? metrics : Object.assign({}, metrics, { itemGap: gap });
     const scrollBy = function (dir) {
+
+      // Read the node of the scroller
       const node = scrollRef.current;
+
+      // Scroll the tabs by three button widths
       if (node && typeof node.scrollBy === 'function') {
         node.scrollBy({ left: dir * ctx.metric('TabList', 'overflowButtonWidth') * 3 });
       } else if (node && typeof node.scrollTo === 'function') {
+        // A native scroller takes a position
         node.scrollTo({ x: dir * ctx.metric('TabList', 'overflowButtonWidth') * 3 });
       }
     };
     const overflowButton = function (dir, hidden) {
+
+      // Choose the color of the button
       const leaf = contained ? 'tab_contained_overflow_button' : 'tab_overflow_button';
+
+      // Return the button that scrolls to one side
       return React.createElement(Pressable, {
         'aria-hidden': true,
         'aria-label': dir < 0 ? 'Scroll left' : 'Scroll right',
         disabled: hidden,
         onPress: function () {
+
+          // Scroll to the side of the button
           scrollBy(dir);
         },
         style: {
@@ -126,6 +148,8 @@ export default function TabList (ctx) {
 
     // Select a tab: the selection follows activation
     const select = function (index) {
+
+      // Make the tab active and selected
       tabs.setActiveIndex(index);
       tabs.setSelectedIndex(index);
     };
@@ -133,13 +157,20 @@ export default function TabList (ctx) {
     // The roving move skips disabled tabs in the move's direction; manual
     // activation only moves the active index, Enter or Space selects
     const move = function (next) {
+
+      // Read the direction of the move
       const diff = next - activeIndex;
       const dir = Math.abs(diff) === 1 ? Math.sign(diff) : diff > 0 ? -1 : 1;
       let target = next;
+
+      // Step past the disabled tabs
       for (let step = 0; step < items.length && items[target] && items[target].disabled === true; step = step + 1) {
         target = (target + dir + items.length) % items.length;
       }
+
+      // Move only to a tab that is not disabled
       if (!(items[target] && items[target].disabled === true)) {
+        // Move the focus alone, or select the tab too
         if (props.activation === 'manual') {
           tabs.moveActiveIndex(target);
         } else {
@@ -154,6 +185,8 @@ export default function TabList (ctx) {
       orientation: 'horizontal'
     });
     const close = function (index) {
+
+      // Ask the parent to close the tab
       if (typeof props.onTabCloseRequest === 'function') {
         props.onTabCloseRequest(index);
       }
@@ -174,6 +207,8 @@ export default function TabList (ctx) {
       testID: props.testID,
       ref: scrollRef,
       onScroll: function (event) {
+
+        // Keep the scroll position
         setScrollLeft(event.nativeEvent.contentOffset.x);
       },
       scrollEventThrottle: 16,
@@ -190,6 +225,7 @@ export default function TabList (ctx) {
     }),
     React.createElement(View, { onLayout: onContentLayout, style: { flexDirection: 'row' } },
       items.map(function (item, index) {
+        // Draw a tab with only an icon
         if (item.iconOnly === true) {
           return React.createElement(IconTabItem, {
             active: index === activeIndex,
@@ -198,11 +234,15 @@ export default function TabList (ctx) {
             label: item.label,
             listHeight: tall === true ? ctx.metric('TabList', 'containedTallHeight') : contained ? metrics.containedHeight : metrics.height,
             onSelect: function () {
+
+              // Select this tab
               select(index);
             },
             selected: index === selectedIndex
           });
         }
+
+        // Return the tab of this item
         return React.createElement(TabItem, {
           active: index === activeIndex,
           afterSelected: index === selectedIndex + 1,
@@ -216,6 +256,8 @@ export default function TabList (ctx) {
           metrics: itemMetrics,
           onClose: close,
           onSelect: function () {
+
+            // Select this tab
             select(index);
           },
           secondaryLabel: item.secondaryLabel,
@@ -228,8 +270,10 @@ export default function TabList (ctx) {
 
   }
 
+  // Name the component for the inspector
   TabListComponent.displayName = 'TabList';
 
+  // Return the component
   return TabListComponent;
 
 }

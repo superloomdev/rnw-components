@@ -11,22 +11,28 @@ export default Object.freeze({
   kind: 'render-web',
   interactions: Object.freeze(['hover', 'focus', 'pressed']),
   mount: function (React, upstream, props) {
+
+    // Read the items, or none
     const items = Array.isArray(props.items) ? props.items : [];
     // A block wrapper stacks the list over its panels, as a page does; the
     // flex cell body would otherwise stretch the list to the panel's height
     return React.createElement('div', null, React.createElement(upstream.Tabs, {
       selectedIndex: props.defaultSelectedIndex,
       onChange: function () {
+
+        // Keep the state as it is
         return undefined;
       }
     }, React.createElement(upstream.TabList, {
       'aria-label': props.accessibilityLabel || 'Sections',
       contained: props.variant === 'contained'
     }, items.map(function (item, index) {
+      // Return the upstream tab of this item
       return React.createElement(upstream.Tab, { key: index, disabled: item.disabled === true }, item.label);
     })),
     // The with-panels sample draws its panels on both pages
     Array.isArray(props.panels) ? React.createElement(upstream.TabPanels, null, props.panels.map(function (text, index) {
+      // Return the upstream panel of this text
       return React.createElement(upstream.TabPanel, { key: index }, text);
     })) : null));
   },

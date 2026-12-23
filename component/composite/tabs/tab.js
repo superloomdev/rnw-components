@@ -17,6 +17,7 @@ Tab factory.
 *********************************************************************/
 export default function Tab (ctx) {
 
+  // Bind the injected React, the host elements and the behaviors
   const React = ctx.React;
   const { Pressable, Text, View } = ctx.ReactNative;
   const { useButton } = ctx.behaviors;
@@ -79,8 +80,12 @@ export default function Tab (ctx) {
     const indicatorContent = Object.assign({ left: 0, right: 0, backgroundColor: 'transparent' }, indicatorBase, indicatorRadius);
     indicatorFull[edge] = edge === 'bottom' ? -m.trackWidth : 0;
     indicatorContent[edge] = 0;
+
+    // Draw the indicator of the selected tab
     if (state.selected === true) {
       const drawn = { backgroundColor: ctx.color('tab_indicator') };
+
+      // Draw it at the width of the content, or of the whole tab
       if (m.content) {
         Object.assign(indicatorContent, drawn);
       } else {
@@ -95,6 +100,8 @@ export default function Tab (ctx) {
     // The dismissable close button sits at the end; Delete closes from the tab
     const dismissable = props.dismissable === true;
     const onCloseKey = function (event) {
+
+      // Ask the parent to close the tab with Delete
       if (event.key === 'Delete' && dismissable && typeof props.onClose === 'function') {
         props.onClose(props.index);
       }
@@ -118,6 +125,8 @@ export default function Tab (ctx) {
         'aria-hidden': state.selected === true ? undefined : true,
         'aria-label': 'Remove ' + props.label + ' tab',
         onPress: function () {
+
+          // Ask the parent to close the tab
           if (typeof props.onClose === 'function') {
             props.onClose(props.index);
           }
@@ -185,8 +194,10 @@ export default function Tab (ctx) {
 
   }
 
+  // Name the component for the inspector
   TabComponent.displayName = 'Tab';
 
+  // Return the component
   return TabComponent;
 
 }

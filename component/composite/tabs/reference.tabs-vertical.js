@@ -14,6 +14,8 @@ export default Object.freeze({
   // narrow set draws a 320 body in a 375 window
   narrow: Object.freeze({ window: 375, width: 320 }),
   mount: function (React, upstream, props) {
+
+    // Read the items, or none
     const items = Array.isArray(props.items) ? props.items : [];
     // The frame's width, held inside a narrow set's body
     return React.createElement('div', { style: { maxWidth: '100%', width: FRAME.width } },
@@ -22,14 +24,18 @@ export default Object.freeze({
         height: Number.isFinite(props.height) ? props.height + 'px' : undefined,
         selectedIndex: props.defaultSelectedIndex,
         onChange: function () {
+
+          // Keep the state as it is
           return undefined;
         }
       }, React.createElement(upstream.TabListVertical, {
         'aria-label': props.accessibilityLabel || 'Sections'
       }, items.map(function (item, index) {
+        // Return the upstream tab of this item
         return React.createElement(upstream.Tab, { key: index }, item.label);
       })),
       Array.isArray(props.panels) ? React.createElement(upstream.TabPanels, null, props.panels.map(function (text, i) {
+        // Return the upstream panel of this text
         return React.createElement(upstream.TabPanel, { key: i }, text);
       })) : null));
   },

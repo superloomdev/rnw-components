@@ -15,14 +15,19 @@ TabListVertical factory.
 *********************************************************************/
 export default function TabListVertical (ctx) {
 
+  // Bind the injected React, the host elements and the behaviors
   const React = ctx.React;
   const { Pressable, Text, View } = ctx.ReactNative;
   const { useButton, useRovingTabIndex, useTabsState } = ctx.behaviors;
 
+  // Read how many lines a label can have
   const clampLines = ctx.metric('TabListVertical', 'labelLines');
 
 
+  // Draw one tab of the vertical list
   function VerticalTab (props) {
+
+    // Track the button and read the colors of its state
     const item = useButton({ disabled: props.disabled === true, onPress: props.onSelect, selected: props.selected === true });
     const state = item.state;
     const live = state.disabled !== true;
@@ -30,6 +35,8 @@ export default function TabListVertical (ctx) {
     const fillLeaf = !live ? 'tab_vertical_item' : state.hovered === true || state.pressed === true ? 'tab_vertical_item_hover' : 'tab_vertical_item';
     const trackLeaf = state.selected === true ? 'tab_indicator' : (live && (state.hovered === true || state.pressed === true)) ? 'tab_vertical_track_hover' : 'tab_vertical_track';
     const ring = ctx.focusRing('tab', state, 0);
+
+    // Return the tab with its track and its label
     return React.createElement(Pressable, Object.assign({}, item.rootProps, {
       role: 'tab',
       'aria-selected': state.selected === true,
@@ -55,8 +62,10 @@ export default function TabListVertical (ctx) {
   }
 
 
+  // Draw the vertical list from its items
   function TabListVerticalComponent (props) {
 
+    // Read the items and hold the active and the selected one
     const items = ctx.Utils.isArray(props.items) ? props.items : [];
     const tabs = useTabsState({
       defaultSelectedIndex: props.defaultSelectedIndex,
@@ -66,17 +75,26 @@ export default function TabListVertical (ctx) {
     const activeIndex = tabs.state.activeIndex;
     const selectedIndex = tabs.state.selectedIndex;
 
+    // Select a tab with a press or with a key
     const select = function (index) {
+
+      // Make the tab active and selected
       tabs.setActiveIndex(index);
       tabs.setSelectedIndex(index);
     };
     const move = function (next) {
+
+      // Read the direction of the move
       const diff = next - activeIndex;
       const dir = Math.abs(diff) === 1 ? Math.sign(diff) : diff > 0 ? -1 : 1;
       let target = next;
+
+      // Step past the disabled tabs
       for (let step = 0; step < items.length && items[target] && items[target].disabled === true; step = step + 1) {
         target = (target + dir + items.length) % items.length;
       }
+
+      // Select the tab only when it is not disabled
       if (!(items[target] && items[target].disabled === true)) {
         select(target);
       }
@@ -88,6 +106,7 @@ export default function TabListVertical (ctx) {
       orientation: 'vertical'
     });
 
+    // Return the list with its tabs
     return React.createElement(View, Object.assign({}, roving.containerProps, {
       role: 'tablist',
       accessibilityLabel: props.accessibilityLabel,
@@ -95,12 +114,15 @@ export default function TabListVertical (ctx) {
       style: { flexDirection: 'column', minHeight: 0, overflow: 'hidden' }
     }),
     items.map(function (item, index) {
+      // Return the tab of this item
       return React.createElement(VerticalTab, {
         active: index === activeIndex,
         disabled: item.disabled === true,
         key: index,
         label: item.label,
         onSelect: function () {
+
+          // Select this tab
           select(index);
         },
         selected: index === selectedIndex
@@ -109,8 +131,10 @@ export default function TabListVertical (ctx) {
 
   }
 
+  // Name the component for the inspector
   TabListVerticalComponent.displayName = 'TabListVertical';
 
+  // Return the component
   return TabListVerticalComponent;
 
 }

@@ -17,13 +17,16 @@ TabsVertical factory.
 *********************************************************************/
 export default function TabsVertical (ctx) {
 
+  // Bind the injected React, the host elements and the behaviors
   const React = ctx.React;
   const { ScrollView, View } = ctx.ReactNative;
   const { useTabsState, useViewportSize } = ctx.behaviors;
 
 
+  // Draw the vertical list beside its panel
   function TabsVerticalComponent (props) {
 
+    // Read the items and the panels, and hold the selected tab
     const items = ctx.Utils.isArray(props.items) ? props.items : [];
     const panels = ctx.Utils.isArray(props.panels) ? props.panels : null;
     const tabs = useTabsState({
@@ -44,6 +47,8 @@ export default function TabsVertical (ctx) {
     // Below md: the contained TabList over the panel; an unknown window is
     // not narrow
     const viewportWidth = useViewportSize().width;
+
+    // Draw the horizontal list in a narrow window
     if (viewportWidth > 0 && viewportWidth < ctx.metric('TabsVertical', 'bpMd')) {
       return React.createElement(View, { role: 'none' },
         React.createElement(ctx.Registry.TabList, {
@@ -58,6 +63,7 @@ export default function TabsVertical (ctx) {
         panelsNode);
     }
 
+    // Return the list beside the panel
     return React.createElement(View, { role: 'none', style: { flexDirection: 'row', height: height === null ? 'auto' : height, position: 'relative' } },
       React.createElement(View, { style: { position: 'relative', width: (listWidth * 100) + '%' } },
         React.createElement(ScrollView, {
@@ -78,8 +84,10 @@ export default function TabsVertical (ctx) {
 
   }
 
+  // Name the component for the inspector
   TabsVerticalComponent.displayName = 'TabsVertical';
 
+  // Return the component
   return TabsVerticalComponent;
 
 }

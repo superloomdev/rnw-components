@@ -5,6 +5,8 @@
 export default Object.freeze({
   kind: 'render-web',
   mount: function (React, upstream, props) {
+
+    // Return the upstream icon tab in its list
     return React.createElement(upstream.Tabs, { selectedIndex: -1 }, React.createElement(upstream.TabList, {
       'aria-label': 'Sections', iconSize: 'default'
     }, React.createElement(upstream.IconTab, { disabled: props.disabled === true, label: props.label }, React.createElement('span', { style: { display: 'inline-block', width: 16, height: 16 } }))));

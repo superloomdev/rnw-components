@@ -16,12 +16,15 @@ TabPanel factory.
 *********************************************************************/
 export default function TabPanel (ctx) {
 
+  // Bind the injected React and the host elements
   const React = ctx.React;
   const { View } = ctx.ReactNative;
 
 
+  // Draw the panel of one tab
   function TabPanelComponent (props) {
 
+    // Return the panel, hidden while its tab is not selected
     return React.createElement(View, {
       'aria-hidden': props.hidden === true,
       'aria-labelledby': props.labelledBy,
@@ -42,8 +45,10 @@ export default function TabPanel (ctx) {
 
   }
 
+  // Name the component for the inspector
   TabPanelComponent.displayName = 'TabPanel';
 
+  // Return the component
   return TabPanelComponent;
 
 }
