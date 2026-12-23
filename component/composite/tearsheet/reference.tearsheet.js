@@ -9,20 +9,31 @@
 const PCT = '%';
 
 function Stage (props) {
+
+  // Hold the node that takes the upstream portal
   const React = props.React;
   const node = React.useState(null);
   const setNode = node[1];
+
+  // Return the stage, with the tearsheet when the node is there
   return React.createElement('div', { ref: setNode, style: { height: 100 + PCT, transform: 'scale(1)', width: 100 + PCT } },
     React.createElement('style', null, '.cds--modal { position: absolute !important; inset: 0 !important; inline-size: 100% !important; block-size: 100% !important; width: 100% !important; height: 100% !important; }'),
     node[0] === null ? null : React.createElement(props.upstream.Tearsheet, Object.assign({}, props.tearsheet, { open: true, portalTarget: node[0] })));
 }
 
 function buildTearsheetProps (React, upstream, props) {
+
+  // Wrap a plain text in the type of the fixture
   const text = function (value) {
+
+    // Return the text in its own box
     return React.createElement('div', { style: upstream.fixtureTextStyle('bodyCompact01') }, value);
   };
+
+  // Return the properties of the upstream tearsheet
   return {
     actions: props.actions === undefined ? undefined : props.actions.map(function (action) {
+      // Return the upstream action of this entry
       return { key: action.label, kind: action.kind, label: action.label, onClick: function () {} };
     }),
     children: text(props.children),
@@ -34,6 +45,8 @@ function buildTearsheetProps (React, upstream, props) {
     label: props.label,
     navigation: props.navigation === undefined ? undefined : text(props.navigation),
     onClose: function () {
+
+      // Keep the tearsheet open
       return false;
     },
     title: props.title,
@@ -46,6 +59,8 @@ export default Object.freeze({
   isolate: true,
   interactions: Object.freeze([]),
   mount: function (React, upstream, props) {
+
+    // Return the stage with the tearsheet of this state
     return React.createElement(Stage, { React: React, upstream: upstream, tearsheet: buildTearsheetProps(React, upstream, props) });
   },
   target: Object.freeze({ upstream: '.c4p--tearsheet .cds--modal-close', ours: '[data-part="close"] [role="button"]' }),

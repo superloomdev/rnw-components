@@ -10,12 +10,17 @@ import SPEC from './spec.tree-node.js';
 import createTreeContext from './tree-context.js';
 
 export default function TreeNode (ctx) {
+
+  // Bind the injected React, the utilities, the host elements and the shared contexts
   const React = ctx.React;
   const Utils = ctx.Utils;
   const { Pressable, Text, View } = ctx.ReactNative;
   const TreeContext = createTreeContext(ctx);
 
+  // Draw one row of the tree
   function TreeNodeComponent (props) {
+
+    // Read the tree and the state of the node
     const context = React.useContext(TreeContext);
     const depth = Utils.isNumber(props.depth) ? props.depth : 0;
     const isParent = props.isParent === true;
@@ -54,9 +59,13 @@ export default function TreeNode (ctx) {
     // the row keeps the container (probe: `labels` carry them, `nodes` the
     // container cell in every state)
     const label = function (state) {
+
+      // Read the state of the label
       const live = !disabled;
       const hovered = live && state.hovered === true;
       const ring = live && focused && state.focused === true;
+
+      // Return the label with its icon and its text
       return React.createElement(View, {
         dataSet: { part: 'label' },
         key: 'label',
@@ -86,6 +95,8 @@ export default function TreeNode (ctx) {
         style: [{ flexShrink: 1, minWidth: 0 }, { color: disabled ? ctx.color('tree_node_label_disabled') : selected ? ctx.color('tree_node_label_selected') : hovered ? ctx.color('tree_node_label_hover') : ctx.color('tree_node_label'), paddingStart: ctx.metric('TreeNode', 'labelTextPaddingStart') }, ctx.typeStyle('tree_node_label')]
       }, props.label));
     };
+
+    // Return the row with its label and its active bar
     return React.createElement(Pressable, {
       role: 'treeitem',
       'aria-current': active ? 'true' : undefined,
@@ -121,7 +132,10 @@ export default function TreeNode (ctx) {
     });
   }
 
+  // Name the component for the inspector
   TreeNodeComponent.displayName = 'TreeNode';
+
+  // Return the component
   return TreeNodeComponent;
 }
 TreeNode.spec = SPEC;

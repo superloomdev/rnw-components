@@ -30,6 +30,7 @@ Tearsheet factory.
 *********************************************************************/
 export default function Tearsheet (ctx) {
 
+  // Bind the injected React, the utilities, the host elements and the behaviors
   const React = ctx.React;
   const Utils = ctx.Utils;
   const { Pressable, Text, View } = ctx.ReactNative;
@@ -45,6 +46,7 @@ export default function Tearsheet (ctx) {
   *********************************************************************/
   function TearsheetComponent (props) {
 
+    // Read the state and the metrics of the tearsheet
     const open = props.open === true;
     const metrics = {
       actionHeight: ctx.metric('Tearsheet', 'actionHeight'),
@@ -75,6 +77,8 @@ export default function Tearsheet (ctx) {
     };
     // A node prop given as a string renders in the fixture body type
     const nodeOf = function (node, key) {
+
+      // Return a text in the body type, or the node as it is
       return Utils.isString(node)
         ? React.createElement(Text, { key: key, style: ctx.typeStyle('body_compact_01') }, node)
         : node;
@@ -86,6 +90,7 @@ export default function Tearsheet (ctx) {
 
     // The actions in draw order: ghost, secondary, primary
     const actions = (Utils.isArray(props.actions) ? props.actions.slice(0) : []).sort(function (a, b) {
+      // Return the order of the two kinds
       return (ORDER[(a && a.kind) || 'primary'] || 4) - (ORDER[(b && b.kind) || 'primary'] || 4);
     });
     const passive = Utils.isEmptyArray(actions);
@@ -93,6 +98,8 @@ export default function Tearsheet (ctx) {
 
     // A close request: `onClose` returning false vetoes it
     const requestClose = function () {
+
+      // Leave when the parent refuses the close
       if (typeof props.onClose === 'function' && props.onClose() === false) {
         return;
       }
@@ -142,10 +149,12 @@ export default function Tearsheet (ctx) {
     const [floors, setFloors] = React.useState({});
     // The action set's floor: the row's, once every action button has measured
     const measuredAll = !Utils.isEmptyArray(actions) && actions.every(function (action, i) {
+      // Return true for an action that has its width
       return Utils.isNumber(floors[i]);
     });
     const rowFloor = measuredAll
       ? actions.reduce(function (sum, action, i) {
+        // Return the sum with this width
         return sum + floors[i];
       }, 0)
       : undefined;
@@ -155,6 +164,7 @@ export default function Tearsheet (ctx) {
     const entered = React.useState(false);
     const reduced = useReducedMotion().state.reducedMotion;
     React.useEffect(function () {
+      // Start the entrance one time after the tearsheet opened
       if (open && !entered[0]) {
         entered[1](true);
       }
@@ -169,17 +179,21 @@ export default function Tearsheet (ctx) {
       name: 'Tearsheet',
       onClose: requestClose,
       render: function () {
+
+        // Draw nothing for a tearsheet too deep in the stack
         return position > STACK_DEPTH ? null : buildScrim();
       },
       trap: true
     });
     const stack = overlay.hosted && Utils.isArray(overlay.layers)
       ? overlay.layers.filter(function (layer) {
+        // Return true for a tearsheet
         return layer.name === 'Tearsheet';
       })
       : [];
     const depth = Math.min(stack.length, STACK_DEPTH);
     const index = overlay.hosted ? stack.findIndex(function (layer) {
+      // Return true for the layer of this tearsheet
       return layer.id === overlay.layerId;
     }) : 0;
     const position = index === -1 ? stack.length : index + 1;
@@ -189,6 +203,8 @@ export default function Tearsheet (ctx) {
     // The header block: label, heading, description, navigation; the
     // close button seats the header end and shortens its end padding
     const headerChildren = [];
+
+    // Add the label
     if (Utils.isString(props.label)) {
       headerChildren.push(React.createElement(Text, {
         dataSet: { part: 'label' },
@@ -197,6 +213,8 @@ export default function Tearsheet (ctx) {
         style: [ctx.typeStyle('label01'), { color: ctx.color('text_secondary'), marginBottom: metrics.labelGap }]
       }, props.label));
     }
+
+    // Add the heading
     if (Utils.isString(props.title)) {
       headerChildren.push(React.createElement(View, {
         dataSet: { part: 'heading' },
@@ -218,6 +236,8 @@ export default function Tearsheet (ctx) {
         style: [ctx.typeStyle('tearsheet_description'), { alignSelf: 'flex-start', color: ctx.color('dialog_heading'), marginTop: metrics.descriptionGap, maxWidth: String((narrow ? 1 : metrics.descriptionMaxRatio) * 100) + '%' }]
       }, props.description));
     }
+
+    // Add the navigation
     if (props.navigation !== undefined && props.navigation !== null) {
       headerChildren.push(React.createElement(View, {
         dataSet: { part: 'navigation' },
@@ -225,6 +245,8 @@ export default function Tearsheet (ctx) {
         style: { marginTop: metrics.navigationGap }
       }, nodeOf(props.navigation, 'navigation')));
     }
+
+    // Build the header with its close button
     const header = React.createElement(View, {
       dataSet: { part: 'header' },
       style: {
@@ -263,8 +285,11 @@ export default function Tearsheet (ctx) {
     // upstream's flex item under its min-content minimum
     // (`ActionSet/_action-set.scss:94-113`): the label wraps above it
     const buttons = actions.map(function (action, i) {
+      // Read the kind and the smallest width of the action
       const ghost = (action && action.kind) === 'ghost';
       const floor = Utils.isNumber(floors[i]) ? floors[i] : undefined;
+
+      // Return the seat with its button
       return React.createElement(View, {
         key: 'action-' + i,
         style: ghost
@@ -280,11 +305,16 @@ export default function Tearsheet (ctx) {
         // (`ActionSet/_action-set.scss:26-29`)
         labelCentered: true,
         onMinContentWidth: function (width) {
+
+          // Keep the smallest width of the button
           setFloors(function (previous) {
+            // Return the same state when the width did not change
             return previous[i] === width ? previous : Object.assign({}, previous, { [i]: width });
           });
         },
         onPress: function () {
+
+          // Tell the action about its press
           if (action && typeof action.onPress === 'function') {
             action.onPress();
           }
@@ -392,11 +422,16 @@ export default function Tearsheet (ctx) {
     // passive tearsheet
     const layerStyle = useViewportLayer();
 
+    // Build the scrim with the container
     function buildScrim () {
+
+      // Return the scrim, which covers the layer
       return React.createElement(Pressable, {
         dataSet: { part: 'scrim' },
         testID: 'tearsheet-scrim',
         onPress: function (event) {
+
+          // Close a passive tearsheet with a press on the scrim
           if (event.target === event.currentTarget && passive) {
             trap.onOutsidePress();
           }
@@ -408,16 +443,20 @@ export default function Tearsheet (ctx) {
       }, container);
     }
 
+    // Draw nothing while it is closed or too deep in the stack
     if (!open || position > STACK_DEPTH) {
       return null;
     }
 
+    // Return the scrim in place without an overlay host
     return overlay.hosted ? null : buildScrim();
 
   }
 
+  // Name the component for the inspector
   TearsheetComponent.displayName = 'Tearsheet';
 
+  // Return the component
   return TearsheetComponent;
 
 }

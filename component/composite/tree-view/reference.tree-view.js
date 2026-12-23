@@ -9,8 +9,13 @@ export default Object.freeze({
   // 160 body, which cuts the labels
   narrow: Object.freeze({ window: 375, width: 160 }),
   mount: function (React, upstream, props) {
+
+    // Build the upstream node of an entry
     const node = function (n, i) {
+
+      // Build the nodes inside this one
       const kids = n.children ? n.children.map(function (c, j) {
+        // Return the upstream node of the child
         return node(c, i + '-' + j);
       }) : undefined;
       // As the probe mount: each node carries its `id` (selection and the
@@ -28,6 +33,7 @@ export default Object.freeze({
       selected: props.defaultSelected || props.selected,
       size: props.size
     }, props.nodes.map(function (n, i) {
+      // Return the upstream node of this entry
       return node(n, i);
     })));
   },

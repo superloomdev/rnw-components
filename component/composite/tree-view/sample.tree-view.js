@@ -13,6 +13,7 @@ const NODES = [
   { children: [{ id: 'four-one', label: 'Node four one' }], expanded: false, id: 'four', label: 'Node four' }
 ];
 const ICON_NODES = NODES.map(function (n) {
+  // Return the node with an icon
   return Object.assign({}, n, { icon: 'document' });
 });
 
