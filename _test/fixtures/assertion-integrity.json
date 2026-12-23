@@ -3018,8 +3018,8 @@
     {
       "id": "content-switcher-roving-disabled",
       "file": "component/composite/tabs/content-switcher.js",
-      "find": "      for (let step = 0; step < items.length && items[target] && items[target].disabled === true; step = step + 1) {\n        target = (target + dir + items.length) % items.length;\n      }\n      if (!(items[target] && items[target].disabled === true)) {\n        select(target);\n      }",
-      "replace": "      select(next);",
+      "find": "      for (let step = 0; step < items.length && items[target] && items[target].disabled === true; step = step + 1) {\n        target = (target + dir + items.length) % items.length;\n      }\n\n      // Select the item only when it is not disabled\n      if (!(items[target] && items[target].disabled === true)) {\n        select(target);\n      }",
+      "replace": "\n      // Select the item only when it is not disabled\n      select(next);",
       "runner": "node",
       "test": "content-switcher.test.js",
       "testName": "arrows, Home and End select, skipping disabled segments",
