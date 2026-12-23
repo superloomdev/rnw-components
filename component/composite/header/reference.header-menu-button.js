@@ -16,9 +16,13 @@ export default Object.freeze({
   // body in a 375 window
   narrow: Object.freeze({ window: 375, width: 320 }),
   mount: function (React, upstream, props) {
+
+    // Draw nothing from the large width, as the upstream styles do
     if (props.isCollapsible !== true && typeof window !== 'undefined' && window.innerWidth >= LG) {
       return null;
     }
+
+    // Return the upstream button with the same state
     return React.createElement(upstream.HeaderMenuButton, { 'aria-label': props.accessibilityLabel, isActive: props.isActive === true, isCollapsible: props.isCollapsible === true });
   },
   target: Object.freeze({ upstream: '.cds--header__menu-toggle', ours: 'header > button, [role="banner"] > button' }),

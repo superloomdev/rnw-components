@@ -29,6 +29,7 @@ HeaderMenuItem factory.
 *********************************************************************/
 export default function HeaderMenuItem (ctx) {
 
+  // Bind the injected React, the host elements and the behaviors
   const React = ctx.React;
   const { Pressable, Text, View } = ctx.ReactNative;
   const { useInteractionState } = ctx.behaviors;
@@ -58,11 +59,15 @@ export default function HeaderMenuItem (ctx) {
     // (`_header.scss:246,264-275,383-416`)
     const phase = state.pressed ? 'active' : state.hovered ? 'hover' : 'enabled';
     let fill;
+
+    // Fill the link by its place and its state
     if (inMenu && current) {
       fill = ctx.color(phase === 'hover' ? 'header_submenu_item_container_selected_hover' : 'header_submenu_item_container_selected');
     } else if (inMenu) {
+      // A link of a menu has the fill of the menu
       fill = phase === 'enabled' ? ctx.color('header_menu_container') : ctx.color(ctx.stateLeaf('header_submenu_item_container', phase));
     } else if (stacked) {
+      // A link of the side navigation has the fill of that list
       fill = phase === 'enabled' ? 'transparent' : ctx.color('side_nav_link_container_hover');
     } else {
       fill = ctx.color(ctx.stateLeaf('header_menu_item_container', phase));
@@ -118,8 +123,10 @@ export default function HeaderMenuItem (ctx) {
 
   }
 
+  // Name the component for the inspector
   HeaderMenuItemComponent.displayName = 'HeaderMenuItem';
 
+  // Return the component
   return HeaderMenuItemComponent;
 
 }

@@ -17,27 +17,43 @@ export default Object.freeze({
   // set draws a 320 body in a 375 window
   narrow: Object.freeze({ window: 375, width: 320 }),
   mount: function (React, upstream, props) {
+
+    // Collect the members of the header
     const children = [];
+
+    // Add the menu button
     if (props.menuButton) {
       children.push(React.createElement(upstream.HeaderMenuButton, { 'aria-label': props.menuButton.label, isCollapsible: props.menuButton.isCollapsible === true, key: 'menuButton' }));
     }
+
+    // Add the name
     if (props.name) {
       children.push(React.createElement(upstream.HeaderName, { href: props.name.href, key: 'name', prefix: props.name.prefix || '' }, props.name.label));
     }
+
+    // Add the navigation
     if (props.navigation) {
       children.push(React.createElement(upstream.HeaderNavigation, { 'aria-label': props.navigation.accessibilityLabel, key: 'navigation' },
         props.navigation.items.map(function (item, index) {
+          // Return the upstream link of this entry
           return React.createElement(upstream.HeaderMenuItem, { href: item.href, isActive: item.isActive === true, key: index }, item.label);
         })));
     }
+
+    // Add the global actions
     if (props.actions) {
       children.push(React.createElement(upstream.HeaderGlobalBar, { key: 'actions' },
         props.actions.map(function (action, index) {
+          // Read the upstream icon of this action
           const Glyph = upstream.icon(action.icon);
+
+          // Return the upstream action, with the last tooltip at the end
           return React.createElement(upstream.HeaderGlobalAction, { 'aria-label': action.label, key: index, tooltipAlignment: index === props.actions.length - 1 ? 'end' : 'center' },
             React.createElement(Glyph, { size: 20 }));
         })));
     }
+
+    // Return the upstream header with its members
     return React.createElement(upstream.Header, { 'aria-label': props.accessibilityLabel }, children);
   },
   parts: Object.freeze({

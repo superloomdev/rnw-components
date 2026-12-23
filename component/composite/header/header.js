@@ -20,6 +20,7 @@ Header factory.
 *********************************************************************/
 export default function Header (ctx) {
 
+  // Bind the injected React, the utilities and the host elements
   const React = ctx.React;
   const Utils = ctx.Utils;
   const { View } = ctx.ReactNative;
@@ -41,6 +42,8 @@ export default function Header (ctx) {
     const menuButton = Utils.isObject(props.menuButton) ? props.menuButton : null;
     const collapsible = menuButton !== null && menuButton.isCollapsible === true;
     const members = [];
+
+    // Add the menu button
     if (menuButton !== null) {
       members.push(React.createElement(ctx.Registry.HeaderMenuButton, {
         accessibilityLabel: menuButton.label,
@@ -50,6 +53,8 @@ export default function Header (ctx) {
         onPress: menuButton.onPress
       }));
     }
+
+    // Add the name
     if (Utils.isObject(props.name)) {
       members.push(React.createElement(ctx.Registry.HeaderName, {
         afterToggle: collapsible,
@@ -59,6 +64,8 @@ export default function Header (ctx) {
         prefix: props.name.prefix
       }, props.name.label));
     }
+
+    // Add the navigation
     if (Utils.isObject(props.navigation)) {
       members.push(React.createElement(ctx.Registry.HeaderNavigation, {
         accessibilityLabel: props.navigation.accessibilityLabel,
@@ -66,9 +73,13 @@ export default function Header (ctx) {
         key: 'navigation'
       }));
     }
+
+    // Add the global actions
     if (Utils.isArray(props.actions)) {
       members.push(React.createElement(ctx.Registry.HeaderGlobalBar, { actions: props.actions, key: 'actions' }));
     }
+
+    // Add the panel
     if (Utils.isObject(props.panel)) {
       members.push(React.createElement(ctx.Registry.HeaderPanel, {
         expanded: props.panel.expanded,
@@ -96,8 +107,10 @@ export default function Header (ctx) {
 
   }
 
+  // Name the component for the inspector
   HeaderComponent.displayName = 'Header';
 
+  // Return the component
   return HeaderComponent;
 
 }

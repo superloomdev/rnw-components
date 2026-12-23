@@ -9,8 +9,11 @@ export default Object.freeze({
   interactions: Object.freeze(['hover', 'focus', 'pressed']),
   body: Object.freeze({ width: 800, height: 240, stage: true }),
   mount: function (React, upstream, props) {
+
+    // Return the upstream menu with its links
     return React.createElement(upstream.HeaderMenu, { 'aria-label': props.menuLinkName, menuLinkName: props.menuLinkName },
       props.items.map(function (item, index) {
+        // Return the upstream link of this entry
         return React.createElement(upstream.HeaderMenuItem, { href: item.href, isActive: item.isActive === true, key: index }, item.label);
       }));
   },

@@ -26,6 +26,7 @@ HeaderMenu factory.
 *********************************************************************/
 export default function HeaderMenu (ctx) {
 
+  // Bind the injected React, the utilities, the host elements and the behaviors
   const React = ctx.React;
   const Utils = ctx.Utils;
   const { Pressable, Text, View } = ctx.ReactNative;
@@ -51,7 +52,11 @@ export default function HeaderMenu (ctx) {
     // Focus that leaves the menu closes it (`HeaderMenu.tsx` `handleOnBlur`);
     // a hosted list is the menu's too, though it mounts in the host
     const onBlur = function (event) {
+
+      // Read where the focus goes
       const next = event === undefined || event === null || event.nativeEvent === undefined ? undefined : event.nativeEvent.relatedTarget;
+
+      // Close when the focus left the title and the list
       if (next === null || next === undefined || !(nodeContains(rootRef.current, next) || nodeContains(listRef.current, next))) {
         setOpen(false);
       }
@@ -61,6 +66,7 @@ export default function HeaderMenu (ctx) {
     // while open so it follows the bar
     const anchored = useAnchoredPosition({ anchor: rootRef, flip: false, offset: 0, placement: 'bottom-start', track: open });
     React.useEffect(function () {
+      // Measure the title when the menu opens
       if (open) {
         anchored.measure();
       }
@@ -68,7 +74,10 @@ export default function HeaderMenu (ctx) {
     const interaction = useInteractionState({
       onBlur: onBlur,
       onPress: function () {
+
+        // Open or close the menu
         setOpen(function (previous) {
+          // Return the opposite of the previous state
           return !previous;
         });
       }
@@ -77,12 +86,14 @@ export default function HeaderMenu (ctx) {
 
     // Escape closes the open menu and gives the title its focus back
     useEscapeKey(function () {
+      // Close the menu and focus its title
       setOpen(false);
       focusNode(titleRef.current);
     }, open);
 
     // A closed menu holding a current link draws its title current
     const descendantCurrent = items.some(function (item) {
+      // Return true for the current link
       return item.isActive === true;
     });
     const current = props.isActive === true || (descendantCurrent && !open);
@@ -107,9 +118,12 @@ export default function HeaderMenu (ctx) {
       accessibilityRole: 'link',
       key: 'title',
       onKeyDown: function (event) {
+
+        // Open or close the menu with the space key
         if (event.key === ' ') {
           event.preventDefault();
           setOpen(function (previous) {
+            // Return the opposite of the previous state
             return !previous;
           });
         }
@@ -149,6 +163,8 @@ export default function HeaderMenu (ctx) {
     // menu: in place it hangs outside the bar's bounds, where a native
     // press never reaches it
     const listOf = function (hosted) {
+
+      // Return the list of links at its place
       return React.createElement(View, {
         'aria-label': Utils.isString(props.accessibilityLabel) ? props.accessibilityLabel : props.menuLinkName,
         key: 'menu',
@@ -162,6 +178,7 @@ export default function HeaderMenu (ctx) {
       }, menuItems);
     };
     const menuItems = items.map(function (item, index) {
+      // Return the link of this entry
       return React.createElement(ctx.Registry.HeaderMenuItem, {
         href: item.href,
         inMenu: true,
@@ -175,13 +192,18 @@ export default function HeaderMenu (ctx) {
       isOpen: open,
       name: 'HeaderMenu',
       onClose: function () {
+
+        // Close the menu
         setOpen(false);
       },
       render: function () {
+
+        // Return the list for the overlay host
         return listOf(true);
       }
     });
 
+    // Return the title, with the list in place without a host
     return React.createElement(View, {
       ref: rootRef,
       role: 'listitem',
@@ -190,8 +212,10 @@ export default function HeaderMenu (ctx) {
 
   }
 
+  // Name the component for the inspector
   HeaderMenuComponent.displayName = 'HeaderMenu';
 
+  // Return the component
   return HeaderMenuComponent;
 
 }

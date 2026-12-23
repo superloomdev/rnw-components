@@ -17,10 +17,15 @@ export default Object.freeze({
   narrow: Object.freeze({ window: 375, width: 320 }),
   narrowOnly: Object.freeze(['list', 'links', 'linkText', 'current', 'divider']),
   mount: function (React, upstream, props) {
+
+    // Build the upstream list with its divider
     const items = React.createElement(upstream.HeaderSideNavItems, { hasDivider: props.hasDivider === true },
       props.items.map(function (item, index) {
+        // Return the upstream link of this entry
         return React.createElement(upstream.HeaderMenuItem, { href: item.href, isActive: item.isActive === true, key: index }, item.label);
       }));
+
+    // Return the list in a side navigation, over the background of the page
     return React.createElement(React.Fragment, null,
       React.createElement('div', { key: 'page', style: { background: upstream.tokens['color.layer_01'], inset: 0, position: 'absolute' } }),
       React.createElement(upstream.SideNav, { expanded: true, isFixedNav: true, key: 'nav', style: { insetBlockStart: 0 } }, items));

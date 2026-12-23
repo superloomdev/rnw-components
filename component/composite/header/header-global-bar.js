@@ -17,6 +17,7 @@ HeaderGlobalBar factory.
 *********************************************************************/
 export default function HeaderGlobalBar (ctx) {
 
+  // Bind the injected React, the utilities and the host elements
   const React = ctx.React;
   const Utils = ctx.Utils;
   const { View } = ctx.ReactNative;
@@ -35,11 +36,14 @@ export default function HeaderGlobalBar (ctx) {
     // as upstream's zero one; it does not shrink below its actions, which
     // in a narrow window overflow the bar's end as upstream's do
     const actions = Utils.isArray(props.actions) ? props.actions : [];
+
+    // Return the actions at the end of the bar
     return React.createElement(View, {
       testID: props.testID,
       style: { alignSelf: 'stretch', flexBasis: 'auto', flexDirection: 'row', flexGrow: 1, flexShrink: 0, justifyContent: 'flex-end' }
     },
     actions.map(function (action, index) {
+      // Return the action of this entry
       return React.createElement(ctx.Registry.HeaderGlobalAction, {
         accessibilityLabel: action.label,
         icon: action.icon,
@@ -53,8 +57,10 @@ export default function HeaderGlobalBar (ctx) {
 
   }
 
+  // Name the component for the inspector
   HeaderGlobalBarComponent.displayName = 'HeaderGlobalBar';
 
+  // Return the component
   return HeaderGlobalBarComponent;
 
 }

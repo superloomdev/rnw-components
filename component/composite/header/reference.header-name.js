@@ -12,6 +12,8 @@ export default Object.freeze({
   // body in a 375 window
   narrow: Object.freeze({ window: 375, width: 320 }),
   mount: function (React, upstream, props) {
+
+    // Return the upstream name with its prefix
     return React.createElement(upstream.HeaderName, { href: props.href, prefix: props.prefix || '' }, props.children);
   },
   target: Object.freeze({ upstream: 'a.cds--header__name', ours: 'header > a, [role="banner"] > a' }),

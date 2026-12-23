@@ -19,6 +19,7 @@ HeaderSideNavItems factory.
 *********************************************************************/
 export default function HeaderSideNavItems (ctx) {
 
+  // Bind the injected React, the utilities, the host elements and the behaviors
   const React = ctx.React;
   const Utils = ctx.Utils;
   const { View } = ctx.ReactNative;
@@ -36,18 +37,24 @@ export default function HeaderSideNavItems (ctx) {
 
     // From lg the list is not drawn; an unknown window is wide
     const viewport = useViewportSize();
+
+    // Draw nothing from the large width
     if (!(viewport.width > 0 && viewport.width < ctx.metric('HeaderSideNavItems', 'bpLg'))) {
       return null;
     }
+
+    // Read the links and the inset of the divider
     const items = Utils.isArray(props.items) ? props.items : [];
     const inset = ctx.metric('HeaderSideNavItems', 'inset');
 
+    // Return the list with its divider
     return React.createElement(View, {
       role: 'list',
       testID: props.testID,
       style: { marginBottom: ctx.metric('HeaderSideNavItems', 'space'), position: 'relative' }
     },
     items.map(function (item, index) {
+      // Return the link of this entry
       return React.createElement(ctx.Registry.HeaderMenuItem, { href: item.href, isActive: item.isActive, key: index, onPress: item.onPress, stacked: true }, item.label);
     }),
     props.children,
@@ -59,8 +66,10 @@ export default function HeaderSideNavItems (ctx) {
 
   }
 
+  // Name the component for the inspector
   HeaderSideNavItemsComponent.displayName = 'HeaderSideNavItems';
 
+  // Return the component
   return HeaderSideNavItemsComponent;
 
 }

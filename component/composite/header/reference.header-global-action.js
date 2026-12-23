@@ -8,7 +8,11 @@ export default Object.freeze({
   interactions: Object.freeze(['hover', 'focus', 'pressed']),
   body: Object.freeze({ width: 800, height: 120, stage: true }),
   mount: function (React, upstream, props) {
+
+    // Read the upstream icon
     const Glyph = upstream.icon(props.icon);
+
+    // Return the upstream action with its icon
     return React.createElement(upstream.HeaderGlobalAction, { 'aria-label': props.accessibilityLabel, isActive: props.isActive === true, tooltipAlignment: props.tooltipAlignment },
       React.createElement(Glyph, { size: 20 }));
   },

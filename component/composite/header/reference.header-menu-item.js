@@ -8,6 +8,8 @@ export default Object.freeze({
   interactions: Object.freeze(['hover', 'focus', 'pressed']),
   body: Object.freeze({ width: 800, height: 120, stage: true }),
   mount: function (React, upstream, props) {
+
+    // Return the upstream link with the same state
     return React.createElement(upstream.HeaderMenuItem, { href: props.href, isActive: props.isActive === true }, props.children);
   },
   target: Object.freeze({ upstream: 'a.cds--header__menu-item', ours: 'nav [role="link"], nav a' }),

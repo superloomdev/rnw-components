@@ -19,6 +19,7 @@ HeaderNavigation factory.
 *********************************************************************/
 export default function HeaderNavigation (ctx) {
 
+  // Bind the injected React, the utilities, the host elements and the behaviors
   const React = ctx.React;
   const Utils = ctx.Utils;
   const { View } = ctx.ReactNative;
@@ -36,9 +37,13 @@ export default function HeaderNavigation (ctx) {
 
     // Below lg the menu bar is not drawn; an unknown window is wide
     const viewport = useViewportSize();
+
+    // Draw nothing below the large width
     if (viewport.width > 0 && viewport.width < ctx.metric('HeaderNavigation', 'bpLg')) {
       return null;
     }
+
+    // Read the links and the height of the divider
     const items = Utils.isArray(props.items) ? props.items : [];
     const dividerHeight = ctx.metric('HeaderNavigation', 'dividerHeight');
 
@@ -65,6 +70,7 @@ export default function HeaderNavigation (ctx) {
     }),
     React.createElement(View, { key: 'list', role: 'list', style: { flexDirection: 'row', flexGrow: 1 } },
       items.map(function (item, index) {
+        // Return a menu for an entry with its own links, or a link
         return Utils.isArray(item.items)
           ? React.createElement(ctx.Registry.HeaderMenu, { isActive: item.isActive, items: item.items, key: index, menuLinkName: item.label })
           : React.createElement(ctx.Registry.HeaderMenuItem, { href: item.href, isActive: item.isActive, key: index, onPress: item.onPress }, item.label);
@@ -73,8 +79,10 @@ export default function HeaderNavigation (ctx) {
 
   }
 
+  // Name the component for the inspector
   HeaderNavigationComponent.displayName = 'HeaderNavigation';
 
+  // Return the component
   return HeaderNavigationComponent;
 
 }

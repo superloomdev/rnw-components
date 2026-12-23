@@ -13,8 +13,12 @@ export default Object.freeze({
   // body in a 375 window
   narrow: Object.freeze({ window: 375, width: 320 }),
   mount: function (React, upstream, props) {
+
+    // Build the header that the upstream container renders
     const header = props.header;
     const Shell = function (shellProps) {
+
+      // Return the header with its menu button and its name
       return React.createElement(upstream.Header, { 'aria-label': header.accessibilityLabel },
         React.createElement(upstream.HeaderMenuButton, {
           'aria-label': header.menuButton.label,
@@ -24,6 +28,8 @@ export default Object.freeze({
         }),
         React.createElement(upstream.HeaderName, { href: header.name.href, prefix: header.name.prefix }, header.name.label));
     };
+
+    // Return the upstream container with the same state
     return React.createElement(upstream.HeaderContainer, { isSideNavExpanded: props.isSideNavExpanded === true, render: Shell });
   },
   parts: Object.freeze({

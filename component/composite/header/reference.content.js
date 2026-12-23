@@ -8,6 +8,8 @@ export default Object.freeze({
   interactions: Object.freeze([]),
   body: Object.freeze({ width: 400 }),
   mount: function (React, upstream, props) {
+
+    // Return the upstream content with the same children
     return React.createElement(upstream.Content, null, props.children);
   },
   parts: Object.freeze({

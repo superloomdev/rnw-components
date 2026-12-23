@@ -21,6 +21,7 @@ HeaderName factory.
 *********************************************************************/
 export default function HeaderName (ctx) {
 
+  // Bind the injected React, the utilities, the host elements and the behaviors
   const React = ctx.React;
   const Utils = ctx.Utils;
   const { Pressable, Text } = ctx.ReactNative;
@@ -70,8 +71,10 @@ export default function HeaderName (ctx) {
 
   }
 
+  // Name the component for the inspector
   HeaderNameComponent.displayName = 'HeaderName';
 
+  // Return the component
   return HeaderNameComponent;
 
 }

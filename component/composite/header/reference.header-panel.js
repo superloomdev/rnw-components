@@ -9,6 +9,8 @@ export default Object.freeze({
   body: Object.freeze({ width: 800, height: 320, stage: true }),
   oursHosted: true,
   mount: function (React, upstream, props) {
+
+    // Return the upstream panel with the same state
     return React.createElement(upstream.HeaderPanel, { expanded: props.expanded === true }, props.children);
   },
   parts: Object.freeze({

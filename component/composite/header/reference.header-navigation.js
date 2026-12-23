@@ -9,14 +9,20 @@ export default Object.freeze({
   interactions: Object.freeze([]),
   body: Object.freeze({ width: 800, height: 240, stage: true }),
   mount: function (React, upstream, props) {
+
+    // Return the upstream navigation with its links
     return React.createElement(upstream.HeaderNavigation, { 'aria-label': props.accessibilityLabel },
       props.items.map(function (item, index) {
+        // Return a menu for an entry with its own links
         if (Array.isArray(item.items)) {
           return React.createElement(upstream.HeaderMenu, { 'aria-label': item.label, key: index, menuLinkName: item.label },
             item.items.map(function (entry, entryIndex) {
+              // Return the upstream link inside the menu
               return React.createElement(upstream.HeaderMenuItem, { href: entry.href, key: entryIndex }, entry.label);
             }));
         }
+
+        // Return the upstream link of this entry
         return React.createElement(upstream.HeaderMenuItem, { href: item.href, isActive: item.isActive === true, key: index }, item.label);
       }));
   },

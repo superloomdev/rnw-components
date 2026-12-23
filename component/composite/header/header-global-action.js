@@ -25,6 +25,7 @@ HeaderGlobalAction factory.
 *********************************************************************/
 export default function HeaderGlobalAction (ctx) {
 
+  // Bind the injected React, the host elements and the behaviors
   const React = ctx.React;
   const { Pressable } = ctx.ReactNative;
   const { useInteractionState } = ctx.behaviors;
@@ -39,6 +40,7 @@ export default function HeaderGlobalAction (ctx) {
   *********************************************************************/
   function HeaderGlobalActionComponent (props) {
 
+    // Track the interaction and read the colors of the state
     const interaction = useInteractionState({ onPress: props.onPress });
     const state = interaction.state;
     const active = props.isActive === true;
@@ -80,8 +82,10 @@ export default function HeaderGlobalAction (ctx) {
 
   }
 
+  // Name the component for the inspector
   HeaderGlobalActionComponent.displayName = 'HeaderGlobalAction';
 
+  // Return the component
   return HeaderGlobalActionComponent;
 
 }

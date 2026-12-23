@@ -20,6 +20,7 @@ HeaderPanel factory.
 *********************************************************************/
 export default function HeaderPanel (ctx) {
 
+  // Bind the injected React, the utilities, the host elements and the behaviors
   const React = ctx.React;
   const Utils = ctx.Utils;
   const { Text, View } = ctx.ReactNative;
@@ -35,8 +36,11 @@ export default function HeaderPanel (ctx) {
   *********************************************************************/
   function HeaderPanelComponent (props) {
 
+    // Read the state and close the panel with Escape
     const expanded = props.expanded === true;
     const requestClose = function () {
+
+      // Ask the parent to close the panel
       if (Utils.isFunction(props.onHeaderPanelFocus)) {
         props.onHeaderPanelFocus();
       }
@@ -78,19 +82,26 @@ export default function HeaderPanel (ctx) {
       name: 'HeaderPanel',
       onClose: requestClose,
       render: function () {
+
+        // Return the panel for the overlay host
         return layer;
       }
     });
 
+    // Draw nothing while the panel is closed
     if (!expanded) {
       return null;
     }
+
+    // Draw nothing here while the overlay host draws it
     return overlay.hosted ? null : layer;
 
   }
 
+  // Name the component for the inspector
   HeaderPanelComponent.displayName = 'HeaderPanel';
 
+  // Return the component
   return HeaderPanelComponent;
 
 }

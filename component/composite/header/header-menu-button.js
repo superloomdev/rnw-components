@@ -21,6 +21,7 @@ HeaderMenuButton factory.
 *********************************************************************/
 export default function HeaderMenuButton (ctx) {
 
+  // Bind the injected React, the host elements and the behaviors
   const React = ctx.React;
   const { Pressable } = ctx.ReactNative;
   const { useInteractionState, useViewportSize } = ctx.behaviors;
@@ -37,6 +38,7 @@ export default function HeaderMenuButton (ctx) {
   *********************************************************************/
   function isShown (width, collapsible) {
 
+    // Return true below the large width, or when it always collapses
     return collapsible === true || (width > 0 && width < ctx.metric('HeaderMenuButton', 'bpLg'));
 
   }
@@ -51,11 +53,16 @@ export default function HeaderMenuButton (ctx) {
   *********************************************************************/
   function HeaderMenuButtonComponent (props) {
 
+    // Track the interaction and the window
     const interaction = useInteractionState({ onPress: props.onPress });
     const viewport = useViewportSize();
+
+    // Draw nothing where the side navigation is fixed
     if (!isShown(viewport.width, props.isCollapsible)) {
       return null;
     }
+
+    // Read the colors of the state
     const state = interaction.state;
     const active = props.isActive === true;
     const rule = ctx.color('header_border');
@@ -89,9 +96,11 @@ export default function HeaderMenuButton (ctx) {
 
   }
 
+  // Name the component for the inspector
   HeaderMenuButtonComponent.displayName = 'HeaderMenuButton';
   HeaderMenuButtonComponent.isShown = isShown;
 
+  // Return the component
   return HeaderMenuButtonComponent;
 
 }
