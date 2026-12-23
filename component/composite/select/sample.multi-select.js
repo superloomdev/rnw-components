@@ -7,6 +7,7 @@ const ITEMS = Object.freeze([
   Object.freeze({ value: 'delta', label: 'Delta', disabled: true })
 ]);
 const LONG_ITEMS = Object.freeze(Array.from({ length: 12 }, function (_, index) {
+  // Return the numbered option
   return Object.freeze({ value: 'item-' + (index + 1), label: 'Item ' + (index + 1) });
 }));
 export default Object.freeze([

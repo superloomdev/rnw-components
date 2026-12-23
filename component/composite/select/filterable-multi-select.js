@@ -18,6 +18,7 @@ FilterableMultiSelect factory.
 *********************************************************************/
 export default function FilterableMultiSelect (ctx) {
 
+  // Return the shared list box with its text filter
   return createMultiSelectComponent('FilterableMultiSelect', true, 'filterable-multi-select')(ctx);
 
 }

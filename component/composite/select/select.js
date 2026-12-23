@@ -18,6 +18,7 @@ Select factory.
 *********************************************************************/
 export default function Select (ctx) {
 
+  // Bind the injected React, the utilities, the host elements and the behaviors
   const React = ctx.React;
   const Utils = ctx.Utils;
   const { Pressable, Text, View } = ctx.ReactNative;
@@ -52,8 +53,10 @@ export default function Select (ctx) {
     // `disabled` disables every option in it
     const flatItems = [];
     items.forEach(function (entry) {
+      // Add the options of a group, or a single option
       if (Utils.isObject(entry) && Utils.isArray(entry.items)) {
         entry.items.forEach(function (item) {
+          // Disable an option of a disabled group
           flatItems.push(entry.disabled === true ? Object.assign({}, item, { disabled: true }) : item);
         });
       } else {
@@ -131,6 +134,7 @@ export default function Select (ctx) {
       track: state.open === true
     });
     React.useEffect(function () {
+      // Measure the frame when the list opens
       if (state.open === true) {
         anchored.measure();
       }
@@ -142,9 +146,13 @@ export default function Select (ctx) {
       isOpen: state.open === true,
       name: 'Select',
       onClose: function () {
+
+        // Close the list
         select.setOpen(false);
       },
       render: function () {
+
+        // Return the list for the overlay host
         return listElement;
       }
     });
@@ -156,10 +164,14 @@ export default function Select (ctx) {
     const optionRows = [];
     let flatIndex = 0;
     items.forEach(function (entry) {
+      // Draw a group with its options, or a single option
       if (Utils.isObject(entry) && Utils.isArray(entry.items)) {
         const groupOptions = entry.items.map(function (item, subIndex) {
+          // Take the next index of the flat list
           const index = flatIndex;
           flatIndex += 1;
+
+          // Return the option of this entry
           return React.createElement(ctx.Registry.SelectItem, {
             key: item.value,
             label: item.label,
@@ -178,6 +190,7 @@ export default function Select (ctx) {
           options: groupOptions
         }));
       } else {
+        // Take the next index of the flat list
         const index = flatIndex;
         flatIndex += 1;
         optionRows.push(React.createElement(ctx.Registry.SelectItem, {
@@ -219,6 +232,8 @@ export default function Select (ctx) {
     // widest option, so the frame does not change width with the selection;
     // the sizer takes no height and is hidden from assistive technology
     let bodyStyle = presentation.value;
+
+    // Center the line of a compact value in the frame
     if (compact === true) {
       // The compact value is one content-height line vertically centered in
       // the frame's content box: the padding is what the frame's actual
@@ -235,6 +250,8 @@ export default function Select (ctx) {
         paddingTop: (contentHeight - bodyStyle.fontSize) / 2
       });
     }
+
+    // Build the hidden lines that hold the width of the frame
     const placeholder = Utils.isString(props.placeholder) ? props.placeholder : '';
     const sizer = React.createElement(View, {
       'aria-hidden': true,
@@ -246,8 +263,10 @@ export default function Select (ctx) {
       style: { alignSelf: 'flex-start', height: 0, overflow: 'hidden', position: 'absolute' }
     },
     [placeholder].concat(flatItems.map(function (item) {
+      // Return the label of the option
       return item.label;
     })).map(function (text, index) {
+      // Return one hidden line for each text
       return React.createElement(Text, { key: index, numberOfLines: 1, style: bodyStyle }, text);
     }));
 
@@ -272,15 +291,21 @@ export default function Select (ctx) {
     }, ctx.focusRing('field', { focused: state.focused || state.open })] : presentation.frame },
     React.createElement(Pressable, Object.assign({}, select.triggerProps, getA11yState({ invalid: invalid ? true : undefined }), {
       onHoverIn: inline === true ? function (e) {
+        // Pass the hover to the trigger behavior
         if (typeof select.triggerProps.onHoverIn === 'function') {
           select.triggerProps.onHoverIn(e);
         }
+
+        // Keep that the pointer is over the trigger
         setInlineHovered(true);
       } : select.triggerProps.onHoverIn,
       onHoverOut: inline === true ? function (e) {
+        // Pass the end of the hover to the trigger behavior
         if (typeof select.triggerProps.onHoverOut === 'function') {
           select.triggerProps.onHoverOut(e);
         }
+
+        // Keep that the pointer left the trigger
         setInlineHovered(false);
       } : select.triggerProps.onHoverOut,
       accessibilityLabel: props.accessibilityLabel,
@@ -312,8 +337,10 @@ export default function Select (ctx) {
 
   }
 
+  // Name the component for the inspector
   SelectComponent.displayName = 'Select';
 
+  // Return the component
   return SelectComponent;
 
 }

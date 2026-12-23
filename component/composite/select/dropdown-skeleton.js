@@ -22,6 +22,7 @@ DropdownSkeleton factory.
 *********************************************************************/
 export default function DropdownSkeleton (ctx) {
 
+  // Bind the shared parts of a field skeleton
   const { renderFieldSkeleton } = createFieldSkeletonParts(ctx);
 
 
@@ -34,6 +35,7 @@ export default function DropdownSkeleton (ctx) {
   *********************************************************************/
   function DropdownSkeletonComponent (props) {
 
+    // Return the skeleton at the height of the field
     return renderFieldSkeleton('DropdownSkeleton', {
       heightKey: 'height',
       hideLabel: props.hideLabel,
@@ -43,8 +45,10 @@ export default function DropdownSkeleton (ctx) {
 
   }
 
+  // Name the component for the inspector
   DropdownSkeletonComponent.displayName = 'DropdownSkeleton';
 
+  // Return the component
   return DropdownSkeletonComponent;
 
 }

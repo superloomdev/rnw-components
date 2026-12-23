@@ -4,6 +4,8 @@ export default Object.freeze({
   kind: 'render-web',
   body: Object.freeze({ width: 320 }),
   mount: function (React, upstream, props) {
+
+    // Return the upstream skeleton with the same label flag
     return React.createElement(upstream.DropdownSkeleton, { hideLabel: props.hideLabel === true });
   },
   parts: Object.freeze({

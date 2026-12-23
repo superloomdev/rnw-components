@@ -9,16 +9,23 @@ let counter = 0;
 export default Object.freeze({
   kind: 'render-web',
   mount: function (React, upstream, props) {
+
+    // Give each mount its own id
     counter = counter + 1;
+
+    // Return the upstream combo box with the selected item
     return React.createElement(upstream.ComboBox, {
       id: 'reference-combo-box-' + counter,
       titleText: typeof props.label === 'string' ? props.label : props.accessibilityLabel,
       items: Array.isArray(props.items) ? props.items : [],
       itemToString: function (item) {
+
+        // Return the label of the item
         return item ? item.label : '';
       },
       initialSelectedItem: props.value === undefined ? undefined
         : (Array.isArray(props.items) ? props.items : []).find(function (item) {
+          // Return true for the selected item
           return item.value === props.value;
         }),
       placeholder: props.placeholder,

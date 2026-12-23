@@ -21,6 +21,7 @@ MultiSelect factory.
 *********************************************************************/
 export default function MultiSelect (ctx) {
 
+  // Return the shared list box without a text filter
   return createMultiSelectComponent('MultiSelect', false, 'multi-select')(ctx);
 
 }

@@ -20,6 +20,7 @@ Dropdown factory.
 *********************************************************************/
 export default function Dropdown (ctx) {
 
+  // Bind the injected React, the utilities, the host elements and the behaviors
   const React = ctx.React;
   const Utils = ctx.Utils;
   const { Pressable, Text, View } = ctx.ReactNative;
@@ -128,6 +129,7 @@ export default function Dropdown (ctx) {
       track: state.open === true
     });
     React.useEffect(function () {
+      // Measure the frame when the list opens
       if (state.open === true) {
         anchored.measure();
       }
@@ -139,9 +141,13 @@ export default function Dropdown (ctx) {
       isOpen: state.open === true,
       name: 'Dropdown',
       onClose: function () {
+
+        // Close the list
         select.setOpen(false);
       },
       render: function () {
+
+        // Return the list for the overlay host
         return listElement;
       }
     });
@@ -167,9 +173,12 @@ export default function Dropdown (ctx) {
         overflowY: 'auto'
       }]
     }), items.map(function (item, index) {
+      // Read the state of the option
       const itemDisabled = item.disabled === true;
       const selectedItem = index === state.selectedIndex;
       const itemState = function (interaction) {
+
+        // Return the cell state of the option
         return {
           disabled: itemDisabled,
           highlighted: index === state.highlightedIndex,
@@ -182,8 +191,12 @@ export default function Dropdown (ctx) {
       // highlighted or selected row, as the reference's rules suppress it there
       const divider = index !== 0 && index !== state.selectedIndex && index - 1 !== state.selectedIndex &&
         index !== state.highlightedIndex && index - 1 !== state.highlightedIndex;
+
+      // Return the row of the option
       return React.createElement(Pressable, Object.assign({ key: item.value }, select.getOptionProps(index), {
         style: function (interaction) {
+
+          // Return the style of the row in its state
           return list.item(itemState(interaction));
         }
       }),
@@ -210,8 +223,10 @@ export default function Dropdown (ctx) {
     const placeholder = Utils.isString(props.placeholder) ? props.placeholder : '';
     const sizer = React.createElement(View, { 'aria-hidden': true, style: { height: 0, overflow: 'hidden' } },
       [placeholder].concat(items.map(function (item) {
+        // Return the label of the option
         return item.label;
       })).map(function (text, index) {
+        // Return one hidden line for each text
         return React.createElement(Text, { key: index, numberOfLines: 1, style: bodyStyle }, text);
       }));
 
@@ -251,8 +266,10 @@ export default function Dropdown (ctx) {
 
   }
 
+  // Name the component for the inspector
   DropdownComponent.displayName = 'Dropdown';
 
+  // Return the component
   return DropdownComponent;
 
 }

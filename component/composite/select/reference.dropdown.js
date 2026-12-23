@@ -16,13 +16,19 @@ export default Object.freeze({
   kind: 'render-web',
   interactions: Object.freeze(['hover', 'focus', 'pressed', 'open']),
   mount: function (React, upstream, props) {
+
+    // Give each mount its own id and build the upstream options
     counter = counter + 1;
     const options = (Array.isArray(props.items) ? props.items : []).map(function (item) {
+      // Return the upstream option of this entry
       return { id: item.value, text: item.label, disabled: item.disabled === true };
     });
     const selected = props.value === undefined ? null : options.find(function (item) {
+      // Return true for the selected option
       return item.id === props.value;
     }) || null;
+
+    // Return the upstream dropdown with the selected option
     return React.createElement(upstream.Dropdown, {
       id: 'reference-dropdown-' + counter,
       titleText: typeof props.label === 'string' ? props.label : props.accessibilityLabel,
@@ -30,10 +36,14 @@ export default Object.freeze({
       label: props.placeholder || '',
       items: options,
       itemToString: function (item) {
+
+        // Return the label of the option
         return item === null || item === undefined ? '' : item.text;
       },
       selectedItem: selected,
       onChange: function () {
+
+        // Keep the state as it is
         return undefined;
       },
       size: props.size || 'md',

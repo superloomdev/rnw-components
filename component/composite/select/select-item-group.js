@@ -15,6 +15,7 @@ SelectItemGroup factory.
 *********************************************************************/
 export default function SelectItemGroup (ctx) {
 
+  // Bind the injected React, the utilities, the host elements and the behaviors
   const React = ctx.React;
   const Utils = ctx.Utils;
   const { View } = ctx.ReactNative;
@@ -30,6 +31,7 @@ export default function SelectItemGroup (ctx) {
   *********************************************************************/
   function SelectItemGroupComponent (props) {
 
+    // Build the header with the id that names the group
     const headerId = useA11yId('select-item-group');
     const disabled = props.disabled === true;
     const header = React.createElement(View, {
@@ -52,6 +54,7 @@ export default function SelectItemGroup (ctx) {
     // group renders its own items as SelectItems
     const options = Utils.isArray(props.options) ? props.options
       : (Utils.isArray(props.items) ? props.items : []).map(function (item, index) {
+        // Return the option of this entry
         return React.createElement(ctx.Registry.SelectItem, {
           key: item.value,
           label: item.label,
@@ -61,6 +64,7 @@ export default function SelectItemGroup (ctx) {
         });
       });
 
+    // Return the group with its header and its options
     return React.createElement(View, Object.assign({
       role: 'group',
       testID: props.testID
@@ -68,8 +72,10 @@ export default function SelectItemGroup (ctx) {
 
   }
 
+  // Name the component for the inspector
   SelectItemGroupComponent.displayName = 'SelectItemGroup';
 
+  // Return the component
   return SelectItemGroupComponent;
 
 }

@@ -5,6 +5,8 @@
 export default Object.freeze({
   kind: 'render-web',
   mount: function () {
+
+    // Draw nothing: the group has no upstream element of its own
     return null;
   },
   body: Object.freeze({ width: 320 }),

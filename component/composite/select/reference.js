@@ -10,26 +10,36 @@ let counter = 0;
 export default Object.freeze({
   kind: 'render-web',
   mount: function (React, upstream, props) {
+
+    // Give each mount its own id and build the upstream options
     counter = counter + 1;
     const options = (Array.isArray(props.items) ? props.items : []).map(function (item) {
+      // Return the upstream group with its options
       if (item !== null && typeof item === 'object' && Array.isArray(item.items)) {
         return React.createElement(upstream.SelectItemGroup, {
           key: item.label,
           label: item.label,
           disabled: item.disabled === true ? true : undefined
         }, item.items.map(function (sub) {
+          // Return the upstream option inside the group
           return React.createElement(upstream.SelectItem, { key: sub.value, value: sub.value, text: sub.label });
         }));
       }
+
+      // Return the upstream option of this entry
       return React.createElement(upstream.SelectItem, { key: item.value, value: item.value, text: item.label });
     });
     const placeholder = React.createElement(upstream.SelectItem, { key: '', value: '', text: props.placeholder || '' });
+
+    // Return the upstream select with the selected value
     return React.createElement(upstream.Select, {
       id: 'reference-select-' + counter,
       labelText: typeof props.label === 'string' ? props.label : props.accessibilityLabel,
       hideLabel: typeof props.label !== 'string',
       value: props.value || '',
       onChange: function () {
+
+        // Keep the state as it is
         return undefined;
       },
       size: props.size || 'md',

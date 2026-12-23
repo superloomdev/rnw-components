@@ -15,6 +15,7 @@ SelectItem factory.
 *********************************************************************/
 export default function SelectItem (ctx) {
 
+  // Bind the injected React, the host elements and the behaviors
   const React = ctx.React;
   const { Pressable, Text, View } = ctx.ReactNative;
   const { getA11yState } = ctx.behaviors;
@@ -39,6 +40,8 @@ export default function SelectItem (ctx) {
       level: ctx.metric('Select', 'listLevel')
     });
     const itemState = function (interaction) {
+
+      // Return the cell state of the option
       return {
         disabled: props.disabled === true,
         highlighted: props.highlighted === true,
@@ -50,6 +53,8 @@ export default function SelectItem (ctx) {
     // Composed inside Select the option props carry the role and the state;
     // standalone the row answers them from its own props through the a11y seam
     const a11y = getA11yState({ disabled: props.disabled === true, selected: props.selected === true });
+
+    // Return the row of the option
     return React.createElement(Pressable, Object.assign({
       role: 'option',
       'aria-disabled': a11y['aria-disabled'],
@@ -58,6 +63,8 @@ export default function SelectItem (ctx) {
       testID: props.testID
     }, props.optionProps, {
       style: function (interaction) {
+
+        // Return the style of the row in its state
         return list.item(itemState(interaction));
       }
     }),
@@ -69,8 +76,10 @@ export default function SelectItem (ctx) {
 
   }
 
+  // Name the component for the inspector
   SelectItemComponent.displayName = 'SelectItem';
 
+  // Return the component
   return SelectItemComponent;
 
 }

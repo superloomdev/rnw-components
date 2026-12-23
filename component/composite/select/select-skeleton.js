@@ -20,6 +20,7 @@ SelectSkeleton factory.
 *********************************************************************/
 export default function SelectSkeleton (ctx) {
 
+  // Bind the shared parts of a field skeleton
   const { renderFieldSkeleton } = createFieldSkeletonParts(ctx);
 
 
@@ -32,6 +33,7 @@ export default function SelectSkeleton (ctx) {
   *********************************************************************/
   function SelectSkeletonComponent (props) {
 
+    // Return the skeleton at the height of the field
     return renderFieldSkeleton('SelectSkeleton', {
       heightKey: 'height',
       hideLabel: props.hideLabel,
@@ -41,8 +43,10 @@ export default function SelectSkeleton (ctx) {
 
   }
 
+  // Name the component for the inspector
   SelectSkeletonComponent.displayName = 'SelectSkeleton';
 
+  // Return the component
   return SelectSkeletonComponent;
 
 }

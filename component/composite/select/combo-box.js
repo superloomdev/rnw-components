@@ -18,6 +18,7 @@ ComboBox factory.
 *********************************************************************/
 export default function ComboBox (ctx) {
 
+  // Bind the injected React, the utilities, the host elements and the behaviors
   const React = ctx.React;
   const Utils = ctx.Utils;
   const { Pressable, Text, View } = ctx.ReactNative;
@@ -106,6 +107,7 @@ export default function ComboBox (ctx) {
       track: state.open === true
     });
     React.useEffect(function () {
+      // Measure the frame when the list opens
       if (state.open === true) {
         anchored.measure();
       }
@@ -117,9 +119,13 @@ export default function ComboBox (ctx) {
       isOpen: state.open === true,
       name: 'ComboBox',
       onClose: function () {
+
+        // Close the list
         combo.setOpen(false);
       },
       render: function () {
+
+        // Return the list for the overlay host
         return listElement;
       }
     });
@@ -145,9 +151,12 @@ export default function ComboBox (ctx) {
         overflowY: 'auto'
       }]
     }), items.map(function (item, index) {
+      // Read the state of the option
       const itemDisabled = item.disabled === true;
       const selectedItem = index === state.selectedIndex;
       const itemState = function (interaction) {
+
+        // Return the cell state of the option
         return {
           disabled: itemDisabled,
           highlighted: index === state.highlightedIndex,
@@ -162,8 +171,12 @@ export default function ComboBox (ctx) {
       // highlighted or selected row, as the reference's rules suppress it there
       const divider = index !== 0 && index !== state.selectedIndex && index - 1 !== state.selectedIndex &&
         index !== state.highlightedIndex && index - 1 !== state.highlightedIndex;
+
+      // Return the row of the option
       return React.createElement(Pressable, Object.assign({ key: item.value }, combo.getOptionProps(index), {
         style: function (interaction) {
+
+          // Return the style of the row in its state
           return list.item(itemState(interaction));
         }
       }),
@@ -213,13 +226,21 @@ export default function ComboBox (ctx) {
       onClick: combo.inputProps.onPress,
       onKeyPress: combo.inputProps.onKeyDown,
       onMouseDown: function (event) {
+
+        // Keep that the press started
         setPressing(true);
+
+        // Pass the event to the input behavior
         if (typeof combo.inputProps.onMouseDown === 'function') {
           combo.inputProps.onMouseDown(event);
         }
       },
       onMouseUp: function (event) {
+
+        // Keep that the press ended
         setPressing(false);
+
+        // Pass the event to the input behavior
         if (typeof combo.inputProps.onMouseUp === 'function') {
           combo.inputProps.onMouseUp(event);
         }
@@ -227,13 +248,21 @@ export default function ComboBox (ctx) {
       // React Native's TextInput fires these on the native halves; the web
       // build ignores them, where the DOM events above carry the press
       onPressIn: function (event) {
+
+        // Keep that the press started
         setPressing(true);
+
+        // Pass the event to the input behavior
         if (typeof combo.inputProps.onPressIn === 'function') {
           combo.inputProps.onPressIn(event);
         }
       },
       onPressOut: function (event) {
+
+        // Keep that the press ended
         setPressing(false);
+
+        // Pass the event to the input behavior
         if (typeof combo.inputProps.onPressOut === 'function') {
           combo.inputProps.onPressOut(event);
         }
@@ -272,6 +301,8 @@ export default function ComboBox (ctx) {
     },
     React.createElement(Pressable, Object.assign({}, combo.clearProps, {
       style: function (s) {
+
+        // Return the style of the clear button with its focus ring
         return [ctx.pressTarget({ height: clearSize, width: clearSize }), { outlineStyle: 'none' }, ctx.focusRing('field', { focused: s.focused === true })];
       }
     }),
@@ -332,8 +363,10 @@ export default function ComboBox (ctx) {
 
   }
 
+  // Name the component for the inspector
   ComboBoxComponent.displayName = 'ComboBox';
 
+  // Return the component
   return ComboBoxComponent;
 
 }

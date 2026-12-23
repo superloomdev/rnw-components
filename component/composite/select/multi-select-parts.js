@@ -24,8 +24,10 @@ once inside the owner, never during render.
 *********************************************************************/
 export default function createMultiSelectComponent (owner, filterable, prefix) {
 
+  // Return the factory of one list box
   return function buildComponent (ctx) {
 
+    // Bind the injected React, the utilities, the host elements and the behaviors
     const React = ctx.React;
     const Utils = ctx.Utils;
     const { Pressable, ScrollView, Text, View } = ctx.ReactNative;
@@ -68,6 +70,7 @@ export default function createMultiSelectComponent (owner, filterable, prefix) {
       // host's polite message empty, so the element never double-announces
       const announcement = state.announcement;
       React.useEffect(function () {
+        // Announce a new message politely
         if (Utils.isString(announcement) && !Utils.isEmptyString(announcement)) {
           liveRegion.announce(announcement, 'polite');
         }
@@ -305,6 +308,7 @@ export default function createMultiSelectComponent (owner, filterable, prefix) {
         track: open
       });
       React.useEffect(function () {
+        // Measure the frame when the list opens
         if (open) {
           anchored.measure();
         }
@@ -316,9 +320,13 @@ export default function createMultiSelectComponent (owner, filterable, prefix) {
         isOpen: open,
         name: owner,
         onClose: function () {
+
+          // Close the list
           multi.setOpen(false);
         },
         render: function () {
+
+          // Return the list for the overlay host
           return listElement;
         }
       });
@@ -328,6 +336,8 @@ export default function createMultiSelectComponent (owner, filterable, prefix) {
       usePopoverDismiss({
         contentRef: contentRef,
         onRequestClose: function () {
+
+          // Close the list
           multi.setOpen(false);
         },
         open: open && overlay.hosted !== true,
@@ -364,6 +374,7 @@ export default function createMultiSelectComponent (owner, filterable, prefix) {
         style: { flexGrow: 0, maxHeight: listMaxHeight }
       }),
       displayed.map(function (item, index) {
+        // Read the state of the option
         const itemDisabled = item.disabled === true;
         const chosen = selectedSet.has(item.value);
         const highlighted = index === state.highlightedIndex;
@@ -371,6 +382,8 @@ export default function createMultiSelectComponent (owner, filterable, prefix) {
         // instead of the generic row outline when the count member shows
         const firstRing = highlighted === true && index === 0 && hasCount;
         const itemState = function (interaction) {
+
+          // Return the cell state of the option
           return {
             disabled: itemDisabled,
             highlighted: highlighted === true,
@@ -384,10 +397,14 @@ export default function createMultiSelectComponent (owner, filterable, prefix) {
         const divider = index !== 0 && index !== state.highlightedIndex &&
           index - 1 !== state.highlightedIndex && !chosen &&
           !(index > 0 && selectedSet.has(displayed[index - 1].value));
+
+        // Return the row of the option
         return React.createElement(Pressable, Object.assign({}, multi.getOptionProps(index), {
           'aria-label': item.label,
           tabIndex: -1,
           style: function (interaction) {
+
+            // Read the style of the row in its state
             const painted = list.item(itemState(interaction));
             // The mounted first-row border replaces the generic ring only:
             // the row keeps its real highlighted fill and ink
@@ -502,8 +519,10 @@ export default function createMultiSelectComponent (owner, filterable, prefix) {
 
     }
 
+    // Name the component for the inspector
     MultiSelectComponent.displayName = owner;
 
+    // Return the component
     return MultiSelectComponent;
 
   };
