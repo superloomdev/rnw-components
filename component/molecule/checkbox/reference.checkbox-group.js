@@ -13,7 +13,11 @@ let counter = 0;
 export default Object.freeze({
   kind: 'render-web',
   mount: function (React, upstream, props) {
+
+    // Read the items of the state
     const items = Array.isArray(props.items) ? props.items : [];
+
+    // Return the upstream group with the same texts and state
     return React.createElement(upstream.CheckboxGroup, {
       legendText: props.legendText,
       disabled: props.disabled === true,
@@ -21,7 +25,10 @@ export default Object.freeze({
       invalidText: props.invalidText,
       helperText: props.helperText
     }, items.map(function (item) {
+      // Count the boxes, so that each one has its own id
       counter = counter + 1;
+
+      // Draw one upstream checkbox
       return React.createElement(upstream.Checkbox, {
         id: 'reference-checkbox-group-' + counter,
         key: item.id,
@@ -31,6 +38,8 @@ export default Object.freeze({
         indeterminate: item.indeterminate === true,
         disabled: item.disabled === true,
         onChange: function () {
+
+          // Ignore the change, because the page only measures
           return undefined;
         }
       });

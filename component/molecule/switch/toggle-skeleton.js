@@ -19,6 +19,7 @@ ToggleSkeleton factory.
 *********************************************************************/
 export default function ToggleSkeleton (ctx) {
 
+  // Bind the injected React and the host elements
   const React = ctx.React;
   const { View } = ctx.ReactNative;
 
@@ -32,8 +33,10 @@ export default function ToggleSkeleton (ctx) {
   *********************************************************************/
   function ToggleSkeletonComponent (props) {
 
+    // Read the size of the circle
     const circle = ctx.metric('ToggleSkeleton', 'circleSize');
 
+    // Return a circle with a bar beside it
     return React.createElement(View, {
       style: {
         alignItems: 'center',
@@ -54,8 +57,10 @@ export default function ToggleSkeleton (ctx) {
 
   }
 
+  // Name the component for the inspector
   ToggleSkeletonComponent.displayName = 'ToggleSkeleton';
 
+  // Return the component
   return ToggleSkeletonComponent;
 
 }

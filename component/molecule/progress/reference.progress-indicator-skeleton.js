@@ -9,6 +9,8 @@
 export default Object.freeze({
   kind: 'render-web',
   mount: function (React, upstream, props) {
+
+    // Return the upstream skeleton in the same direction
     return React.createElement(upstream.ProgressIndicatorSkeleton, {
       vertical: props.vertical
     });

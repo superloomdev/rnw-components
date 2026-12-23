@@ -4,6 +4,8 @@
 export default Object.freeze({
   kind: 'render-web',
   mount: function (React, upstream, props) {
+
+    // Return the upstream tile with the same state
     return React.createElement(upstream.RadioTile, {
       checked: props.checked === true,
       disabled: props.disabled === true,

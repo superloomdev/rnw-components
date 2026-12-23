@@ -17,6 +17,7 @@ PopoverContent factory.
 *********************************************************************/
 export default function PopoverContent (ctx) {
 
+  // Bind the injected React, the utilities and the host elements
   const React = ctx.React;
   const Utils = ctx.Utils;
   const { Text, View } = ctx.ReactNative;
@@ -37,6 +38,7 @@ export default function PopoverContent (ctx) {
   *********************************************************************/
   function caret (options) {
 
+    // Find the edge of the caret and the turned square that draws it
     const parsed = String(options.placement || 'bottom').split('-');
     const edge = CARET_EDGE[parsed[0]] || 'top';
     const horizontal = edge === 'bottom' || edge === 'top';
@@ -44,6 +46,8 @@ export default function PopoverContent (ctx) {
     const boxHeight = horizontal ? options.height : options.width;
     const side = options.width / Math.SQRT2;
     const inner = { backgroundColor: options.color, height: side, position: 'absolute', transform: [{ rotate: '45deg' }], width: side };
+
+    // Center the square on the edge, with half of it inside the clip
     if (horizontal) {
       inner.left = (boxWidth - side) / 2;
       inner.top = edge === 'bottom' ? -side / 2 : boxHeight - side / 2;
@@ -59,17 +63,23 @@ export default function PopoverContent (ctx) {
       React.createElement(View, { style: inner }));
     const wrapper = { position: 'absolute' };
     wrapper[edge] = -(horizontal ? boxHeight : boxWidth);
+
+    // Center the caret along the edge it sits on
     if (horizontal) {
+      // Stretch over the width for a caret above or below
       wrapper.left = 0;
       wrapper.right = 0;
       wrapper.flexDirection = 'row';
       wrapper.justifyContent = 'center';
     } else {
+      // Stretch over the height for a caret at a side
       wrapper.top = 0;
       wrapper.bottom = 0;
       wrapper.flexDirection = 'column';
       wrapper.justifyContent = 'center';
     }
+
+    // Return the caret at its edge
     return React.createElement(View, { style: wrapper }, clip);
 
   }
@@ -84,6 +94,7 @@ export default function PopoverContent (ctx) {
   *********************************************************************/
   function PopoverContentComponent (props) {
 
+    // Read the fill, the caret and the shadow of the surface
     const highContrast = props.highContrast === true;
     const fill = ctx.color(highContrast === true ? 'tooltip_container' : 'popover_container');
     const caretWidth = ctx.metric('Popover', 'caretWidth');
@@ -92,6 +103,7 @@ export default function PopoverContent (ctx) {
     // high-contrast popover does
     const shadow = props.dropShadow === true && highContrast === false ? ctx.token('shadow.popover') : {};
 
+    // Return the surface with its content and its caret
     return React.createElement(View, {
       testID: props.testID,
       style: [Utils.isNullOrUndefined(props.layerStyle) ? {} : props.layerStyle, {
@@ -110,8 +122,10 @@ export default function PopoverContent (ctx) {
 
   }
 
+  // Name the component for the inspector
   PopoverContentComponent.displayName = 'PopoverContent';
 
+  // Return the component
   return PopoverContentComponent;
 
 }

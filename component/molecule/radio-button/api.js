@@ -31,6 +31,7 @@ export default Object.freeze({
     'layer_hover', 'layer_active', 'layer_selected_hover', 'layer_selected_active',
     'label', 'label_disabled', 'focus_ring'
   ].map(function (cell) {
+    // Name the color of this cell
     return 'color.selection_' + cell;
   }), [
     'color.radio_outline_selected', 'color.radio_outline_selected_hover',

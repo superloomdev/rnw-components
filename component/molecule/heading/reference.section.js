@@ -7,6 +7,8 @@
 export default Object.freeze({
   kind: 'render-web',
   mount: function (React, upstream, props) {
+
+    // Return the upstream section around a text block
     return React.createElement(upstream.Section, null,
       React.createElement('div', { style: upstream.fixtureTextStyle('bodyCompact02') }, props.children));
   },

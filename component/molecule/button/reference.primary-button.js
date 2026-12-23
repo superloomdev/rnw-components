@@ -18,10 +18,16 @@ const KINDS = Object.freeze({
 export default Object.freeze({
   kind: 'render-web',
   mount: function (React, upstream, props) {
+
+    // Map the kind to the upstream kind
     const kind = KINDS[props.kind || 'primary'];
+
+    // Mount nothing for a kind or a state the upstream does not have
     if (kind === undefined || props.selected === true) {
       return null;
     }
+
+    // Return the upstream button with the same kind and size
     return React.createElement(upstream.PrimaryButton, {
       kind: kind,
       size: props.size || 'lg',

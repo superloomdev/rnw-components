@@ -20,6 +20,7 @@ ToggleNative factory.
 *********************************************************************/
 export default function ToggleNative (ctx) {
 
+  // Bind the injected React, the host elements, the behaviors and the drawn form
   const React = ctx.React;
   const { Text, View } = ctx.ReactNative;
   const { useControllableState, getA11yState, getA11yRelation, useA11yId } = ctx.behaviors;
@@ -41,12 +42,14 @@ export default function ToggleNative (ctx) {
     const [checked, setChecked] = useControllableState({ value: props.checked, defaultValue: false, onChange: props.onChange });
     const labelId = useA11yId('toggle');
 
+    // Read the adapter of the host and the answer of the theme
     const Adapter = ctx.adapters.Switch;
     const system = ctx.enum('anatomy.toggle_widget') === 'system';
 
     // Any drawn answer, or a `system` answer the host cannot supply, falls
     // back to the drawn half; the missing adapter is reported once
     if (!system || Adapter === undefined) {
+      // Report the adapter that the host did not give
       if (system) {
         ctx.diagnostic({ code: 'adapter_missing', adapter: 'Switch', component: 'Toggle' });
       }
@@ -66,6 +69,7 @@ export default function ToggleNative (ctx) {
       }]
     }, props.label);
 
+    // Return the label with the switch of the system
     return React.createElement(View, {
       style: {
         alignSelf: 'flex-start',
@@ -91,6 +95,8 @@ export default function ToggleNative (ctx) {
         disabled: disabled,
         ios_backgroundColor: ctx.color('switch_track'),
         onValueChange: function (next) {
+
+          // Keep the new state
           setChecked(next);
         },
         testID: props.testID,
@@ -114,8 +120,10 @@ export default function ToggleNative (ctx) {
 
   }
 
+  // Name the component for the inspector
   ToggleNativeComponent.displayName = 'ToggleNative';
 
+  // Return the component
   return ToggleNativeComponent;
 
 }

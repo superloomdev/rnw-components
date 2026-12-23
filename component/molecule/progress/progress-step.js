@@ -40,6 +40,7 @@ ProgressStep factory.
 *********************************************************************/
 export default function ProgressStep (ctx) {
 
+  // Bind the injected React, the utilities, the host elements and the behaviors
   const React = ctx.React;
   const Utils = ctx.Utils;
   const { Pressable, Text, View } = ctx.ReactNative;
@@ -216,8 +217,10 @@ export default function ProgressStep (ctx) {
 
   }
 
+  // Name the component for the inspector
   ProgressStepComponent.displayName = 'ProgressStep';
 
+  // Return the component
   return ProgressStepComponent;
 
 }

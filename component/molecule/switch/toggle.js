@@ -20,6 +20,7 @@ Toggle factory.
 *********************************************************************/
 export default function Toggle (ctx) {
 
+  // Bind the injected React and the two forms of the switch
   const React = ctx.React;
   const NativeComponent = ToggleNative(ctx);
   const WebComponent = ToggleWeb(ctx);
@@ -34,6 +35,7 @@ export default function Toggle (ctx) {
   *********************************************************************/
   function ToggleComponent (props) {
 
+    // Return the form for the platform in use
     return ctx.platform.split({
       web: React.createElement(WebComponent, props),
       native: React.createElement(NativeComponent, props)
@@ -41,8 +43,10 @@ export default function Toggle (ctx) {
 
   }
 
+  // Name the component for the inspector
   ToggleComponent.displayName = 'Toggle';
 
+  // Return the component
   return ToggleComponent;
 
 }

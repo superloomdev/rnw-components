@@ -22,6 +22,7 @@ ProgressIndicator factory.
 *********************************************************************/
 export default function ProgressIndicator (ctx) {
 
+  // Bind the injected React, the utilities and the host elements
   const React = ctx.React;
   const Utils = ctx.Utils;
   const { View } = ctx.ReactNative;
@@ -54,7 +55,9 @@ export default function ProgressIndicator (ctx) {
         flexDirection: vertical ? 'column' : 'row'
       }
     }, items.map(function (entry, index) {
+      // Make the step a button only when the caller listens
       const onPress = onChange === null ? undefined : function () {
+        // Report the step the person chose
         onChange(index);
       };
       const injected = index === currentIndex
@@ -62,6 +65,8 @@ export default function ProgressIndicator (ctx) {
         : index < currentIndex
           ? { complete: true }
           : { complete: entry.complete || false };
+
+      // Draw one step with the state its place gives it
       return React.createElement(ctx.Registry.ProgressStep, Object.assign({}, entry, injected, {
         key: index,
         onPress: onPress,
@@ -72,8 +77,10 @@ export default function ProgressIndicator (ctx) {
 
   }
 
+  // Name the component for the inspector
   ProgressIndicatorComponent.displayName = 'ProgressIndicator';
 
+  // Return the component
   return ProgressIndicatorComponent;
 
 }

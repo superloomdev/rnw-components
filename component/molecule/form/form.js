@@ -19,6 +19,7 @@ Form factory.
 *********************************************************************/
 export default function Form (ctx) {
 
+  // Bind the injected React, the utilities and the host elements
   const React = ctx.React;
   const Utils = ctx.Utils;
   const { View } = ctx.ReactNative;
@@ -37,6 +38,7 @@ export default function Form (ctx) {
     // `accessibilityRole`, carries an ARIA name on every platform
     const named = Utils.isString(props.accessibilityLabel) && !Utils.isEmptyString(props.accessibilityLabel);
 
+    // Return the form, as a landmark only when it has a name
     return React.createElement(View, {
       accessibilityLabel: named ? props.accessibilityLabel : undefined,
       role: named ? 'form' : undefined,
@@ -46,6 +48,7 @@ export default function Form (ctx) {
     // the form family's compact type: raw text inside a View crashes a
     // native render
     React.Children.toArray(props.children).map(function (child, index) {
+      // Wrap a bare string or number, and pass each element on as it is
       return Utils.isString(child) || Utils.isNumber(child)
         ? React.createElement(ctx.Registry.Text, { key: index, type: 'body_compact_01' }, child)
         : child;
@@ -53,8 +56,10 @@ export default function Form (ctx) {
 
   }
 
+  // Name the component for the inspector
   FormComponent.displayName = 'Form';
 
+  // Return the component
   return FormComponent;
 
 }

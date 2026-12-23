@@ -12,12 +12,17 @@
 import SPEC from './spec.card.js';
 
 export default function Card (ctx) {
+
+  // Bind the injected React, the utilities, the host elements and the behaviors
   const React = ctx.React;
   const Utils = ctx.Utils;
   const { Pressable, Text, View } = ctx.ReactNative;
   const { useButton } = ctx.behaviors;
 
+  // Draw a card with its header, its body and its actions
   function CardComponent (props) {
+
+    // Read the spacing and the state of the card
     const pad = ctx.metric('Card', 'padding');
     const gap = ctx.metric('Card', 'textGap');
     const disabled = props.disabled === true;
@@ -30,6 +35,7 @@ export default function Card (ctx) {
     const atTop = props.actionsPlacement === 'top';
     const iconSize = atTop ? 'sm' : 'md';
     const iconSeats = icons.map(function (seat, i) {
+      // Draw one action icon
       return React.createElement(ctx.Registry.IconButton, {
         accessibilityLabel: seat.label,
         key: i,
@@ -41,6 +47,7 @@ export default function Card (ctx) {
     });
     const overflowNode = !Utils.isEmptyArray(overflow) ? React.createElement(ctx.Registry.OverflowMenu, {
       items: overflow.map(function (a) {
+        // Pass on only what a menu entry reads
         return { label: a.label, onPress: a.onPress };
       }),
       size: iconSize
@@ -97,6 +104,8 @@ export default function Card (ctx) {
       },
       testID: props.testID
     }, header, body, footer);
+
+    // Return a plain card when the card itself takes no press
     if (!zoneOne) {
       return card;
     }
@@ -106,6 +115,8 @@ export default function Card (ctx) {
     // controls is a focusable group with the same press, keys and ring
     const holdsControls = actions !== null || primary !== null || secondary !== null;
     const focused = state.focused === true;
+
+    // Return the card inside the area that takes the press
     return React.createElement(Pressable, Object.assign({}, button.rootProps, {
       accessibilityLabel: undefined,
       role: holdsControls ? 'group' : 'button',
@@ -120,7 +131,10 @@ export default function Card (ctx) {
     }), card);
   }
 
+  // Name the component for the inspector
   CardComponent.displayName = 'Card';
+
+  // Return the component
   return CardComponent;
 }
 Card.spec = SPEC;

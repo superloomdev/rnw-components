@@ -20,6 +20,7 @@ CheckboxSkeleton factory.
 *********************************************************************/
 export default function CheckboxSkeleton (ctx) {
 
+  // Bind the injected React and the host elements
   const React = ctx.React;
   const { View } = ctx.ReactNative;
 
@@ -33,6 +34,7 @@ export default function CheckboxSkeleton (ctx) {
   *********************************************************************/
   function CheckboxSkeletonComponent (props) {
 
+    // Return a row with a bar in the place of the label
     return React.createElement(View, {
       style: {
         alignSelf: 'stretch',
@@ -58,8 +60,10 @@ export default function CheckboxSkeleton (ctx) {
 
   }
 
+  // Name the component for the inspector
   CheckboxSkeletonComponent.displayName = 'CheckboxSkeleton';
 
+  // Return the component
   return CheckboxSkeletonComponent;
 
 }

@@ -4,6 +4,8 @@
 export default Object.freeze({
   kind: 'render-web',
   mount: function (React, upstream, props) {
+
+    // Return the upstream tile with the same state
     return React.createElement(upstream.SelectableTile, {
       disabled: props.disabled === true,
       id: 'reference-selectable',

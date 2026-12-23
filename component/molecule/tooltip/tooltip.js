@@ -25,6 +25,7 @@ Tooltip factory.
 *********************************************************************/
 export default function Tooltip (ctx) {
 
+  // Bind the injected React, the utilities, the host elements and the behaviors
   const React = ctx.React;
   const Utils = ctx.Utils;
   const { Text, View } = ctx.ReactNative;
@@ -47,6 +48,7 @@ export default function Tooltip (ctx) {
   *********************************************************************/
   function caret (options) {
 
+    // Find the edge and the size of the caret
     const parsed = String(options.placement || 'top').split('-');
     const edge = CARET_EDGE[parsed[0]] || 'bottom';
     const alignment = parsed[1] || 'center';
@@ -60,6 +62,8 @@ export default function Tooltip (ctx) {
     // middle; a centered one centers
     const lead = Math.max(0, options.reach - (horizontal ? boxWidth : boxHeight) / 2);
     const inner = { backgroundColor: options.color, height: side, position: 'absolute', transform: [{ rotate: '45deg' }], width: side };
+
+    // Center the square on the edge, with half of it inside the clip
     if (horizontal) {
       inner.left = (boxWidth - side) / 2;
       inner.top = edge === 'bottom' ? -side / 2 : boxHeight - side / 2;
@@ -79,24 +83,35 @@ export default function Tooltip (ctx) {
     // flex wrapper that centers it on every platform; an aligned one keeps
     // its pixel offset from the edge
     if (alignment === 'center') {
+      // Put the wrapper outside the edge
       const wrapper = { position: 'absolute' };
       wrapper[edge] = -(horizontal ? boxHeight : boxWidth);
+
+      // Center the caret along the edge it sits on
       if (horizontal) {
+        // Stretch over the width for a caret above or below
         wrapper.left = 0;
         wrapper.right = 0;
         wrapper.flexDirection = 'row';
         wrapper.justifyContent = 'center';
       } else {
+        // Stretch over the height for a caret at a side
         wrapper.top = 0;
         wrapper.bottom = 0;
         wrapper.flexDirection = 'column';
         wrapper.justifyContent = 'center';
       }
+
+      // Return the centered caret
       return React.createElement(View, { style: wrapper }, clip);
     }
+
+    // Put the caret at its distance from the start or the end
     const position = { position: 'absolute' };
     position[edge] = -(horizontal ? boxHeight : boxWidth);
     position[horizontal ? (alignment === 'start' ? 'left' : 'right') : (alignment === 'start' ? 'top' : 'bottom')] = lead;
+
+    // Return the caret at that place
     return React.cloneElement(clip, { style: [clip.props.style, position] });
 
   }
@@ -145,32 +160,43 @@ export default function Tooltip (ctx) {
     // Escape, after the delay where a delay is named. A touch toggles.
     const timer = React.useRef(null);
     const schedule = function (next, delay) {
+
+      // Stop a change that still waits
       if (timer.current !== null) {
         clearTimeout(timer.current);
         timer.current = null;
       }
+
+      // Change at once when there is no delay
       if (delay <= 0) {
         setShown(next);
         return;
       }
+
+      // Change after the delay
       timer.current = setTimeout(function () {
+        // Clear the timer, then show or hide the bubble
         timer.current = null;
         setShown(next);
       }, delay);
     };
     React.useEffect(function () {
+      // Return the cleanup of the timer
       return function () {
+        // Stop a change that still waits
         if (timer.current !== null) {
           clearTimeout(timer.current);
         }
       };
     }, []);
     React.useEffect(function () {
+      // Measure again each time the bubble opens
       if (shown === true) {
         anchored.measure();
       }
     }, [shown, anchored.measure]);
     useEscapeKey(function () {
+      // Hide the bubble
       setShown(false);
     }, shown === true);
 
@@ -215,9 +241,13 @@ export default function Tooltip (ctx) {
       isOpen: shown === true,
       name: 'Tooltip',
       onClose: function () {
+
+        // Hide the bubble
         setShown(false);
       },
       render: function () {
+
+        // Return the bubble for the overlay host
         return popover;
       }
     });
@@ -226,22 +256,34 @@ export default function Tooltip (ctx) {
     return React.createElement(View, {
       style: props.anchorStyle,
       onPointerEnter: function () {
+
+        // Show the bubble after its delay
         schedule(true, delayOpen);
       },
       onPointerLeave: function () {
+
+        // Hide the bubble after its delay
         schedule(false, delayClose);
       },
       onFocus: function () {
+
+        // Show the bubble after its delay
         schedule(true, delayOpen);
       },
       onBlur: function () {
+
+        // Hide the bubble after its delay
         schedule(false, delayClose);
       },
       onTouchEnd: function () {
+
+        // Stop a change that still waits
         if (timer.current !== null) {
           clearTimeout(timer.current);
           timer.current = null;
         }
+
+        // Show the bubble at once for a touch
         setShown(true);
       }
     },
@@ -256,8 +298,10 @@ export default function Tooltip (ctx) {
 
   }
 
+  // Name the component for the inspector
   TooltipComponent.displayName = 'Tooltip';
 
+  // Return the component
   return TooltipComponent;
 
 }

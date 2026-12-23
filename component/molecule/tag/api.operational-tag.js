@@ -28,15 +28,19 @@ export default Object.freeze({
   ]),
   colors: Object.freeze([].concat(
     TYPES.map(function (type) {
+      // Name the fill of this type
       return 'tag_background_' + type;
     }),
     TYPES.map(function (type) {
+      // Name the hover fill of this type
       return 'tag_hover_' + type;
     }),
     TYPES.map(function (type) {
+      // Name the border of this type
       return 'tag_border_' + type;
     }),
     TYPES.map(function (type) {
+      // Name the text color of this type
       return 'tag_color_' + type;
     })))
 });

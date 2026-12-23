@@ -15,7 +15,11 @@ export default Object.freeze({
   body: Object.freeze({ width: 320 }),
   interactions: Object.freeze(['hover', 'focus', 'pressed']),
   mount: function (React, upstream, props) {
+
+    // Count the fields, so that each one has its own id
     counter = counter + 1;
+
+    // Return the upstream picker with the same value and state
     return React.createElement(upstream.TimePicker, {
       id: 'reference-time-picker-' + counter,
       labelText: props.label || props.accessibilityLabel,
@@ -24,6 +28,8 @@ export default Object.freeze({
       value: props.value,
       defaultValue: props.defaultValue,
       onChange: function () {
+
+        // Ignore the change, because the page only measures
         return undefined;
       },
       maxLength: props.maxLength,
@@ -32,6 +38,7 @@ export default Object.freeze({
       invalid: props.invalid === true,
       invalidText: props.invalidText
     }, (Array.isArray(props.selects) ? props.selects : []).map(function (descriptor, index) {
+      // Draw one select of the picker
       return React.createElement(upstream.TimePickerSelect, {
         key: index,
         id: 'reference-time-picker-select-' + counter + '-' + index,
@@ -40,6 +47,7 @@ export default Object.freeze({
         value: descriptor.value,
         defaultValue: descriptor.defaultValue
       }, (Array.isArray(descriptor.items) ? descriptor.items : []).map(function (item) {
+        // Draw one option
         return React.createElement('option', {
           key: item.value,
           value: item.value,

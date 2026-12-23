@@ -12,6 +12,8 @@
 export default Object.freeze({
   kind: 'render-web',
   mount: function (React, upstream, props) {
+
+    // Return the upstream bar with the same value and texts
     return React.createElement(upstream.ProgressBar, {
       label: typeof props.label === 'string' ? props.label : '',
       helperText: props.helperText,

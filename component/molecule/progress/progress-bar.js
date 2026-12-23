@@ -27,6 +27,8 @@ const PCT = '%';
 
 // A keyframe's step name or a percent style value, built from its number
 function at (stop) {
+
+  // Return the stop as a percent
   return String(stop) + PCT;
 }
 
@@ -66,14 +68,24 @@ A keyframe map { '<stop>%': { transform, animationTimingFunction? } } from
 *********************************************************************/
 function frames (prop, unit, pairs) {
 
+  // Collect one frame for each stop
   const out = {};
+
+  // Turn each stop into its frame
   for (const pair of pairs) {
+    // Start the frame with the transform of the stop
     const frame = { transform: prop + '(' + pair[1] + (unit || '') + ')' };
+
+    // Add the easing only where the stop sets it
     if (typeof pair[2] === 'string') {
       frame.animationTimingFunction = 'cubic-bezier(' + pair[2] + ')';
     }
+
+    // Keep the frame under its percent
     out[pair[0] + PCT] = frame;
   }
+
+  // Return the frames of the bar
   return out;
 
 }
@@ -88,6 +100,7 @@ ProgressBar factory.
 *********************************************************************/
 export default function ProgressBar (ctx) {
 
+  // Bind the injected React, the utilities, the host elements and the behaviors
   const React = ctx.React;
   const Utils = ctx.Utils;
   const { Text, View } = ctx.ReactNative;
@@ -95,6 +108,7 @@ export default function ProgressBar (ctx) {
 
   // The travelling bars' keyframes, built once
   const TRAVEL_KEYFRAMES = TRAVEL.map(function (side) {
+    // Return the travel and the stretch of this bar
     return {
       translate: frames('translateX', PCT, side.translate),
       scale: frames('scaleX', '', side.scale)
@@ -142,6 +156,7 @@ export default function ProgressBar (ctx) {
       color: indicator
     })) : null;
 
+    // Draw the label with the icon of the status
     const labelRow = React.createElement(View, {
       nativeID: labelId,
       style: {
@@ -212,6 +227,7 @@ export default function ProgressBar (ctx) {
       }
     }),
     TRAVEL_KEYFRAMES.map(function (key, index) {
+      // Draw one travelling bar
       return React.createElement(View, {
         key: index,
         style: {
@@ -242,6 +258,7 @@ export default function ProgressBar (ctx) {
       }));
     }));
 
+    // Return the label, the track and the helper text
     return React.createElement(View, { style: { alignSelf: 'stretch' } },
       labelRow,
       track,
@@ -255,8 +272,10 @@ export default function ProgressBar (ctx) {
 
   }
 
+  // Name the component for the inspector
   ProgressBarComponent.displayName = 'ProgressBar';
 
+  // Return the component
   return ProgressBarComponent;
 
 }

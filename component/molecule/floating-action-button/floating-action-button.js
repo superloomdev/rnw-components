@@ -17,6 +17,7 @@ FloatingActionButton factory.
 *********************************************************************/
 export default function FloatingActionButton (ctx) {
 
+  // Bind the injected React, the utilities, the host elements and the behaviors
   const React = ctx.React;
   const Utils = ctx.Utils;
   const { Pressable, Text, View } = ctx.ReactNative;
@@ -41,6 +42,8 @@ export default function FloatingActionButton (ctx) {
 
     // A bare icon button must carry its accessible name
     const extended = Utils.isString(props.label) && !Utils.isEmptyString(props.label);
+
+    // Reject a button that has no name to announce
     if (extended !== true && !(Utils.isString(props.accessibilityLabel) && !Utils.isEmptyString(props.accessibilityLabel))) {
       throw new TypeError('FloatingActionButton: a label-less button requires `accessibilityLabel`');
     }
@@ -137,12 +140,15 @@ export default function FloatingActionButton (ctx) {
       style: extended === true ? ctx.pressTarget(null) : ctx.pressTarget({ height: side, width: side })
     })));
 
+    // Return the button
     return element;
 
   }
 
+  // Name the component for the inspector
   FloatingActionButtonComponent.displayName = 'FloatingActionButton';
 
+  // Return the component
   return FloatingActionButtonComponent;
 
 }

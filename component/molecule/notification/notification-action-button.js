@@ -21,6 +21,7 @@ NotificationActionButton factory.
 *********************************************************************/
 export default function NotificationActionButton (ctx) {
 
+  // Bind the injected React, the utilities, the host elements and the behaviors
   const React = ctx.React;
   const Utils = ctx.Utils;
   const { View } = ctx.ReactNative;
@@ -102,8 +103,10 @@ export default function NotificationActionButton (ctx) {
 
   }
 
+  // Name the component for the inspector
   NotificationActionButtonComponent.displayName = 'NotificationActionButton';
 
+  // Return the component
   return NotificationActionButtonComponent;
 
 }

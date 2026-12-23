@@ -11,12 +11,15 @@ export default Object.freeze({
   // body in a 375 window
   narrow: Object.freeze({ window: 375, width: 320 }),
   mount: function (React, upstream, props) {
+
+    // Return the upstream grid with one row of the same columns
     return React.createElement(upstream.FlexGrid, {
       condensed: props.condensed === true,
       narrow: props.narrow === true,
       withRowGap: props.withRowGap === true
     },
     React.createElement(upstream.Row, null, (props.columns || []).map(function (c, i) {
+      // Draw one upstream column around a text block
       return React.createElement(upstream.Column, { key: i, lg: c.lg, md: c.md, sm: c.sm },
         React.createElement('div', { style: upstream.fixtureTextStyle('bodyCompact01') }, c.children));
     })));

@@ -40,6 +40,7 @@ export default Object.freeze({
     'control.tag_focus_width', 'control.tag_focus_offset', 'feedback.focus_trigger', 'color.tag_focus_ring'
   ]),
   colors: Object.freeze(TYPES.flatMap(function (type) {
+    // Name the hover fill and the text color of this type
     return ['tag_hover_' + type, 'tag_color_' + type];
   }))
 });

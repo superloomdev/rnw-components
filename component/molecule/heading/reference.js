@@ -9,6 +9,8 @@
 export default Object.freeze({
   kind: 'render-web',
   mount: function (React, upstream, props) {
+
+    // Return the upstream heading
     return React.createElement(upstream.Heading, null, props.children);
   },
   parts: Object.freeze({

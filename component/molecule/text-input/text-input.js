@@ -17,6 +17,7 @@ TextInput factory.
 *********************************************************************/
 export default function TextInput (ctx) {
 
+  // Bind the utilities, the behavior and the field parts
   const Utils = ctx.Utils;
   const { useTextField } = ctx.behaviors;
   const { renderField } = createFieldParts(ctx);
@@ -66,8 +67,10 @@ export default function TextInput (ctx) {
 
   }
 
+  // Name the component for the inspector
   TextInputComponent.displayName = 'TextInput';
 
+  // Return the component
   return TextInputComponent;
 
 }

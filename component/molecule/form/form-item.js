@@ -18,6 +18,7 @@ FormItem factory.
 *********************************************************************/
 export default function FormItem (ctx) {
 
+  // Bind the injected React, the utilities and the host elements
   const React = ctx.React;
   const Utils = ctx.Utils;
   const { View } = ctx.ReactNative;
@@ -32,6 +33,7 @@ export default function FormItem (ctx) {
   *********************************************************************/
   function FormItemComponent (props) {
 
+    // Return the box of the field
     return React.createElement(View, {
       style: { alignItems: 'flex-start' },
       testID: props.testID
@@ -40,6 +42,7 @@ export default function FormItem (ctx) {
     // the container's compact type: raw text inside a View crashes a
     // native render
     React.Children.toArray(props.children).map(function (child, index) {
+      // Wrap a bare string or number, and pass each element on as it is
       return Utils.isString(child) || Utils.isNumber(child)
         ? React.createElement(ctx.Registry.Text, { key: index, type: 'body_compact_01' }, child)
         : child;
@@ -47,8 +50,10 @@ export default function FormItem (ctx) {
 
   }
 
+  // Name the component for the inspector
   FormItemComponent.displayName = 'FormItem';
 
+  // Return the component
   return FormItemComponent;
 
 }

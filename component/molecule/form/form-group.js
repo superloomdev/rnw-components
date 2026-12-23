@@ -23,6 +23,7 @@ FormGroup factory.
 *********************************************************************/
 export default function FormGroup (ctx) {
 
+  // Bind the injected React, the utilities, the host elements and the behaviors
   const React = ctx.React;
   const Utils = ctx.Utils;
   const { View } = ctx.ReactNative;
@@ -38,11 +39,13 @@ export default function FormGroup (ctx) {
   *********************************************************************/
   function FormGroupComponent (props) {
 
+    // Name the legend and the message, and read the state of the group
     const legendId = useA11yId('legend');
     const messageId = useA11yId('message');
     const disabled = props.disabled === true;
     const message = props.message === true;
 
+    // Return the group, with its disabled state for each member
     return React.createElement(DisabledContext.Provider, { value: disabled },
       React.createElement(View, Object.assign({
         role: 'group',
@@ -67,6 +70,7 @@ export default function FormGroup (ctx) {
       // Bare string or number children render through the registry Text:
       // raw text inside a View crashes a native render
       React.Children.toArray(props.children).map(function (child, index) {
+        // Wrap a bare string or number, and pass each element on as it is
         return Utils.isString(child) || Utils.isNumber(child)
           ? React.createElement(ctx.Registry.Text, { key: index, type: 'body_compact_01' }, child)
           : child;
@@ -77,8 +81,10 @@ export default function FormGroup (ctx) {
 
   }
 
+  // Name the component for the inspector
   FormGroupComponent.displayName = 'FormGroup';
 
+  // Return the component
   return FormGroupComponent;
 
 }

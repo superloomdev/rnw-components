@@ -23,6 +23,7 @@ Tag factory.
 *********************************************************************/
 export default function Tag (ctx) {
 
+  // Bind the injected React, the utilities and the host elements
   const React = ctx.React;
   const Utils = ctx.Utils;
   const { Text, View } = ctx.ReactNative;
@@ -131,8 +132,10 @@ export default function Tag (ctx) {
 
   }
 
+  // Name the component for the inspector
   TagComponent.displayName = 'Tag';
 
+  // Return the component
   return TagComponent;
 
 }

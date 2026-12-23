@@ -16,6 +16,7 @@ ToggletipButton factory.
 *********************************************************************/
 export default function ToggletipButton (ctx) {
 
+  // Bind the injected React, the host elements and the behaviors
   const React = ctx.React;
   const { Pressable, View } = ctx.ReactNative;
   const { useInteractionState } = ctx.behaviors;
@@ -30,6 +31,7 @@ export default function ToggletipButton (ctx) {
   *********************************************************************/
   function ToggletipButtonComponent (props) {
 
+    // Read the behavior, the state and the size of the face
     const press = useInteractionState({ onPress: props.onPress });
     const [faceSize, onLayout] = ctx.useFaceSize();
     const state = press.state;
@@ -37,9 +39,11 @@ export default function ToggletipButton (ctx) {
     // open (the upstream button keeps its active fill either way)
     const active = state.hovered === true || props.expanded === true;
 
+    // Read the ring of the focus with the width of this button
     const base = ctx.focusRing('button', state, 0, { offset: ctx.metric('ToggletipButton', 'focusOffset') });
     const ring = ctx.Utils.isEmptyObject(base) ? {} : Object.assign({}, base, { outlineWidth: ctx.metric('ToggletipButton', 'focusWidth') });
 
+    // Return the icon with its press area over it
     return React.createElement(View, null,
       React.createElement(View, {
         onLayout: onLayout,
@@ -68,8 +72,10 @@ export default function ToggletipButton (ctx) {
 
   }
 
+  // Name the component for the inspector
   ToggletipButtonComponent.displayName = 'ToggletipButton';
 
+  // Return the component
   return ToggletipButtonComponent;
 
 }

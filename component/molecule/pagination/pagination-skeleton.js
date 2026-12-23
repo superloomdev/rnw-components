@@ -20,6 +20,7 @@ PaginationSkeleton factory.
 *********************************************************************/
 export default function PaginationSkeleton (ctx) {
 
+  // Bind the injected React and the host elements
   const React = ctx.React;
   const { View } = ctx.ReactNative;
 
@@ -45,6 +46,8 @@ export default function PaginationSkeleton (ctx) {
     const gap = ctx.metric('PaginationSkeleton', 'gap');
     const divider = ctx.metric('PaginationSkeleton', 'dividerWidth');
     const bar = function (key, width) {
+
+      // Return one bar in the place of a text
       return React.createElement(View, { dataSet: { part: 'text' }, key: key, style: { marginEnd: gap } },
         React.createElement(SkeletonPlaceholder, { height: ctx.metric('PaginationSkeleton', 'barHeight'), width: ctx.metric('PaginationSkeleton', width) }));
     };
@@ -63,7 +66,11 @@ export default function PaginationSkeleton (ctx) {
       'aria-hidden': true,
       dataSet: { part: 'root' },
       onLayout: function (e) {
+
+        // Read the width the row has
         const w = e.nativeEvent.layout.width;
+
+        // Keep the width only when it changed, so no render follows
         if (w !== barWidth) {
           setBarWidth(w);
         }
@@ -84,7 +91,10 @@ export default function PaginationSkeleton (ctx) {
 
   }
 
+  // Name the component for the inspector
   PaginationSkeletonComponent.displayName = 'PaginationSkeleton';
+
+  // Return the component
   return PaginationSkeletonComponent;
 
 }

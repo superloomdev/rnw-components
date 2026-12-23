@@ -18,6 +18,7 @@ IconButton factory.
 *********************************************************************/
 export default function IconButton (ctx) {
 
+  // Bind the injected React, the utilities, the host elements and the behaviors
   const React = ctx.React;
   const Utils = ctx.Utils;
   const { Pressable, View } = ctx.ReactNative;
@@ -96,9 +97,13 @@ export default function IconButton (ctx) {
     // A composing parent may point the ring at another leaf (the
     // breadcrumb's overflow trigger rings `focus`)
     const ring = Object.assign({}, ctx.focusRing('button', state, fillMap !== null ? 0 : borderWidth, { gap: drawn && fillMap === null, ringLeaf: props.focusRingLeaf, offset: props.focusRingOffset, width: props.focusRingWidth }));
+
+    // Let the pressed border show through the ring
     if (state.pressed && Utils.isString(ring.borderColor) && ctx.color('button_' + kind + '_border_active') !== ctx.color('button_' + kind + '_border')) {
       delete ring.borderColor;
     }
+
+    // Keep the elevation of the button below the ring
     if (Utils.isString(ring.boxShadow) && Utils.isObject(shadow) && Utils.isString(shadow.boxShadow)) {
       ring.boxShadow = ring.boxShadow + ', ' + shadow.boxShadow;
     }
@@ -189,8 +194,10 @@ export default function IconButton (ctx) {
 
   }
 
+  // Name the component for the inspector
   IconButtonComponent.displayName = 'IconButton';
 
+  // Return the component
   return IconButtonComponent;
 
 }

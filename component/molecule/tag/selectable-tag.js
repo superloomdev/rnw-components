@@ -24,6 +24,7 @@ SelectableTag factory.
 *********************************************************************/
 export default function SelectableTag (ctx) {
 
+  // Bind the injected React, the utilities, the host elements and the behaviors
   const React = ctx.React;
   const Utils = ctx.Utils;
   const { Pressable, View } = ctx.ReactNative;
@@ -51,6 +52,8 @@ export default function SelectableTag (ctx) {
     const button = useButton(Object.assign({}, props, {
       accessibilityLabel: Utils.isString(props.text) ? props.text : undefined,
       onPress: function () {
+
+        // Turn the selection over
         setSelected(!selected);
       }
     }));
@@ -122,8 +125,10 @@ export default function SelectableTag (ctx) {
 
   }
 
+  // Name the component for the inspector
   SelectableTagComponent.displayName = 'SelectableTag';
 
+  // Return the component
   return SelectableTagComponent;
 
 }

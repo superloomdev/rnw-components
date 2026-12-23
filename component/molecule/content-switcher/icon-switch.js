@@ -15,13 +15,16 @@ IconSwitch factory.
 *********************************************************************/
 export default function IconSwitch (ctx) {
 
+  // Bind the injected React, the host elements and the behaviors
   const React = ctx.React;
   const { Pressable, View } = ctx.ReactNative;
   const { useButton } = ctx.behaviors;
 
 
+  // Draw one segment that shows an icon
   function IconSwitchComponent (props) {
 
+    // Measure the face, and read the behavior and the state
     const [faceSize, onFaceLayout] = ctx.useFaceSize();
     const item = useButton({ disabled: props.disabled === true, onPress: props.onSelect, selected: props.selected === true });
     const state = item.state;
@@ -33,6 +36,7 @@ export default function IconSwitch (ctx) {
     const iconSize = size === 'lg' ? ctx.metric('IconSwitch', 'iconSizeLarge') : ctx.metric('IconSwitch', 'iconSize');
     const padInline = size === 'lg' ? ctx.metric('IconSwitch', 'paddingInlineLarge') : ctx.metric('IconSwitch', 'paddingInline');
 
+    // Pick the color of the icon and the fills of each state
     const iconLeaf = !live ? 'content_switcher_icon_disabled'
       : selected ? (low ? 'content_switcher_low_contrast_icon_selected' : 'content_switcher_icon_selected')
         : engaged ? 'content_switcher_icon_hover' : 'content_switcher_icon_only';
@@ -62,6 +66,7 @@ export default function IconSwitch (ctx) {
       : null;
 
 
+    // Draw the face: the icon with its ring
     const face = React.createElement(View, {
       onLayout: onFaceLayout,
       style: [{
@@ -114,6 +119,7 @@ export default function IconSwitch (ctx) {
     React.createElement(ctx.Registry.Icon, { color: iconLeaf, name: props.icon, size: iconSize }),
     ring);
 
+    // Lay the area that takes the press over the face
     const pressLayer = React.createElement(Pressable, Object.assign({}, item.rootProps, {
       'aria-label': props.label,
       role: 'tab',
@@ -124,12 +130,15 @@ export default function IconSwitch (ctx) {
     }));
     const segment = React.createElement(View, { style: { alignSelf: 'stretch', position: 'relative' } }, face, pressLayer);
 
+    // Return the segment with its label in a tooltip
     return React.createElement(ctx.Registry.Tooltip, { anchorStyle: props.flex === true ? { alignSelf: 'stretch', flexBasis: 0, flexGrow: 1 } : { alignSelf: 'stretch' }, label: props.label }, segment);
 
   }
 
+  // Name the component for the inspector
   IconSwitchComponent.displayName = 'IconSwitch';
 
+  // Return the component
   return IconSwitchComponent;
 
 }

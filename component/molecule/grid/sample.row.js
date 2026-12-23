@@ -23,6 +23,8 @@ const FOUR = [
   { children: 'Column', lg: 4 }
 ];
 const parentFor = function (extra) {
+
+  // Return the parent grid with these props
   return Object.freeze([Object.assign({}, PARENT, { props: Object.freeze(extra) })]);
 };
 

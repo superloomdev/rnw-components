@@ -27,6 +27,7 @@ InlineLoading factory.
 *********************************************************************/
 export default function InlineLoading (ctx) {
 
+  // Bind the injected React, the utilities and the host elements
   const React = ctx.React;
   const Utils = ctx.Utils;
   const { Text, View } = ctx.ReactNative;
@@ -52,12 +53,16 @@ export default function InlineLoading (ctx) {
     const onSuccess = typeof props.onSuccess === 'function' ? props.onSuccess : null;
     const delay = Utils.isNumber(props.successDelay) ? props.successDelay : ctx.metric('InlineLoading', 'successDelay');
     React.useEffect(function () {
+      // Report the success after its delay
       if (status === 'finished' && onSuccess !== null) {
         const timer = setTimeout(onSuccess, delay);
         return function () {
+          // Stop the timer when the status changes first
           clearTimeout(timer);
         };
       }
+
+      // Return no cleanup when no timer runs
       return undefined;
     }, [status, onSuccess, delay]);
 
@@ -102,8 +107,10 @@ export default function InlineLoading (ctx) {
 
   }
 
+  // Name the component for the inspector
   InlineLoadingComponent.displayName = 'InlineLoading';
 
+  // Return the component
   return InlineLoadingComponent;
 
 }

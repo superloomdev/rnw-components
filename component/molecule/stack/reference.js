@@ -7,7 +7,9 @@
 
 function children (React, upstream, props) {
 
+  // Return the children of the state
   return (props.children || []).map(function (child, index) {
+    // Draw one child as a block of text
     return React.createElement('span', {
       key: index,
       style: Object.assign({ display: 'block' }, upstream.fixtureTextStyle('bodyCompact02'))
@@ -19,6 +21,8 @@ function children (React, upstream, props) {
 export default Object.freeze({
   kind: 'render-web',
   mount: function (React, upstream, props) {
+
+    // Return the upstream stack with the same gap and direction
     return React.createElement(upstream.Stack, {
       gap: props.gap,
       orientation: props.orientation

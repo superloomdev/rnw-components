@@ -5,6 +5,8 @@ export default Object.freeze({
   kind: 'render-web',
   body: Object.freeze({ width: 400 }),
   mount: function (React, upstream, props) {
+
+    // Return the upstream empty state with the same content
     return React.createElement(upstream.EmptyState, {
       action: props.action,
       illustration: props.illustration,

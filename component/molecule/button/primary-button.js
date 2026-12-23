@@ -20,6 +20,7 @@ PrimaryButton factory.
 *********************************************************************/
 export default function PrimaryButton (ctx) {
 
+  // Bind the injected React
   const React = ctx.React;
 
 
@@ -37,8 +38,10 @@ export default function PrimaryButton (ctx) {
 
   }
 
+  // Name the component for the inspector
   PrimaryButtonComponent.displayName = 'PrimaryButton';
 
+  // Return the component
   return PrimaryButtonComponent;
 
 }

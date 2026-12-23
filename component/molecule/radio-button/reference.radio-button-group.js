@@ -13,7 +13,11 @@ let counter = 0;
 export default Object.freeze({
   kind: 'render-web',
   mount: function (React, upstream, props) {
+
+    // Read the items of the state
     const items = Array.isArray(props.items) ? props.items : [];
+
+    // Return the upstream group with the same texts and state
     return React.createElement(upstream.RadioButtonGroup, {
       legendText: props.legendText,
       disabled: props.disabled === true,
@@ -24,10 +28,15 @@ export default Object.freeze({
       valueSelected: props.value,
       defaultSelected: props.defaultValue,
       onChange: function () {
+
+        // Ignore the change, because the page only measures
         return undefined;
       }
     }, items.map(function (item) {
+      // Count the radios, so that each one has its own id
       counter = counter + 1;
+
+      // Draw one upstream radio
       return React.createElement(upstream.RadioButton, {
         id: 'reference-radio-group-' + counter,
         key: item.value,
@@ -35,6 +44,8 @@ export default Object.freeze({
         value: item.value,
         disabled: item.disabled === true,
         onChange: function () {
+
+          // Ignore the change, because the page only measures
           return undefined;
         }
       });

@@ -28,6 +28,7 @@ CheckboxGroup factory.
 *********************************************************************/
 export default function CheckboxGroup (ctx) {
 
+  // Bind the injected React, the utilities, the host elements and the behaviors
   const React = ctx.React;
   const Utils = ctx.Utils;
   const { View } = ctx.ReactNative;
@@ -43,30 +44,44 @@ export default function CheckboxGroup (ctx) {
   *********************************************************************/
   function CheckboxGroupComponent (props) {
 
+    // Read the items, none when the caller gave no list
     const items = Utils.isArray(props.items) ? props.items : [];
 
     // Item ids are the members' identity: each is a required non-empty
     // string, unique across the group, and becomes the React key
     const ids = new Set();
+
+    // Check each item before anything is drawn
     for (const item of items) {
+      // Read the id of the item
       const id = item === null || item === undefined ? undefined : item.id;
+
+      // Reject an item with no id
       if (!Utils.isString(id) || Utils.isEmptyString(id)) {
         throw new TypeError('CheckboxGroup: every item requires a non-empty string id');
       }
+
+      // Reject an id that is used two times
       if (ids.has(id)) {
         throw new TypeError('CheckboxGroup: duplicate item id ' + JSON.stringify(id));
       }
+
+      // Remember the id for the next items
       ids.add(id);
+
+      // Reject an item with no label
       if (!Utils.isString(item.label)) {
         throw new TypeError('CheckboxGroup: item ' + JSON.stringify(id) + ' requires a string label');
       }
     }
 
+    // Name the legend and the message, and read the state of the group
     const legendId = useA11yId('legend');
     const messageId = useA11yId('message');
     const disabled = props.disabled === true;
     const invalid = props.invalid === true && !disabled;
 
+    // Read the spacing of the rows and of the message
     const rowGap = ctx.metric('CheckboxGroup', 'rowGap');
     const messageGap = ctx.metric('CheckboxGroup', 'messageGap');
 
@@ -82,6 +97,7 @@ export default function CheckboxGroup (ctx) {
     // shares the last row's bottom margin when rows precede it
     const messageTop = Utils.isEmptyArray(items) ? messageGap : Math.max(0, messageGap - rowGap);
 
+    // Return the group, with its disabled state for each member
     return React.createElement(DisabledContext.Provider, { value: disabled },
       React.createElement(View, Object.assign({
         role: 'group',
@@ -143,8 +159,10 @@ export default function CheckboxGroup (ctx) {
 
   }
 
+  // Name the component for the inspector
   CheckboxGroupComponent.displayName = 'CheckboxGroup';
 
+  // Return the component
   return CheckboxGroupComponent;
 
 }

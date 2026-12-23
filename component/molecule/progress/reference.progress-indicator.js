@@ -9,13 +9,18 @@
 export default Object.freeze({
   kind: 'render-web',
   mount: function (React, upstream, props) {
+
+    // Read the steps of the state
     const items = Array.isArray(props.items) ? props.items : [];
+
+    // Return the upstream indicator with the same steps
     return React.createElement(upstream.ProgressIndicator, {
       currentIndex: props.currentIndex,
       onChange: props.onChange,
       spaceEqually: props.spaceEqually,
       vertical: props.vertical
     }, items.map(function (item, index) {
+      // Draw one upstream step
       return React.createElement(upstream.ProgressStep, Object.assign({ key: index }, item));
     }));
   },

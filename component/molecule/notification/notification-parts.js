@@ -63,6 +63,7 @@ factory, never during render.
 *********************************************************************/
 export default function createNotificationParts (ctx) {
 
+  // Bind the injected React, the utilities and the host elements
   const React = ctx.React;
   const Utils = ctx.Utils;
   const { Text, View } = ctx.ReactNative;
@@ -76,7 +77,10 @@ export default function createNotificationParts (ctx) {
   *********************************************************************/
   function useNarrow () {
 
+    // Read the width of the window
     const width = ctx.behaviors.useViewportSize().width;
+
+    // Return true below the middle breakpoint, and false for an unknown width
     return width > 0 && width < ctx.token('breakpoint.md');
 
   }
@@ -95,6 +99,7 @@ export default function createNotificationParts (ctx) {
   *********************************************************************/
   function frame (opts, children) {
 
+    // Pick the colors of the kind and the way the band fills its row
     const kind = opts.kind;
     const cellKind = Utils.isString(CELL_KINDS[kind]) ? CELL_KINDS[kind] : kind;
     const lowContrast = opts.lowContrast === true;
@@ -102,6 +107,8 @@ export default function createNotificationParts (ctx) {
     const outlineLeaf = 'notification_outline_' + cellKind;
     const wide = opts.fluid === true && opts.narrow !== true;
     const fill = wide ? ctx.fillPresentation() : null;
+
+    // Return the band with its marker and its children
     return React.createElement(View, {
       key: 'frame',
       role: Utils.isString(opts.role) ? opts.role : undefined,
@@ -167,6 +174,8 @@ export default function createNotificationParts (ctx) {
 
     // From md an inline band's details grow and shrink from their content
     const wide = opts.fluid === true && opts.narrow !== true;
+
+    // Return the row that holds the icon and the text
     return React.createElement(View, {
       key: 'details',
       style: {
@@ -195,8 +204,11 @@ export default function createNotificationParts (ctx) {
   *********************************************************************/
   function icon (opts) {
 
+    // Read the kind and the kind its colors come from
     const kind = opts.kind;
     const cellKind = Utils.isString(CELL_KINDS[kind]) ? CELL_KINDS[kind] : kind;
+
+    // Return the icon, level with the first line of the text
     return React.createElement(View, {
       key: 'icon',
       style: {
@@ -232,6 +244,7 @@ export default function createNotificationParts (ctx) {
   *********************************************************************/
   function textBlock (opts, children) {
 
+    // Return the box that holds the text and the action
     return React.createElement(View, {
       key: 'textBlock',
       style: {
@@ -258,27 +271,36 @@ export default function createNotificationParts (ctx) {
   *********************************************************************/
   function text (opts) {
 
+    // Read the color and the direction of the text
     const textLeaf = opts.lowContrast === true ? 'text_primary' : 'notification_text';
     const stacked = opts.stacked === true;
     const rows = [];
+
+    // Add the title when there is one
     if (Utils.isString(opts.title)) {
       rows.push(React.createElement(Text, {
         key: 'title',
         style: [ctx.typeStyle('notification_title'), { color: ctx.color(textLeaf), marginEnd: stacked ? 0 : ctx.metric(opts.owner, 'titleGap') }]
       }, opts.title));
     }
+
+    // Add the subtitle when there is one
     if (Utils.isString(opts.subtitle)) {
       rows.push(React.createElement(Text, {
         key: 'subtitle',
         style: [ctx.typeStyle('notification_body'), { color: ctx.color(textLeaf) }]
       }, opts.subtitle));
     }
+
+    // Add the caption when there is one
     if (Utils.isString(opts.caption)) {
       rows.push(React.createElement(Text, {
         key: 'caption',
         style: [ctx.typeStyle('notification_body'), { color: ctx.color(textLeaf), paddingTop: ctx.token('spacing.spacing_06') }]
       }, opts.caption));
     }
+
+    // Return the texts in a row or in a stack
     return React.createElement(View, {
       key: 'text',
       style: { flexDirection: stacked ? 'column' : 'row', flexWrap: stacked ? 'nowrap' : 'wrap' }
@@ -298,6 +320,7 @@ export default function createNotificationParts (ctx) {
   *********************************************************************/
   function close (opts) {
 
+    // Build the button with the colors of the band
     const button = React.createElement(ctx.Registry.IconButton, {
       key: 'close',
       fillActiveLeaf: null,
@@ -318,6 +341,7 @@ export default function createNotificationParts (ctx) {
   }
 
 
+  // Return the parts that each notification composes
   return { close: close, details: details, frame: frame, icon: icon, text: text, textBlock: textBlock, useNarrow: useNarrow };
 
 }

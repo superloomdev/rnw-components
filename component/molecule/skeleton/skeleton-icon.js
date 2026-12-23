@@ -18,6 +18,7 @@ SkeletonIcon factory.
 *********************************************************************/
 export default function SkeletonIcon (ctx) {
 
+  // Bind the injected React and the host elements
   const React = ctx.React;
   const { View } = ctx.ReactNative;
 
@@ -31,8 +32,10 @@ export default function SkeletonIcon (ctx) {
   *********************************************************************/
   function SkeletonIconComponent (props) {
 
+    // Read the size of the icon
     const size = ctx.metric('SkeletonIcon', 'size');
 
+    // Return a square in the place of the icon
     return React.createElement(View, {
       testID: props.testID,
       style: { alignSelf: 'flex-start' }
@@ -43,8 +46,10 @@ export default function SkeletonIcon (ctx) {
 
   }
 
+  // Name the component for the inspector
   SkeletonIconComponent.displayName = 'SkeletonIcon';
 
+  // Return the component
   return SkeletonIconComponent;
 
 }

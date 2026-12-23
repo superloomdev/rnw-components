@@ -7,6 +7,8 @@ export default Object.freeze({
   kind: 'render-web',
   body: Object.freeze({ width: 320 }),
   mount: function (React, upstream, props) {
+
+    // Return the upstream skeleton with the same size
     return React.createElement(upstream.SearchSkeleton, {
       size: props.size || 'md'
     });

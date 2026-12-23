@@ -20,6 +20,7 @@ ExpandableSearch factory.
 *********************************************************************/
 export default function ExpandableSearch (ctx) {
 
+  // Bind the injected React and the behaviors
   const React = ctx.React;
   const { focusNode, useDisclosure } = ctx.behaviors;
 
@@ -33,6 +34,7 @@ export default function ExpandableSearch (ctx) {
   *********************************************************************/
   function ExpandableSearchComponent (props) {
 
+    // Open and close the field, by the caller or by itself
     const disclosure = useDisclosure({
       open: props.expanded,
       onOpenChange: props.onExpandedChange,
@@ -45,18 +47,22 @@ export default function ExpandableSearch (ctx) {
     // controlled prop change alone never steals it
     const focusRequest = React.useRef(false);
     const requestExpand = function () {
+
+      // Remember that a person asked, then open the field
       focusRequest.current = true;
       disclosure.open();
     };
 
     // The input mounts on open; focus it only for a user's expand request
     React.useEffect(function () {
+      // Focus the input one time after such a request
       if (open && focusRequest.current === true) {
         focusRequest.current = false;
         focusNode(inputRef.current);
       }
     }, [open]);
 
+    // Return the search field in its open or closed form
     return React.createElement(ctx.Registry.Search, {
       accessibilityLabel: props.accessibilityLabel,
       defaultValue: props.defaultValue,
@@ -84,8 +90,10 @@ export default function ExpandableSearch (ctx) {
 
   }
 
+  // Name the component for the inspector
   ExpandableSearchComponent.displayName = 'ExpandableSearch';
 
+  // Return the component
   return ExpandableSearchComponent;
 
 }

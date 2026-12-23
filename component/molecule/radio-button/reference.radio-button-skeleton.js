@@ -8,6 +8,8 @@ export default Object.freeze({
   kind: 'render-web',
   body: Object.freeze({ width: 320 }),
   mount: function (React, upstream) {
+
+    // Return the upstream skeleton
     return React.createElement(upstream.RadioButtonSkeleton, {});
   },
   parts: Object.freeze({

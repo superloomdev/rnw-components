@@ -7,6 +7,8 @@ export default Object.freeze({
   kind: 'render-web',
   interactions: Object.freeze(['hover', 'focus', 'pressed']),
   mount: function (React, upstream, props) {
+
+    // Return the upstream tag with the same state
     return React.createElement(upstream.SelectableTag, {
       text: props.text,
       selected: props.selected === true,

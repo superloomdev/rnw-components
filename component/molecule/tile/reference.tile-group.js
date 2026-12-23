@@ -4,12 +4,15 @@
 export default Object.freeze({
   kind: 'render-web',
   mount: function (React, upstream, props) {
+
+    // Return the upstream group with the same legend and choice
     return React.createElement(upstream.TileGroup, {
       defaultSelected: props.defaultSelected,
       legend: props.legend,
       name: props.name
     },
     ['one', 'two', 'three'].map(function (value) {
+      // Draw one upstream tile, the third one disabled
       return React.createElement(upstream.RadioTile, {
         disabled: value === 'three',
         id: 'reference-group-' + value,

@@ -31,6 +31,7 @@ export default Object.freeze({
     'mark', 'mark_disabled', 'layer_hover', 'layer_active', 'layer_selected_hover', 'layer_selected_active',
     'label', 'label_disabled', 'helper', 'message_invalid', 'invalid_icon', 'focus_ring'
   ].map(function (cell) {
+    // Name the color of this cell
     return 'color.selection_' + cell;
   }))),
   colors: Object.freeze([])

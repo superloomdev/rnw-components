@@ -22,6 +22,7 @@ Heading factory.
 *********************************************************************/
 export default function Heading (ctx) {
 
+  // Bind the injected React and the behaviors
   const React = ctx.React;
   const { useHeadingLevel } = ctx.behaviors;
 
@@ -39,6 +40,7 @@ export default function Heading (ctx) {
     // still renders the deepest heading
     const level = Math.min(useHeadingLevel(), 6);
 
+    // Return the text as a header of this level
     return React.createElement(ctx.Registry.Text, {
       accessibilityRole: 'header',
       color: 'text_primary',
@@ -49,8 +51,10 @@ export default function Heading (ctx) {
 
   }
 
+  // Name the component for the inspector
   HeadingComponent.displayName = 'Heading';
 
+  // Return the component
   return HeadingComponent;
 
 }

@@ -9,6 +9,8 @@ export default Object.freeze({
   kind: 'render-web',
   body: Object.freeze({ width: 320 }),
   mount: function (React, upstream, props) {
+
+    // Return the upstream skeleton with the same lines and width
     return React.createElement(upstream.SkeletonText, {
       paragraph: props.paragraph === true,
       lineCount: props.lineCount,

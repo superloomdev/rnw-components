@@ -19,6 +19,7 @@ Section factory.
 *********************************************************************/
 export default function Section (ctx) {
 
+  // Bind the injected React, the utilities, the host elements and the behaviors
   const React = ctx.React;
   const Utils = ctx.Utils;
   const { View } = ctx.ReactNative;
@@ -37,10 +38,12 @@ export default function Section (ctx) {
   *********************************************************************/
   function childOf (child, key) {
 
+    // Wrap a bare string or number in the text component
     if (Utils.isString(child) || Utils.isNumber(child)) {
       return React.createElement(ctx.Registry.Text, { key: key }, child);
     }
 
+    // Pass each other child on as it is
     return child;
 
   }
@@ -55,16 +58,20 @@ export default function Section (ctx) {
   *********************************************************************/
   function SectionComponent (props) {
 
+    // Read the level of the headings inside
     const level = useSectionLevel(props.level);
 
+    // Return the section, with its level for each heading
     return React.createElement(HeadingLevelProvider, { level: level },
       React.createElement(View, { testID: props.testID },
         React.Children.toArray(props.children).map(childOf)));
 
   }
 
+  // Name the component for the inspector
   SectionComponent.displayName = 'Section';
 
+  // Return the component
   return SectionComponent;
 
 }

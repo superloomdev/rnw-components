@@ -29,6 +29,7 @@ Search factory.
 *********************************************************************/
 export default function Search (ctx) {
 
+  // Bind the injected React, the utilities, the host elements, the behaviors and the field parts
   const React = ctx.React;
   const Utils = ctx.Utils;
   const { View } = ctx.ReactNative;
@@ -91,11 +92,14 @@ export default function Search (ctx) {
       // The empty field's default hint; an explicit empty string stays empty
       placeholder: Utils.isString(props.placeholder) ? props.placeholder : 'Search',
       onBlur: function (event) {
+
         // A populated blur keeps an expandable field open; an empty one
         // asks its owner to collapse
         if (typeof props.onBlur === 'function') {
           props.onBlur(event);
         }
+
+        // Ask for the collapse when the field is left empty
         if (expandable && expanded && Utils.isEmptyString(populatedRef.current)
           && typeof props.onCollapseRequest === 'function') {
           props.onCollapseRequest();
@@ -111,7 +115,11 @@ export default function Search (ctx) {
       onChangeText: field.inputProps.onChangeText,
       onClear: props.onClear,
       onCollapseRequest: function () {
+
+        // Remember that Escape closed the field
         escapeCollapse.current = true;
+
+        // Tell the caller only when it listens
         if (typeof props.onCollapseRequest === 'function') {
           props.onCollapseRequest();
         }
@@ -135,6 +143,7 @@ export default function Search (ctx) {
     // After an Escape collapse the trigger is mounted fresh; return focus
     // to it once, then clear the flag so a blur collapse leaves focus alone
     React.useEffect(function () {
+      // Give the focus back one time after an Escape
       if (expandable && !expanded && escapeCollapse.current === true) {
         escapeCollapse.current = false;
         focusNode(triggerRef.current);
@@ -236,6 +245,7 @@ export default function Search (ctx) {
     // One action slot is reserved on each side of the text, clear or not
     const reserve = geometry.slotWidth - presentation.borderSide;
 
+    // Return the field inside the search landmark
     return React.createElement(View, {
       accessibilityLabel: name,
       role: 'search',
@@ -266,8 +276,10 @@ export default function Search (ctx) {
 
   }
 
+  // Name the component for the inspector
   SearchComponent.displayName = 'Search';
 
+  // Return the component
   return SearchComponent;
 
 }

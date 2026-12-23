@@ -3,6 +3,8 @@
 let counter = 0;
 
 const valueOf = function (props) {
+
+  // Return the first value that is set: the live one, the first one or the smallest
   return props.value === undefined
     ? props.defaultValue === undefined ? props.min === undefined ? 0 : props.min : props.defaultValue
     : props.value;
@@ -14,7 +16,11 @@ export default Object.freeze({
   interactions: Object.freeze(['hover', 'focus', 'pressed']),
   releaseBeforeMove: true,
   mount: function (React, upstream, props) {
+
+    // Count the sliders, so that each one has its own id
     counter = counter + 1;
+
+    // Return the upstream slider with the same value and state
     return React.createElement(upstream.Slider, {
       id: 'reference-slider-' + counter,
       labelText: props.label,

@@ -13,7 +13,11 @@ let counter = 0;
 export default Object.freeze({
   kind: 'render-web',
   mount: function (React, upstream, props) {
+
+    // Count the fields, so that each one has its own id
     counter = counter + 1;
+
+    // Return the upstream field with the same value and state
     return React.createElement(upstream.TextArea, {
       id: 'reference-text-area-' + counter,
       labelText: typeof props.label === 'string' ? props.label : props.accessibilityLabel,
@@ -21,6 +25,8 @@ export default Object.freeze({
       placeholder: props.placeholder,
       value: props.value,
       onChange: function () {
+
+        // Ignore the change, because the page only measures
         return undefined;
       },
       rows: props.rows,

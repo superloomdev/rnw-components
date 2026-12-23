@@ -15,6 +15,7 @@ ToggletipActions factory.
 *********************************************************************/
 export default function ToggletipActions (ctx) {
 
+  // Bind the injected React and the host elements
   const React = ctx.React;
   const { View } = ctx.ReactNative;
 
@@ -28,13 +29,16 @@ export default function ToggletipActions (ctx) {
   *********************************************************************/
   function ToggletipActionsComponent (props) {
 
+    // Read the actions, two at most
     const actions = Array.isArray(props.actions) ? props.actions.slice(0, 2) : [];
 
+    // Return the row of the actions
     return React.createElement(View, {
       style: { backgroundColor: ctx.color('tooltip_container'), flexDirection: 'row', gap: ctx.token('spacing.spacing_05'), justifyContent: 'space-between' },
       testID: props.testID
     },
     actions.map(function (action, index) {
+      // Draw a link when the action is one
       if (action.kind === 'link') {
         return React.createElement(ctx.Registry.Link, {
           href: action.href,
@@ -43,6 +47,8 @@ export default function ToggletipActions (ctx) {
           onPress: action.onPress
         }, action.label);
       }
+
+      // Draw each other action as a button
       return React.createElement(ctx.Registry.Button, {
         focusRingLeaf: 'focus_ring_inverse',
         kind: 'primary',
@@ -54,8 +60,10 @@ export default function ToggletipActions (ctx) {
 
   }
 
+  // Name the component for the inspector
   ToggletipActionsComponent.displayName = 'ToggletipActions';
 
+  // Return the component
   return ToggletipActionsComponent;
 
 }

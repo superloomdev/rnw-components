@@ -18,6 +18,7 @@ SkipToContent factory.
 *********************************************************************/
 export default function SkipToContent (ctx) {
 
+  // Bind the injected React and the web form of the link
   const React = ctx.React;
   const WebComponent = SkipToContentWeb(ctx);
 
@@ -31,12 +32,15 @@ export default function SkipToContent (ctx) {
   *********************************************************************/
   function SkipToContentComponent (props) {
 
+    // Return the link on the web, and nothing on a native platform
     return ctx.platform.split({ web: React.createElement(WebComponent, props) });
 
   }
 
+  // Name the component for the inspector
   SkipToContentComponent.displayName = 'SkipToContent';
 
+  // Return the component
   return SkipToContentComponent;
 
 }

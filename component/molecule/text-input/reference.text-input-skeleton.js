@@ -8,6 +8,8 @@ export default Object.freeze({
   kind: 'render-web',
   body: Object.freeze({ width: 320 }),
   mount: function (React, upstream, props) {
+
+    // Return the upstream skeleton with the same size
     return React.createElement(upstream.TextInputSkeleton, {
       hideLabel: props.hideLabel === true,
       size: props.size || 'md'

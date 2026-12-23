@@ -11,6 +11,8 @@ export default Object.freeze({
   // 320 body in a 375 window
   narrow: Object.freeze({ window: 375, width: 320 }),
   mount: function (React, upstream, props) {
+
+    // Return the upstream skeleton with the same count and size
     return React.createElement(upstream.BreadcrumbSkeleton, {
       items: props.items,
       noTrailingSlash: props.noTrailingSlash === true,

@@ -13,6 +13,7 @@ ToggletipLabel factory.
 *********************************************************************/
 export default function ToggletipLabel (ctx) {
 
+  // Bind the injected React and the host elements
   const React = ctx.React;
   const { Text } = ctx.ReactNative;
 
@@ -26,6 +27,7 @@ export default function ToggletipLabel (ctx) {
   *********************************************************************/
   function ToggletipLabelComponent (props) {
 
+    // Return the label with its space before the button
     return React.createElement(Text, {
       style: [ctx.typeStyle('label01'), {
         color: ctx.color('text_secondary'),
@@ -37,8 +39,10 @@ export default function ToggletipLabel (ctx) {
 
   }
 
+  // Name the component for the inspector
   ToggletipLabelComponent.displayName = 'ToggletipLabel';
 
+  // Return the component
   return ToggletipLabelComponent;
 
 }

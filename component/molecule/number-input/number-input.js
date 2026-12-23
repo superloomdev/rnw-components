@@ -24,6 +24,7 @@ NumberInput factory.
 *********************************************************************/
 export default function NumberInput (ctx) {
 
+  // Bind the injected React, the utilities, the host elements, the behaviors and the field parts
   const React = ctx.React;
   const Utils = ctx.Utils;
   const { View } = ctx.ReactNative;
@@ -121,6 +122,8 @@ export default function NumberInput (ctx) {
     const dividerHeight = ctx.metric('NumberInput', 'dividerHeight');
     const dividerWidth = ctx.metric('NumberInput', 'dividerWidth');
     const divider = function (name, start, shown) {
+
+      // Return one line between two buttons, hidden while a button is active
       return React.createElement(View, {
         'aria-hidden': true,
         key: name,
@@ -178,6 +181,7 @@ export default function NumberInput (ctx) {
     divider('start', 0, invalid && !state.disabled && !downLive),
     divider('center', geometry.slotWidth - dividerWidth / 2, !downLive && !upLive));
 
+    // Return the field with its two step buttons
     return renderField({
       owner: 'NumberInput',
       props: props,
@@ -200,8 +204,10 @@ export default function NumberInput (ctx) {
 
   }
 
+  // Name the component for the inspector
   NumberInputComponent.displayName = 'NumberInput';
 
+  // Return the component
   return NumberInputComponent;
 
 }

@@ -10,7 +10,11 @@ let counter = 0;
 export default Object.freeze({
   kind: 'render-web',
   mount: function (React, upstream, props) {
+
+    // Count the boxes, so that each one has its own id
     counter = counter + 1;
+
+    // Return the upstream checkbox with the same state and texts
     return React.createElement(upstream.Checkbox, {
       id: 'reference-checkbox-' + counter,
       labelText: props.label,
@@ -21,6 +25,8 @@ export default Object.freeze({
       invalidText: props.invalidText,
       helperText: props.helperText,
       onChange: function () {
+
+        // Ignore the change, because the page only measures
         return undefined;
       }
     });

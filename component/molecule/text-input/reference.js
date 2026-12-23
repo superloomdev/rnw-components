@@ -9,7 +9,11 @@ let counter = 0;
 export default Object.freeze({
   kind: 'render-web',
   mount: function (React, upstream, props) {
+
+    // Count the fields, so that each one has its own id
     counter = counter + 1;
+
+    // Return the upstream field with the same value and state
     return React.createElement(upstream.TextInput, {
       id: 'reference-text-input-' + counter,
       labelText: typeof props.label === 'string' ? props.label : props.accessibilityLabel,
@@ -18,6 +22,8 @@ export default Object.freeze({
       value: props.value,
       defaultValue: props.defaultValue,
       onChange: function () {
+
+        // Ignore the change, because the page only measures
         return undefined;
       },
       size: props.size || 'md',

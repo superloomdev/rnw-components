@@ -6,6 +6,8 @@
 export default Object.freeze({
   kind: 'render-web',
   mount: function (React, upstream) {
+
+    // Return the upstream skeleton
     return React.createElement(upstream.IconSkeleton);
   },
   parts: Object.freeze({

@@ -10,6 +10,8 @@ export default Object.freeze({
   kind: 'render-web',
   interactions: Object.freeze(['hover', 'focus', 'pressed']),
   mount: function (React, upstream, props) {
+
+    // Return the upstream icon button with the same kind and size
     return React.createElement(upstream.IconButton, {
       label: props.label,
       kind: props.kind,

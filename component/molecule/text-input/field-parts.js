@@ -19,6 +19,7 @@ owning factory, never during render.
 *********************************************************************/
 export default function createFieldParts (ctx) {
 
+  // Bind the injected React, the utilities and the host elements
   const React = ctx.React;
   const Utils = ctx.Utils;
   const { Text, View, Pressable } = ctx.ReactNative;
@@ -40,11 +41,13 @@ export default function createFieldParts (ctx) {
   *********************************************************************/
   function actionGeometry (owner, height) {
 
+    // Read the sizes of the icon and of the button
     const iconSize = ctx.metric(owner, 'iconSize');
     const actionInset = ctx.metric(owner, 'actionInset');
     const actionSize = ctx.metric(owner, 'actionSize');
     const actionGap = ctx.metric(owner, 'actionGap');
 
+    // Return a button as tall as the field when the theme draws a square
     if (ctx.enum('anatomy.field_action') === 'square') {
       return {
         faceEndInset: 0,
@@ -56,7 +59,10 @@ export default function createFieldParts (ctx) {
       };
     }
 
+    // Keep the face inside the height of the field
     const faceSize = Math.min(actionSize, height);
+
+    // Return the geometry of a face around the icon
     return {
       faceEndInset: actionInset + iconSize / 2 - faceSize / 2,
       faceSize: faceSize,
@@ -105,13 +111,17 @@ export default function createFieldParts (ctx) {
   *********************************************************************/
   function FieldAction (props) {
 
+    // Reject a button with no behavior
     if (Utils.isNullOrUndefined(props.button) || Utils.isNullOrUndefined(props.button.state)) {
       throw new TypeError('FieldAction requires a useButton result');
     }
+
+    // Reject a button with no geometry
     if (Utils.isNullOrUndefined(props.geometry) || !Utils.isNumber(props.height)) {
       throw new TypeError('FieldAction requires actionGeometry and the field height');
     }
 
+    // Read the state, the side and the size of the button
     const button = props.button;
     const state = button.state;
     const g = props.geometry;
@@ -129,7 +139,11 @@ export default function createFieldParts (ctx) {
     // `search/_search.scss`, `number-input/_number-input.scss:176-205`),
     // and clips the state layers to the face's own corners
     const edgeOf = function (side) {
+
+      // Read the border the caller names for this side
       const declared = props.edgeStyle === undefined || props.edgeStyle === null ? undefined : props.edgeStyle['border' + side + 'Width'];
+
+      // Return that width, or the one that each side shares
       return Utils.isNumber(declared) ? declared : edgeWidth;
     };
     const edges = { bottom: -edgeOf('Bottom'), left: -edgeOf('Left'), right: -edgeOf('Right'), top: -edgeOf('Top') };
@@ -174,6 +188,7 @@ export default function createFieldParts (ctx) {
     })
     );
 
+    // Draw the face with the ring of the focus
     const face = React.createElement(View, {
       testID: props.testID === undefined ? undefined : props.testID + '-face',
       style: [
@@ -217,6 +232,7 @@ export default function createFieldParts (ctx) {
       ]
     });
 
+    // Lay the area that takes the press over the face
     const target = React.createElement(Pressable, Object.assign({}, button.rootProps, {
       'aria-hidden': hidden ? true : undefined,
       ref: props.buttonRef,
@@ -288,6 +304,7 @@ export default function createFieldParts (ctx) {
   *********************************************************************/
   function renderField (options) {
 
+    // Read the field, its presentation and its state
     const props = options.props;
     const field = options.field;
     const presentation = options.presentation;
@@ -317,6 +334,7 @@ export default function createFieldParts (ctx) {
         }
       }, options.overlays);
 
+    // Return the label, the frame with the input and the message
     return React.createElement(View, Object.assign({}, options.rootProps, field.rootProps, { style: [{ position: 'relative' }, presentation.root, options.rootStyle] }),
       options.renderLabel === false || !labelled ? null : React.createElement(Text, Object.assign({}, field.labelProps, { style: presentation.label }), props.label),
       React.createElement(View, { style: [presentation.frame, options.frameStyle] },
@@ -352,6 +370,7 @@ export default function createFieldParts (ctx) {
   }
 
 
+  // Return the parts that each field composes
   return {
     FieldAction: FieldAction,
     actionGeometry: actionGeometry,

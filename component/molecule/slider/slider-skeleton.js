@@ -25,6 +25,7 @@ SliderSkeleton factory.
 *********************************************************************/
 export default function SliderSkeleton (ctx) {
 
+  // Bind the injected React, the host elements and the slider parts
   const React = ctx.React;
   const { View } = ctx.ReactNative;
   const parts = createSliderParts(ctx);
@@ -39,6 +40,7 @@ export default function SliderSkeleton (ctx) {
   *********************************************************************/
   function SliderSkeletonComponent (props) {
 
+    // Read the size of the two range labels
     const rangeWidth = ctx.metric('SliderSkeleton', 'rangeWidth');
     const rangeHeight = ctx.metric('SliderSkeleton', 'rangeHeight');
 
@@ -48,6 +50,8 @@ export default function SliderSkeleton (ctx) {
     const [minFace, onMinLayout] = ctx.useFaceSize();
     const [maxFace, onMaxLayout] = ctx.useFaceSize();
     const endpoint = function (key, face, onLayout) {
+
+      // Return the bar in the place of one range label
       return React.createElement(View, {
         key: key,
         onLayout: onLayout,
@@ -68,6 +72,7 @@ export default function SliderSkeleton (ctx) {
       state: {}
     });
 
+    // Return the skeleton with its track between the two labels
     return React.createElement(View, {
       'aria-hidden': true,
       style: { alignSelf: 'flex-start', maxWidth: 100 + '%' },
@@ -105,8 +110,10 @@ export default function SliderSkeleton (ctx) {
 
   }
 
+  // Name the component for the inspector
   SliderSkeletonComponent.displayName = 'SliderSkeleton';
 
+  // Return the component
   return SliderSkeletonComponent;
 
 }

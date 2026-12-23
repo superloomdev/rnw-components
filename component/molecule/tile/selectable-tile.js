@@ -21,6 +21,7 @@ SelectableTile factory.
 *********************************************************************/
 export default function SelectableTile (ctx) {
 
+  // Bind the injected React, the utilities, the host elements and the behaviors
   const React = ctx.React;
   const Utils = ctx.Utils;
   const { Pressable, Text, View } = ctx.ReactNative;
@@ -48,6 +49,8 @@ export default function SelectableTile (ctx) {
     const interaction = useInteractionState({
       disabled: disabled,
       onPress: function () {
+
+        // Turn the selection over
         setSelected(!selected);
       }
     });
@@ -109,7 +112,10 @@ export default function SelectableTile (ctx) {
 
   }
 
+  // Name the component for the inspector
   SelectableTileComponent.displayName = 'SelectableTile';
+
+  // Return the component
   return SelectableTileComponent;
 
 }

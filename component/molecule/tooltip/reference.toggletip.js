@@ -5,14 +5,20 @@
 export default Object.freeze({
   kind: 'render-web',
   mount: function (React, upstream, props) {
+
+    // Return the upstream label beside the button and its bubble
     return React.createElement('div', { style: { display: 'flex', alignItems: 'center' } },
       React.createElement(upstream.ToggletipLabel, null, props.label),
       React.createElement(upstream.Toggletip, { align: props.align, autoAlign: props.autoAlign === true, defaultOpen: props.defaultOpen === true },
         React.createElement(upstream.ToggletipButton, { label: props.buttonLabel }, (function () {
+          // Read the glyph at its small size, or the only size it has
           const literal = upstream.tokens['icon.info'];
           const sized = literal.sizes && literal.sizes['16'] ? literal.sizes['16'] : literal;
+
+          // Return the glyph as the upstream button draws it
           return React.createElement('svg', { viewBox: sized.viewBox, 'aria-hidden': true, fill: 'currentColor', width: 16, height: 16 },
             sized.paths.map(function (path, index) {
+              // Draw one path of the glyph
               return React.createElement('path', { key: index, d: path.d, fillRule: path.fillRule });
             }));
         })()),
@@ -20,6 +26,7 @@ export default Object.freeze({
           React.createElement('p', null, props.content),
           props.actions === undefined ? null : React.createElement(upstream.ToggletipActions, null,
             props.actions.slice(0, 2).map(function (action, i) {
+              // Draw one action as a link or as a button
               return action.kind === 'link'
                 ? React.createElement(upstream.Link, { key: i, href: action.href || '#' }, action.label)
                 : React.createElement(upstream.Button, { key: i, size: 'sm' }, action.label);

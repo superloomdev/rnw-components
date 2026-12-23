@@ -8,6 +8,8 @@ export default Object.freeze({
   kind: 'render-web',
   interactions: Object.freeze(['hover', 'focus', 'pressed']),
   mount: function (React, upstream, props) {
+
+    // Return the upstream tag with the same type and state
     return React.createElement(upstream.OperationalTag, {
       text: props.text,
       type: props.type ? String(props.type).replace(/_/g, '-') : undefined,

@@ -10,9 +10,13 @@
 export default Object.freeze({
   kind: 'render-web',
   mount: function (React, upstream, props) {
+
+    // Mount nothing for a visited link, which a page cannot force
     if (props.visited === true) {
       return null;
     }
+
+    // Return the upstream link with the same state and size
     return React.createElement(upstream.Link, {
       href: props.disabled === true ? undefined : props.href,
       inline: props.inline === true,

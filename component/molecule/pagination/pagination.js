@@ -11,12 +11,17 @@
 import SPEC from './spec.pagination.js';
 
 export default function Pagination (ctx) {
+
+  // Bind the injected React, the utilities, the host elements and the behaviors
   const React = ctx.React;
   const Utils = ctx.Utils;
   const { Text, View } = ctx.ReactNative;
   const { useControllableState } = ctx.behaviors;
 
+  // Draw the bar with the page size, the range and the page
   function PaginationComponent (props) {
+
+    // Read the sizes, the count and the page
     const pageSizes = Utils.isArray(props.pageSizes) && !Utils.isEmptyArray(props.pageSizes) ? props.pageSizes : [10];
     const pageSize = Utils.isNumber(props.pageSize) ? props.pageSize : pageSizes[0];
     const pagesUnknown = props.pagesUnknown === true;
@@ -24,11 +29,15 @@ export default function Pagination (ctx) {
     const totalItems = Utils.isNumber(props.totalItems) ? props.totalItems : undefined;
     const totalPages = totalItems === undefined ? 0 : Math.max(Math.ceil(totalItems / pageSize), 1);
     const emit = function (next) {
+
+      // Tell the caller only when it listens
       if (typeof props.onChange === 'function') {
         props.onChange(next);
       }
     };
     const pair = useControllableState({ defaultValue: 1, onChange: function (next) {
+
+      // Report the new page with the size in use
       emit({ page: next, pageSize: pageSize });
     }, value: props.page });
     const page = Math.min(Math.max(pair[0], 1), Math.max(totalPages, 1));
@@ -42,9 +51,11 @@ export default function Pagination (ctx) {
     const collapsed = Utils.isNumber(barWidth) && barWidth < ctx.metric('Pagination', 'collapseWidth');
     // The range text (upstream defaults)
     const itemRangeText = typeof props.itemRangeText === 'function' ? props.itemRangeText : function (min, max, total) {
+      // Name the range and the total
       return min + '–' + max + ' of ' + total + ' items';
     };
     const itemText = typeof props.itemText === 'function' ? props.itemText : function (min, max) {
+      // Name the range when the total is not known
       return min + '–' + max + ' items';
     };
     const countText = pagesUnknown || !totalItems
@@ -71,18 +82,24 @@ export default function Pagination (ctx) {
     const sizeSelect = React.createElement(Select, Object.assign({}, selectProps, {
       dividerEnd: { colorLeaf: 'pagination_divider', width: ctx.metric('Pagination', 'dividerWidth') },
       items: pageSizes.map(function (v) {
+        // Offer one page size
         return { label: String(v), value: String(v) };
       }),
       onChange: function (v) {
+
+        // Go back to the first page, because the pages have another size now
         emit({ page: 1, pageSize: Number(v) });
       },
       value: String(pageSize)
     }));
     const pageSelect = pagesUnknown === true ? null : React.createElement(Select, Object.assign({}, selectProps, {
       items: Array.from({ length: totalPages }, function (_, i) {
+        // Offer one page
         return { label: String(i + 1), value: String(i + 1) };
       }),
       onChange: function (v) {
+
+        // Go to the chosen page
         setPage(Number(v));
       },
       value: String(page)
@@ -92,6 +109,8 @@ export default function Pagination (ctx) {
     // height, border-inline-start 1px in the border box; probe buttons 40,
     // glyph x 731.5 = 719 + 1 + 11.5), so the face is one divider narrower
     const button = function (icon, label, atEnd, onPress) {
+
+      // Return one arrow behind its divider
       return React.createElement(View, { dataSet: { part: 'button' }, style: { borderStartColor: ctx.color('pagination_divider'), borderStartWidth: ctx.metric('Pagination', 'dividerWidth'), height: size, width: size } },
         React.createElement(ctx.Registry.IconButton, {
           align: 'top',
@@ -114,9 +133,16 @@ export default function Pagination (ctx) {
     const totalPages1 = Math.max(totalPages, 1);
     const pageRange = typeof props.pageRangeText === 'function' ? props.pageRangeText(page, totalPages1) : 'of ' + totalPages1 + ' ' + (totalPages1 === 1 ? 'page' : 'pages');
     const rightText = pagesUnknown ? (typeof props.pageText === 'function' ? props.pageText(page) : 'page ' + page) : pageRange;
+
+    // Return the bar, without its selects in a narrow space
     return React.createElement(View, {
       onLayout: function (e) {
-        const w = e.nativeEvent.layout.width; if (w !== barWidth) {
+
+        // Read the width the bar has
+        const w = e.nativeEvent.layout.width;
+
+        // Keep the width only when it changed, so no render follows
+        if (w !== barWidth) {
           setBarWidth(w);
         }
       },
@@ -135,14 +161,19 @@ export default function Pagination (ctx) {
       collapsed ? null : pageSelect,
       collapsed ? null : React.createElement(Text, { dataSet: { part: 'text' }, style: [{ color: ctx.color('pagination_label'), marginEnd: ctx.metric('Pagination', 'textGap'), marginStart: pagesUnknown ? ctx.metric('Pagination', 'textGap') : divider }, type] }, rightText),
       button('caret_left', Utils.isString(props.backwardText) ? props.backwardText : 'Previous page', page <= 1, function () {
+        // Go one page back
         setPage(page - 1);
       }),
       button('caret_right', Utils.isString(props.forwardText) ? props.forwardText : 'Next page', pagesUnknown !== true && page >= totalPages, function () {
+        // Go one page forward
         setPage(page + 1);
       })));
   }
 
+  // Name the component for the inspector
   PaginationComponent.displayName = 'Pagination';
+
+  // Return the component
   return PaginationComponent;
 }
 Pagination.spec = SPEC;

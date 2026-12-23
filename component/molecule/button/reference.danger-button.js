@@ -9,9 +9,13 @@
 export default Object.freeze({
   kind: 'render-web',
   mount: function (React, upstream, props) {
+
+    // Mount nothing for a selected state, which the upstream does not have
     if (props.selected === true) {
       return null;
     }
+
+    // Return the upstream button with the same kind and size
     return React.createElement(upstream.DangerButton, {
       kind: props.kind,
       size: props.size || 'lg',

@@ -23,6 +23,7 @@ ProgressIndicatorSkeleton factory.
 *********************************************************************/
 export default function ProgressIndicatorSkeleton (ctx) {
 
+  // Bind the injected React and the host elements
   const React = ctx.React;
   const { View } = ctx.ReactNative;
 
@@ -47,6 +48,8 @@ export default function ProgressIndicatorSkeleton (ctx) {
     // Render one skeleton step: glyph, label block and line on the step's
     // own geometry; the label block shares the glyph's top margin
     const step = function (index) {
+
+      // Return the step for this direction
       return React.createElement(View, {
         role: 'listitem',
         key: index,
@@ -115,13 +118,16 @@ export default function ProgressIndicatorSkeleton (ctx) {
         flexDirection: vertical ? 'column' : 'row'
       }
     }, Array.from({ length: ctx.metric('ProgressIndicatorSkeleton', 'count') }, function (empty, index) {
+      // Draw one step
       return step(index);
     }));
 
   }
 
+  // Name the component for the inspector
   ProgressIndicatorSkeletonComponent.displayName = 'ProgressIndicatorSkeleton';
 
+  // Return the component
   return ProgressIndicatorSkeletonComponent;
 
 }

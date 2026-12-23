@@ -18,6 +18,7 @@ Button factory.
 *********************************************************************/
 export default function Button (ctx) {
 
+  // Bind the injected React, the utilities, the host elements and the behaviors
   const React = ctx.React;
   const Utils = ctx.Utils;
   const { Pressable, Text, View } = ctx.ReactNative;
@@ -50,6 +51,8 @@ export default function Button (ctx) {
   @return {Object} - React element
   *********************************************************************/
   function ButtonComponent (props) {
+
+    // Measure the drawn face only when the press area has a floor
     const [faceSize, onFaceLayout] = props.pressFloor === true ? ctx.useFaceSize() : [null, undefined];
 
     // Init the behavior and its state
@@ -101,9 +104,13 @@ export default function Button (ctx) {
     // action sits on the inverse surface, whose ring is `focus_ring_inverse`)
     // or drop the page-color line inside it (`focusRingGap: false`)
     const ring = Object.assign({}, ctx.focusRing('button', state, borderWidth, { gap: props.focusRingGap === false ? false : undefined, ringLeaf: props.focusRingLeaf }));
+
+    // Let the pressed border show through the ring
     if (state.pressed && Utils.isString(ring.borderColor) && ctx.color('button_' + kind + '_border_active') !== ctx.color('button_' + kind + '_border')) {
       delete ring.borderColor;
     }
+
+    // Keep the elevation of the button below the ring
     if (Utils.isString(ring.boxShadow) && Utils.isObject(shadow) && Utils.isString(shadow.boxShadow)) {
       ring.boxShadow = ring.boxShadow + ', ' + shadow.boxShadow;
     }
@@ -145,6 +152,7 @@ export default function Button (ctx) {
     const runs = useAnchoredPosition({ anchor: runsRef, flip: false, offset: 0, placement: 'bottom-start' });
     const widestRun = runs.anchor === null ? null : runs.anchor.width;
     React.useEffect(function () {
+      // Report the width of the longest word when the label can wrap
       if (wraps && widestRun !== null) {
         reportMinContent(widestRun + paddingStart + paddingEnd + 2 * borderWidth);
       }
@@ -159,6 +167,7 @@ export default function Button (ctx) {
         ref: runsRef,
         style: { alignItems: 'flex-start', flexShrink: 0 }
       }, breakRuns(Utils, props.children).map(function (run, index) {
+        // Draw one unbreakable part of the label
         return React.createElement(Text, { key: index, style: labelStyle }, run);
       })))) : null;
     const iconPlace = inline
@@ -170,9 +179,13 @@ export default function Button (ctx) {
     // open); the turn transitions on the theme's fast-02 duration and
     // standard productive easing
     const rotation = Utils.isNumber(props.iconRotation) ? props.iconRotation : 0;
+
+    // Turn the icon only when an angle is given
     if (rotation !== 0) {
       iconPlace.transform = [{ rotate: rotation + 'deg' }];
     }
+
+    // Move the turn with the motion of the theme
     iconPlace.transitionDuration = ctx.token('motion.duration_fast_02') + 'ms';
     iconPlace.transitionProperty = 'transform';
     iconPlace.transitionTimingFunction = 'cubic-bezier(' + ctx.token('motion.easing_standard_productive').join(', ') + ')';
@@ -266,8 +279,10 @@ export default function Button (ctx) {
 
   }
 
+  // Name the component for the inspector
   ButtonComponent.displayName = 'Button';
 
+  // Return the component
   return ButtonComponent;
 
 }

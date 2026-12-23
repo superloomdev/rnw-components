@@ -22,6 +22,7 @@ RadioTile factory.
 *********************************************************************/
 export default function RadioTile (ctx) {
 
+  // Bind the injected React, the utilities, the host elements and the behaviors
   const React = ctx.React;
   const Utils = ctx.Utils;
   const { Pressable, Text, View } = ctx.ReactNative;
@@ -50,6 +51,8 @@ export default function RadioTile (ctx) {
       disabled: disabled,
       onFocus: props.onGroupFocus,
       onPress: function () {
+
+        // Check the tile
         setChecked(true);
       }
     });
@@ -114,7 +117,10 @@ export default function RadioTile (ctx) {
 
   }
 
+  // Name the component for the inspector
   RadioTileComponent.displayName = 'RadioTile';
+
+  // Return the component
   return RadioTileComponent;
 
 }

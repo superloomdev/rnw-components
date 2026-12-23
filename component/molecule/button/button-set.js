@@ -24,6 +24,7 @@ ButtonSet factory.
 *********************************************************************/
 export default function ButtonSet (ctx) {
 
+  // Bind the injected React, the utilities and the host elements
   const React = ctx.React;
   const Utils = ctx.Utils;
   const { View } = ctx.ReactNative;
@@ -82,8 +83,11 @@ export default function ButtonSet (ctx) {
     // The items' order: as given, unless fluid sorts them by kind - the
     // kind priority ascending, reversed while the set is stacked
     const ordered = !fluid ? items : items.slice().sort(function (a, b) {
+      // Read the priority of both kinds, the middle one for an unlisted kind
       const pa = KIND_ORDER[a && a.kind] || 4;
       const pb = KIND_ORDER[b && b.kind] || 4;
+
+      // Put the main action last in a row and first in a stack
       return stacked ? pb - pa : pa - pb;
     });
 
@@ -92,9 +96,14 @@ export default function ButtonSet (ctx) {
     // edge - over the previous seat
     return React.createElement(View, {
       onLayout: function (event) {
+
+        // Read the layout the host platform reports
         const layout = event && event.nativeEvent ? event.nativeEvent.layout : undefined;
+
+        // Keep the width only when the platform reports one
         if (layout !== undefined && layout !== null && Utils.isNumber(layout.width)) {
           setWidth(function (previous) {
+            // Return the same width when nothing changed, so no render follows
             return previous === layout.width ? previous : layout.width;
           });
         }
@@ -108,6 +117,7 @@ export default function ButtonSet (ctx) {
       }
     }, ordered.map(function (item, index) {
 
+      // Tell if the item is drawn without a fill
       const ghostish = Utils.inArray(FLUID_GHOSTS, item && item.kind);
 
       // The seat's share of the row for the layout the measured width picks
@@ -180,15 +190,24 @@ export default function ButtonSet (ctx) {
           fill: true,
           // The set's own focus tracking rides beside an item's callbacks
           onBlur: function (event) {
+
+            // Clear the focused seat
             setFocusedIndex(function (previous) {
+              // Keep a focus that moved to another seat already
               return previous === index ? null : previous;
             });
+
+            // Pass the event on to the item
             if (typeof item.onBlur === 'function') {
               item.onBlur(event);
             }
           },
           onFocus: function (event) {
+
+            // Mark this seat as the focused one
             setFocusedIndex(index);
+
+            // Pass the event on to the item
             if (typeof item.onFocus === 'function') {
               item.onFocus(event);
             }
@@ -201,8 +220,10 @@ export default function ButtonSet (ctx) {
 
   }
 
+  // Name the component for the inspector
   ButtonSetComponent.displayName = 'ButtonSet';
 
+  // Return the component
   return ButtonSetComponent;
 
 }

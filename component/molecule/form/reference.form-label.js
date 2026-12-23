@@ -7,6 +7,8 @@
 export default Object.freeze({
   kind: 'render-web',
   mount: function (React, upstream, props) {
+
+    // Return the upstream label in the same state
     return React.createElement(upstream.FormLabel, {
       className: props.disabled === true ? 'cds--label--disabled' : undefined,
       id: props.id

@@ -21,6 +21,7 @@ InlineNotification factory.
 *********************************************************************/
 export default function InlineNotification (ctx) {
 
+  // Bind the injected React, the utilities and the shared parts
   const React = ctx.React;
   const Utils = ctx.Utils;
   const parts = createNotificationParts(ctx);
@@ -45,21 +46,30 @@ export default function InlineNotification (ctx) {
     // The close button calls onCloseButtonClick then onClose; a false
     // return vetoes, else the notification unmounts
     const requestClose = function () {
+
+      // Tell the caller that the button was pressed
       if (typeof props.onCloseButtonClick === 'function') {
         props.onCloseButtonClick();
       }
+
+      // Stay open when the caller refuses the close
       if (typeof props.onClose === 'function' && props.onClose() === false) {
         return;
       }
+
+      // Take the notification away
       closed[1](true);
     };
 
+    // Draw nothing after the close
     if (closed[0]) {
       return null;
     }
 
     // Render the band: details (icon + text), the close in flow at the end
     const role = Utils.inArray(['status', 'alert', 'log'], props.role) ? props.role : 'status';
+
+    // Return the band with its parts
     return parts.frame({ kind: kind, lowContrast: lowContrast, narrow: narrow, owner: owner, role: role, testID: props.testID, fluid: true, width: ctx.metric(owner, 'width') }, [
       parts.details({ contentSized: true, fluid: true, kind: kind, lowContrast: lowContrast, narrow: narrow, owner: owner }, [
         parts.icon({ kind: kind, lowContrast: lowContrast, owner: owner }),
@@ -72,8 +82,10 @@ export default function InlineNotification (ctx) {
 
   }
 
+  // Name the component for the inspector
   InlineNotificationComponent.displayName = 'InlineNotification';
 
+  // Return the component
   return InlineNotificationComponent;
 
 }

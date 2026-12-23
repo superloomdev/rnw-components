@@ -14,6 +14,7 @@ TagSkeleton factory.
 *********************************************************************/
 export default function TagSkeleton (ctx) {
 
+  // Bind the injected React
   const React = ctx.React;
 
 
@@ -26,6 +27,7 @@ export default function TagSkeleton (ctx) {
   *********************************************************************/
   function TagSkeletonComponent (props) {
 
+    // Return a placeholder with the size of the tag
     return React.createElement(ctx.Registry.SkeletonPlaceholder, {
       height: ctx.metric('TagSkeleton', props.size === 'sm' ? 'heightSmall' : 'height'),
       radius: ctx.metric('TagSkeleton', 'radius'),
@@ -35,8 +37,10 @@ export default function TagSkeleton (ctx) {
 
   }
 
+  // Name the component for the inspector
   TagSkeletonComponent.displayName = 'TagSkeleton';
 
+  // Return the component
   return TagSkeletonComponent;
 
 }

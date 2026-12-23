@@ -17,6 +17,7 @@ DefinitionTooltip factory.
 *********************************************************************/
 export default function DefinitionTooltip (ctx) {
 
+  // Bind the injected React, the utilities, the host elements and the behaviors
   const React = ctx.React;
   const Utils = ctx.Utils;
   const { Pressable, Text } = ctx.ReactNative;
@@ -32,12 +33,15 @@ export default function DefinitionTooltip (ctx) {
   *********************************************************************/
   function DefinitionTooltipComponent (props) {
 
+    // Keep the open state and the hover, and name the bubble
     const [open, setOpen] = React.useState(props.defaultOpen === true);
     const bubbleId = useA11yId('sl-definition-tooltip');
     const [hovered, setHovered] = React.useState(false);
 
     // Escape, blur and (in hover mode) the pointer leaving all close it
     const close = function () {
+
+      // Close the bubble
       setOpen(false);
     };
     useEscapeKey(close, open === true);
@@ -50,22 +54,34 @@ export default function DefinitionTooltip (ctx) {
       'aria-expanded': open === true,
       onBlur: close,
       onFocus: function () {
+
+        // Show the hover, and open for the keyboard
         setHovered(true);
         setOpen(true);
       },
       onPointerEnter: function () {
+
+        // Show the hover
         setHovered(true);
+
+        // Open on the pointer only when the caller asked for it
         if (props.openOnHover === true) {
           setOpen(true);
         }
       },
       onPointerLeave: function () {
+
+        // Clear the hover
         setHovered(false);
+
+        // Close with the pointer only when it opened the bubble
         if (props.openOnHover === true) {
           setOpen(false);
         }
       },
       onPress: function () {
+
+        // Open or close the bubble
         setOpen(open !== true);
       },
       style: {
@@ -109,8 +125,10 @@ export default function DefinitionTooltip (ctx) {
 
   }
 
+  // Name the component for the inspector
   DefinitionTooltipComponent.displayName = 'DefinitionTooltip';
 
+  // Return the component
   return DefinitionTooltipComponent;
 
 }

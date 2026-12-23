@@ -9,14 +9,21 @@
 import SPEC from './spec.empty-state.js';
 
 export default function EmptyState (ctx) {
+
+  // Bind the injected React, the utilities, the host elements and the directions
   const React = ctx.React;
   const Utils = ctx.Utils;
   const { Image, Text, View } = ctx.ReactNative;
   const DIRECTIONS = Object.freeze({ top: 'column', right: 'row-reverse', bottom: 'column-reverse', left: 'row' });
 
+  // Draw the empty state with its picture, its texts and its actions
   function EmptyStateComponent (props) {
+
+    // Read the size, and make the reader of the spacing
     const small = props.size === 'sm';
     const gap = function (name) {
+
+      // Return one measure of the theme
       return ctx.metric('EmptyState', name);
     };
     const illustration = props.illustration
@@ -35,6 +42,8 @@ export default function EmptyState (ctx) {
       props.action && Utils.isString(props.action.text) ? React.createElement(View, { dataSet: { part: 'action' }, style: { alignSelf: 'flex-start', flexDirection: 'row', marginBottom: gap('actionGap') } },
         React.createElement(ctx.Registry.Button, { children: props.action.text, kind: props.action.kind || 'tertiary', onPress: props.action.onClick, pressFloor: true, size: 'sm' })) : null,
       props.link && Utils.isString(props.link.text) ? React.createElement(View, { dataSet: { part: 'link' }, style: { alignSelf: 'flex-start' } }, React.createElement(ctx.Registry.Link, { children: props.link.text, href: props.link.href })) : null);
+
+    // Return the picture and the content in the wanted direction
     return React.createElement(View, {
       dataSet: { part: 'root' },
       style: { flexDirection: props.illustration ? (DIRECTIONS[props.illustrationPosition] || 'column') : 'row' },
@@ -42,7 +51,10 @@ export default function EmptyState (ctx) {
     }, illustration, content);
   }
 
+  // Name the component for the inspector
   EmptyStateComponent.displayName = 'EmptyState';
+
+  // Return the component
   return EmptyStateComponent;
 }
 EmptyState.spec = SPEC;

@@ -30,6 +30,7 @@ The sequence's n-th draw between min and max, the primary's formula.
 *********************************************************************/
 function step (min, max, n) {
 
+  // Return the fixed value for this line, inside the range
   return Math.floor(RANDOMS[n % 3] * (max - min + 1)) + min;
 
 }
@@ -44,6 +45,7 @@ SkeletonText factory.
 *********************************************************************/
 export default function SkeletonText (ctx) {
 
+  // Bind the injected React, the host elements and the utilities
   const React = ctx.React;
   const { View } = ctx.ReactNative;
   const Utils = ctx.Utils;
@@ -58,6 +60,7 @@ export default function SkeletonText (ctx) {
   *********************************************************************/
   function SkeletonTextComponent (props) {
 
+    // Read the count, the width and the look of the lines
     const paragraph = props.paragraph === true;
     const count = paragraph
       ? (Utils.isNumber(props.lineCount) ? props.lineCount : 3)
@@ -69,16 +72,26 @@ export default function SkeletonText (ctx) {
     // The measured root width a percent-width paragraph resolves against
     const [rootWidth, setRootWidth] = React.useState();
     const onLayout = function (event) {
+
+      // Keep the width of the root
       setRootWidth(event.nativeEvent.layout.width);
     };
 
+    // Read the number and the unit of the width
     const widthNum = typeof width === 'number' ? width : parseInt(width, 10);
     const isPercent = Utils.isString(width) && width.endsWith(PCT);
 
+    // Collect the bars
     const lines = [];
+
+    // Add one bar for each line
     for (let index = 0; index < count; index++) {
+      // Start with the width the caller gave
       let lineWidth = width;
+
+      // Vary the width only in a paragraph
       if (paragraph) {
+        // Shorten the line by the unit of its width
         if (typeof width === 'number') {
           // A point width in a paragraph: the primary's per-line formula
           lineWidth = step(Math.max(widthNum - 75, 0), widthNum, index);
@@ -87,6 +100,8 @@ export default function SkeletonText (ctx) {
           lineWidth = rootWidth * widthNum / 100 - step(0, 75, index);
         }
       }
+
+      // Add the bar with its gap
       lines.push(React.createElement(View, {
         key: index,
         style: { marginBottom: gap }
@@ -96,6 +111,7 @@ export default function SkeletonText (ctx) {
       })));
     }
 
+    // Return the lines in a box that reports its width
     return React.createElement(View, {
       onLayout: onLayout,
       style: { alignSelf: 'stretch' },
@@ -104,8 +120,10 @@ export default function SkeletonText (ctx) {
 
   }
 
+  // Name the component for the inspector
   SkeletonTextComponent.displayName = 'SkeletonText';
 
+  // Return the component
   return SkeletonTextComponent;
 
 }

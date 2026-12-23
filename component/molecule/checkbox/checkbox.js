@@ -17,6 +17,7 @@ Checkbox factory.
 *********************************************************************/
 export default function Checkbox (ctx) {
 
+  // Bind the injected React, the utilities, the host elements and the behaviors
   const React = ctx.React;
   const Utils = ctx.Utils;
   const { Pressable, Text, View } = ctx.ReactNative;
@@ -173,8 +174,10 @@ export default function Checkbox (ctx) {
 
   }
 
+  // Name the component for the inspector
   CheckboxComponent.displayName = 'Checkbox';
 
+  // Return the component
   return CheckboxComponent;
 
 }

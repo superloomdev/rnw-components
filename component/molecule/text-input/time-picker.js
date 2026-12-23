@@ -25,6 +25,7 @@ TimePicker factory.
 *********************************************************************/
 export default function TimePicker (ctx) {
 
+  // Bind the injected React, the utilities, the host elements, the behaviors and the field parts
   const React = ctx.React;
   const Utils = ctx.Utils;
   const { Text, View } = ctx.ReactNative;
@@ -75,9 +76,11 @@ export default function TimePicker (ctx) {
     // registry member; ordinary children append after them as they are,
     // text scalars wrapped so a native tree can draw them
     const selectMembers = Utils.isArray(props.selects) ? props.selects.map(function (descriptor, index) {
+      // Draw one select from its data
       return React.createElement(ctx.Registry.TimePickerSelect, Object.assign({ key: index }, descriptor));
     }) : [];
     const childMembers = React.Children.map(props.children, function (child) {
+      // Wrap a bare string or number, and pass each element on as it is
       return typeof child === 'string' || typeof child === 'number'
         ? React.createElement(Text, null, child)
         : child;
@@ -113,6 +116,7 @@ export default function TimePicker (ctx) {
       color: presentation.invalidIcon
     }))) : undefined;
 
+    // Return the picker, with its state for each select
     return React.createElement(Compound.Provider, {
       value: {
         disabled: state.disabled,
@@ -162,8 +166,10 @@ export default function TimePicker (ctx) {
 
   }
 
+  // Name the component for the inspector
   TimePickerComponent.displayName = 'TimePicker';
 
+  // Return the component
   return TimePickerComponent;
 
 }

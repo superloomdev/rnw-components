@@ -15,13 +15,16 @@ Switch factory.
 *********************************************************************/
 export default function Switch (ctx) {
 
+  // Bind the injected React, the host elements and the behaviors
   const React = ctx.React;
   const { Pressable, Text, View } = ctx.ReactNative;
   const { useButton } = ctx.behaviors;
 
 
+  // Draw one segment that shows a text
   function SwitchComponent (props) {
 
+    // Read the behavior and the state, and measure the face
     const item = useButton({ disabled: props.disabled === true, onPress: props.onSelect, selected: props.selected === true });
     const [faceSize, onFaceLayout] = ctx.useFaceSize();
     const state = item.state;
@@ -30,6 +33,7 @@ export default function Switch (ctx) {
     const engaged = live && (state.hovered === true || state.pressed === true);
     const low = props.lowContrast === true;
 
+    // Pick the color of the label and the fills of each state
     const labelLeaf = !live ? 'content_switcher_label_disabled'
       : selected ? (low ? 'content_switcher_low_contrast_label_selected' : 'content_switcher_label_selected')
         : engaged ? 'content_switcher_label_hover' : 'content_switcher_label';
@@ -62,6 +66,7 @@ export default function Switch (ctx) {
     const iconLeaf = !live ? 'content_switcher_icon_disabled' : selected ? 'content_switcher_icon_selected' : 'content_switcher_icon';
     const separatorLeaf = !live ? 'content_switcher_separator_disabled' : 'content_switcher_separator';
 
+    // Pick the type of the label
     const typeName = selected && low ? 'content_switcher_label_selected_low_contrast' : 'content_switcher_label';
 
     // Basis 0 shares the row evenly; an unflexed segment keeps its content size on either axis
@@ -137,8 +142,10 @@ export default function Switch (ctx) {
 
   }
 
+  // Name the component for the inspector
   SwitchComponent.displayName = 'Switch';
 
+  // Return the component
   return SwitchComponent;
 
 }

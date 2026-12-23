@@ -6,9 +6,13 @@
 export default Object.freeze({
   kind: 'render-web',
   mount: function (React, upstream, props) {
+
+    // Pick the content below the fold
     const below = props.interactive === true
       ? React.createElement(upstream.Link, { href: '#' }, 'Below the fold link')
       : 'Below the fold content';
+
+    // Return the upstream tile with the same state
     return React.createElement(upstream.ExpandableTile, {
       expanded: props.expanded === true,
       id: 'reference-expandable',

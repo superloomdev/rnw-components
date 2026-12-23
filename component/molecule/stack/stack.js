@@ -21,6 +21,7 @@ Stack factory.
 *********************************************************************/
 export default function Stack (ctx) {
 
+  // Bind the injected React, the utilities and the host elements
   const React = ctx.React;
   const Utils = ctx.Utils;
   const { View } = ctx.ReactNative;
@@ -36,10 +37,12 @@ export default function Stack (ctx) {
   *********************************************************************/
   function gapOf (gap) {
 
+    // Return no gap for a step the scale does not have
     if (!Utils.isNumber(gap) || !Number.isInteger(gap) || gap < 1 || gap > MAX_STEP) {
       return undefined;
     }
 
+    // Return the space of this step
     return ctx.metric('Stack', 'gap' + (gap < 10 ? '0' + gap : String(gap)));
 
   }
@@ -54,8 +57,10 @@ export default function Stack (ctx) {
   *********************************************************************/
   function StackComponent (props) {
 
+    // Read the direction of the stack
     const horizontal = props.orientation === 'horizontal';
 
+    // Return the box with its gap and its children
     return React.createElement(View, {
       testID: props.testID,
       style: {
@@ -68,6 +73,7 @@ export default function Stack (ctx) {
     // Bare string or number children render through the registry Text:
     // raw text inside a View crashes a native render
     React.Children.toArray(props.children).map(function (child, index) {
+      // Wrap a bare string or number, and pass each element on as it is
       return Utils.isString(child) || Utils.isNumber(child)
         ? React.createElement(ctx.Registry.Text, { key: index }, child)
         : child;
@@ -75,8 +81,10 @@ export default function Stack (ctx) {
 
   }
 
+  // Name the component for the inspector
   StackComponent.displayName = 'Stack';
 
+  // Return the component
   return StackComponent;
 
 }

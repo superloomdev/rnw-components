@@ -19,6 +19,7 @@ FormLabel factory.
 *********************************************************************/
 export default function FormLabel (ctx) {
 
+  // Bind the injected React
   const React = ctx.React;
 
 
@@ -31,6 +32,7 @@ export default function FormLabel (ctx) {
   *********************************************************************/
   function FormLabelComponent (props) {
 
+    // Return the label in the color of its state
     return React.createElement(ctx.Registry.Text, {
       color: props.disabled === true ? 'field_label_disabled' : 'field_label',
       id: props.id,
@@ -40,8 +42,10 @@ export default function FormLabel (ctx) {
 
   }
 
+  // Name the component for the inspector
   FormLabelComponent.displayName = 'FormLabel';
 
+  // Return the component
   return FormLabelComponent;
 
 }

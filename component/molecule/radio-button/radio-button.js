@@ -19,6 +19,7 @@ RadioButton factory.
 *********************************************************************/
 export default function RadioButton (ctx) {
 
+  // Bind the injected React, the host elements and the behaviors
   const React = ctx.React;
   const { Pressable, Text, View } = ctx.ReactNative;
   const { useControllableState, useInteractionState, getA11yState, getA11yRelation, useA11yId } = ctx.behaviors;
@@ -47,6 +48,8 @@ export default function RadioButton (ctx) {
 
     // A press checks the radio; a checked radio ignores it
     const select = function () {
+
+      // Leave a checked radio as it is
       if (checked !== true) {
         setChecked(true);
       }
@@ -85,6 +88,8 @@ export default function RadioButton (ctx) {
     // Render the row: the ring box with its layer and dot, the label, and
     // the press layer over the painted row
     const labelId = useA11yId('radio');
+
+    // Return the row with its press area over it
     return React.createElement(View, {
       onLayout: onLayout,
       // The focus ring is drawn on the ring, so the row itself shows none
@@ -164,11 +169,14 @@ export default function RadioButton (ctx) {
       // roving answer arrives as tabIndex, not the `focusable` prop
       tabIndex: props.focusable === false ? -1 : undefined,
       onKeyDown: function (event) {
+
         // The web press responder activates a radio on Enter only; the radio
         // pattern checks on Space, so Space is handled here
         if (disabled || event.key !== ' ') {
           return;
         }
+
+        // Check the radio, and keep the page from scrolling
         event.preventDefault();
         select();
       },
@@ -178,8 +186,10 @@ export default function RadioButton (ctx) {
 
   }
 
+  // Name the component for the inspector
   RadioButtonComponent.displayName = 'RadioButton';
 
+  // Return the component
   return RadioButtonComponent;
 
 }

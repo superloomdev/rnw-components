@@ -7,6 +7,8 @@
 export default Object.freeze({
   kind: 'render-web',
   mount: function (React, upstream, props) {
+
+    // Return the upstream item around a text block
     return React.createElement(upstream.FormItem, null,
       React.createElement('span', {
         style: Object.assign({ display: 'block' }, upstream.fixtureTextStyle('bodyCompact01'))

@@ -8,10 +8,15 @@ const SECTION = Object.freeze({ component: 'Section', props: Object.freeze({}) }
 
 function sections (count) {
 
+  // Collect one wrapper for each level
   const wrappers = [];
+
+  // Add a section for each level
   for (let i = 0; i < count; i = i + 1) {
     wrappers.push(SECTION);
   }
+
+  // Return the wrappers of the state
   return Object.freeze(wrappers);
 
 }

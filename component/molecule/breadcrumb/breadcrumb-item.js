@@ -30,6 +30,7 @@ BreadcrumbItem factory.
 *********************************************************************/
 export default function BreadcrumbItem (ctx) {
 
+  // Bind the injected React, the utilities and the host elements
   const React = ctx.React;
   const Utils = ctx.Utils;
   const { Text, View } = ctx.ReactNative;
@@ -67,6 +68,8 @@ export default function BreadcrumbItem (ctx) {
 
     // The content: the overflow menu, the link or the link-styled text
     let content;
+
+    // Draw the hidden pages as a menu
     if (Utils.isArray(props.overflow)) {
       content = React.createElement(ctx.Registry.OverflowMenu, {
         caret: { colorLeaf: 'breadcrumb_overflow_caret', offsetX: metrics.overflowUnderlineWidth + 2, size: metrics.caretSize },
@@ -90,6 +93,7 @@ export default function BreadcrumbItem (ctx) {
         iconOffset: metrics.overflowIconOffset - (small ? (ctx.metric('BreadcrumbItem', 'overflowHeight') - metrics.overflowHeight) / 2 : 0),
         iconSize: ctx.metric('BreadcrumbItem', 'iconSize'),
         items: props.overflow.map(function (entry) {
+          // Pass on only what a menu entry reads
           return { href: entry.href, label: entry.label, onPress: entry.onPress };
         }),
         menuOffset: { left: -13, top: 10 },
@@ -99,6 +103,7 @@ export default function BreadcrumbItem (ctx) {
         triggerWidth: metrics.overflowWidth
       });
     } else if (Utils.isString(props.icon)) {
+      // Draw an icon link with its label in a tooltip
       content = React.createElement(ctx.Registry.Tooltip, { align: 'right', label: props.label },
         React.createElement(ctx.Registry.Link, {
           accessibilityLabel: props.label,
@@ -111,6 +116,7 @@ export default function BreadcrumbItem (ctx) {
           typeLeaf: type
         }, ''));
     } else if (Utils.isString(props.href)) {
+      // Draw a page with an address as a link
       content = React.createElement(ctx.Registry.Link, {
         'aria-current': current ? 'page' : undefined,
         blockExpansion: lineTarget ? 'none' : undefined,
@@ -139,6 +145,8 @@ export default function BreadcrumbItem (ctx) {
         style: [ctx.typeStyle(type), { color: ctx.color('breadcrumb_separator'), marginStart: metrics.gap }]
       }, '/');
     const hidden = props.hidden === true;
+
+    // Return the item with its separator
     return React.createElement(View, {
       'aria-hidden': hidden ? true : undefined,
       onLayout: props.onLayout,
@@ -156,8 +164,10 @@ export default function BreadcrumbItem (ctx) {
 
   }
 
+  // Name the component for the inspector
   BreadcrumbItemComponent.displayName = 'BreadcrumbItem';
 
+  // Return the component
   return BreadcrumbItemComponent;
 
 }

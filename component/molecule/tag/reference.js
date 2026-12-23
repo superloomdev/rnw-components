@@ -7,6 +7,8 @@
 export default Object.freeze({
   kind: 'render-web',
   mount: function (React, upstream, props) {
+
+    // Return the upstream tag with the same type and state
     return React.createElement(upstream.Tag, {
       type: props.type ? String(props.type).replace(/_/g, '-') : undefined,
       size: props.size,

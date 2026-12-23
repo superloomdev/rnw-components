@@ -8,6 +8,8 @@ export default Object.freeze({
   // (`pagination/_pagination.scss:44-70`): the narrow set draws a 320 body
   narrow: Object.freeze({ window: 375, width: 320 }),
   mount: function (React, upstream) {
+
+    // Return the upstream skeleton
     return React.createElement(upstream.PaginationSkeleton, null);
   },
   parts: Object.freeze({

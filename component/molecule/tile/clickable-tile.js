@@ -20,6 +20,7 @@ ClickableTile factory.
 *********************************************************************/
 export default function ClickableTile (ctx) {
 
+  // Bind the injected React, the utilities, the host elements and the behaviors
   const React = ctx.React;
   const Utils = ctx.Utils;
   const { Pressable, Text, View } = ctx.ReactNative;
@@ -99,7 +100,10 @@ export default function ClickableTile (ctx) {
 
   }
 
+  // Name the component for the inspector
   ClickableTileComponent.displayName = 'ClickableTile';
+
+  // Return the component
   return ClickableTileComponent;
 
 }

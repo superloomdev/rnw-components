@@ -19,6 +19,7 @@ Popover factory.
 *********************************************************************/
 export default function Popover (ctx) {
 
+  // Bind the injected React, the utilities, the host elements and the behaviors
   const React = ctx.React;
   const Utils = ctx.Utils;
   const { View } = ctx.ReactNative;
@@ -58,6 +59,7 @@ export default function Popover (ctx) {
       flip: props.autoAlign === true
     });
     React.useEffect(function () {
+      // Measure again each time the bubble opens
       if (open === true) {
         anchored.measure();
       }
@@ -65,12 +67,15 @@ export default function Popover (ctx) {
 
     // Escape and an outside press ask the caller to close
     const requestClose = function () {
+
+      // Tell the caller only when it listens
       if (typeof props.onRequestClose === 'function') {
         props.onRequestClose();
       }
     };
     useEscapeKey(requestClose, open === true);
 
+    // Draw the bubble at the side that has room
     const placement = anchored.actualPlacement || align;
     const shift = anchored.shift || { x: 0, y: 0 };
     const bubble = React.createElement(ctx.Registry.PopoverContent, {
@@ -91,6 +96,8 @@ export default function Popover (ctx) {
       name: 'Popover',
       onClose: requestClose,
       render: function () {
+
+        // Return the bubble for the overlay host
         return bubble;
       }
     });
@@ -105,8 +112,10 @@ export default function Popover (ctx) {
 
   }
 
+  // Name the component for the inspector
   PopoverComponent.displayName = 'Popover';
 
+  // Return the component
   return PopoverComponent;
 
 }

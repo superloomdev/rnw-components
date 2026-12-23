@@ -14,6 +14,8 @@ export default Object.freeze({
   // 160 x 48 box that holds it (the step's own box stays 128 x 28.3)
   body: Object.freeze({ width: 160, height: 48 }),
   mount: function (React, upstream, props) {
+
+    // Return the upstream step with the same state and texts
     return React.createElement(upstream.ProgressStep, {
       complete: props.complete,
       current: props.current,

@@ -9,7 +9,10 @@ export default Object.freeze({
   // body in a 375 window
   narrow: Object.freeze({ window: 375, width: 320 }),
   mount: function (React, upstream, props) {
+
+    // Return the upstream grid with the same columns
     return React.createElement(upstream.Grid, props, (props.columns || []).map(function (c, i) {
+      // Draw one upstream column around a text block
       return React.createElement(upstream.Column, Object.assign({ key: i }, c),
         React.createElement('div', { style: upstream.fixtureTextStyle('bodyCompact01') }, c.children));
     }));

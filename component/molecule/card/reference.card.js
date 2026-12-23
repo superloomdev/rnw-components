@@ -4,8 +4,11 @@ export default Object.freeze({
   kind: 'render-web',
   body: Object.freeze({ width: 320 }),
   mount: function (React, upstream, props) {
+
+    // Return the upstream card with the same content and actions
     return React.createElement(upstream.Card, {
       actionIcons: (props.actionIcons || []).map(function (s) {
+        // Map one action icon to its upstream drawing
         return { id: s.label, icon: s.icon === 'edit' ? upstream.Edit : upstream.TrashCan, iconDescription: s.label, onClick: s.onPress };
       }),
       // ProductiveCard defaults to `top` (`ProductiveCard.js:15`); the probe

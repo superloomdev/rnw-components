@@ -20,6 +20,7 @@ NumberInputSkeleton factory.
 *********************************************************************/
 export default function NumberInputSkeleton (ctx) {
 
+  // Bind the injected React and the host elements
   const React = ctx.React;
   const { View } = ctx.ReactNative;
 
@@ -33,6 +34,7 @@ export default function NumberInputSkeleton (ctx) {
   *********************************************************************/
   function NumberInputSkeletonComponent (props) {
 
+    // Return the skeleton of the field, never below its smallest width
     return React.createElement(View, {
       style: { alignSelf: 'stretch', minWidth: ctx.metric('NumberInputSkeleton', 'minWidth') },
       testID: props.testID
@@ -44,8 +46,10 @@ export default function NumberInputSkeleton (ctx) {
 
   }
 
+  // Name the component for the inspector
   NumberInputSkeletonComponent.displayName = 'NumberInputSkeleton';
 
+  // Return the component
   return NumberInputSkeletonComponent;
 
 }

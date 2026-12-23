@@ -23,6 +23,7 @@ ExpandableTile factory.
 *********************************************************************/
 export default function ExpandableTile (ctx) {
 
+  // Bind the injected React, the utilities, the host elements and the behaviors
   const React = ctx.React;
   const Utils = ctx.Utils;
   const { Pressable, Text, View } = ctx.ReactNative;
@@ -51,6 +52,8 @@ export default function ExpandableTile (ctx) {
     const interaction = useInteractionState({
       disabled: disabled,
       onPress: function () {
+
+        // Open or close the tile
         setExpanded(!expanded);
       }
     });
@@ -93,7 +96,11 @@ export default function ExpandableTile (ctx) {
     };
     const above = React.createElement(View, {
       onLayout: function (event) {
+
+        // Read the height above the fold, zero when the platform gives no layout
         const next = event === null || event === undefined || event.nativeEvent === undefined ? 0 : event.nativeEvent.layout.height;
+
+        // Keep the height only when it changed, so no render follows
         if (next !== aboveHeight) {
           setAboveHeight(next);
         }
@@ -155,7 +162,10 @@ export default function ExpandableTile (ctx) {
 
   }
 
+  // Name the component for the inspector
   ExpandableTileComponent.displayName = 'ExpandableTile';
+
+  // Return the component
   return ExpandableTileComponent;
 
 }

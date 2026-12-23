@@ -11,6 +11,8 @@ let counter = 0;
 
 // Numeric props travel to the upstream mount as numbers
 const NUM = function (value) {
+
+  // Return a number, or nothing for a missing value
   return value === undefined ? undefined : Number(value);
 };
 
@@ -20,7 +22,11 @@ export default Object.freeze({
   body: Object.freeze({ width: 320 }),
   interactions: Object.freeze(['hover', 'focus', 'pressed']),
   mount: function (React, upstream, props) {
+
+    // Count the fields, so that each one has its own id
     counter = counter + 1;
+
+    // Return the upstream field with the same value and state
     return React.createElement(upstream.NumberInput, {
       id: 'reference-number-input-' + counter,
       label: typeof props.label === 'string' ? props.label : props.accessibilityLabel,
@@ -29,6 +35,8 @@ export default Object.freeze({
       value: props.value === undefined ? undefined : NUM(props.value),
       defaultValue: props.defaultValue === undefined ? undefined : NUM(props.defaultValue),
       onChange: function () {
+
+        // Ignore the change, because the page only measures
         return undefined;
       },
       min: props.min,

@@ -15,16 +15,25 @@ export default Object.freeze({
   // 375 window (probe `Breadcrumb@375`)
   narrow: Object.freeze({ window: 375, width: 320 }),
   mount: function (React, upstream, props) {
+
+    // Build one upstream item
     const item = function (entry, index) {
+
+      // Draw the hidden pages as the upstream menu
       if (Array.isArray(entry.overflow)) {
         return React.createElement(upstream.BreadcrumbItem, { key: index },
           React.createElement(upstream.OverflowMenu, { 'aria-label': 'More pages', iconDescription: 'More pages' },
             entry.overflow.map(function (option, optionIndex) {
+              // Draw one entry of the menu
               return React.createElement(upstream.OverflowMenuItem, { itemText: option.label !== undefined ? option.label : option, key: optionIndex });
             })));
       }
+
+      // Return the item of a visible page
       return React.createElement(upstream.BreadcrumbItem, { key: index, href: entry.href, isCurrentPage: entry.isCurrentPage === true }, entry.label);
     };
+
+    // Return the upstream row in a box that holds its menu
     return React.createElement('div', { 'data-floating-menu-container': true, style: { position: 'relative' } },
       React.createElement(upstream.Breadcrumb, { noTrailingSlash: props.noTrailingSlash === true, size: props.size }, props.items.map(item)));
   },

@@ -17,6 +17,7 @@ HStack factory.
 *********************************************************************/
 export default function HStack (ctx) {
 
+  // Bind the injected React
   const React = ctx.React;
 
 
@@ -29,12 +30,15 @@ export default function HStack (ctx) {
   *********************************************************************/
   function HStackComponent (props) {
 
+    // Return the stack in a row
     return React.createElement(ctx.Registry.Stack, Object.assign({}, props, { orientation: 'horizontal' }));
 
   }
 
+  // Name the component for the inspector
   HStackComponent.displayName = 'HStack';
 
+  // Return the component
   return HStackComponent;
 
 }

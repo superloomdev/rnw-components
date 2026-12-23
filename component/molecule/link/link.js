@@ -25,6 +25,7 @@ Link factory.
 *********************************************************************/
 export default function Link (ctx) {
 
+  // Bind the injected React, the utilities, the host elements and the behaviors
   const React = ctx.React;
   const Utils = ctx.Utils;
   const { Pressable, Text, View } = ctx.ReactNative;
@@ -40,10 +41,12 @@ export default function Link (ctx) {
   *********************************************************************/
   function LinkComponent (props) {
 
+    // Read the behavior and its state
     const disabled = props.disabled === true;
     const interaction = useInteractionState({ disabled: disabled, onPress: props.onPress });
     const state = interaction.state;
 
+    // Read the size, the middle one for an unknown name
     const size = props.size === 'sm' || props.size === 'lg' ? props.size : 'md';
 
     // The color leaf: disabled, then the inverse pair a composing parent
@@ -69,6 +72,7 @@ export default function Link (ctx) {
       }
       : null;
 
+    // Draw the icon after the text only when one is named
     const icon = Utils.isString(props.icon) && !Utils.isEmptyString(props.icon)
       ? React.createElement(View, {
         style: { marginStart: ctx.metric('Link', 'iconGap') }
@@ -84,6 +88,7 @@ export default function Link (ctx) {
     // floor, centered on the face; before the first layout it covers the face
     const [faceSize, onLayout] = ctx.useFaceSize();
 
+    // Return the link with its press area over the face
     return React.createElement(View, {
       style: { alignSelf: 'flex-start', position: 'relative' }
     },
@@ -109,8 +114,10 @@ export default function Link (ctx) {
 
   }
 
+  // Name the component for the inspector
   LinkComponent.displayName = 'Link';
 
+  // Return the component
   return LinkComponent;
 
 }

@@ -11,6 +11,8 @@
 export default Object.freeze({
   kind: 'render-web',
   mount: function (React, upstream, props) {
+
+    // Return the upstream box with the same ratio
     return React.createElement(upstream.AspectRatio, {
       ratio: props.ratio
     }, React.createElement('span', { className: 'cds--type-body-compact-02' }, props.children));

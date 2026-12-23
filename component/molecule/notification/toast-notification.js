@@ -26,6 +26,7 @@ ToastNotification factory.
 *********************************************************************/
 export default function ToastNotification (ctx) {
 
+  // Bind the injected React, the utilities, the host elements and the shared parts
   const React = ctx.React;
   const Utils = ctx.Utils;
   const { Pressable, Text, View } = ctx.ReactNative;
@@ -54,9 +55,13 @@ export default function ToastNotification (ctx) {
 
     // The close button asks for a close
     const requestClose = function () {
+
+      // Tell the caller that the button was pressed
       if (typeof props.onCloseButtonClick === 'function') {
         props.onCloseButtonClick();
       }
+
+      // Ask the caller to close
       if (typeof props.onClose === 'function') {
         props.onClose();
       }
@@ -80,9 +85,13 @@ export default function ToastNotification (ctx) {
         key: 'action',
         onPress: typeof props.action.onPress === 'function' ? props.action.onPress : undefined,
         onPointerEnter: function () {
+
+          // Show the hover of the action
           setActionHover(true);
         },
         onPointerLeave: function () {
+
+          // Clear the hover of the action
           setActionHover(false);
         },
         style: { alignSelf: 'flex-start', marginTop: ctx.metric(owner, 'textPaddingBlock') }
@@ -95,6 +104,8 @@ export default function ToastNotification (ctx) {
         style: [ctx.typeStyle('notification_body'), { color: ctx.color(textLeaf), paddingTop: ctx.metric(owner, 'captionSpace') }]
       }, props.caption) : null
     ];
+
+    // Return the toast with its parts
     return parts.frame({
       kind: kind,
       level: ctx.metric(owner, 'level'),
@@ -114,8 +125,10 @@ export default function ToastNotification (ctx) {
 
   }
 
+  // Name the component for the inspector
   ToastNotificationComponent.displayName = 'ToastNotification';
 
+  // Return the component
   return ToastNotificationComponent;
 
 }

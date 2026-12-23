@@ -21,6 +21,7 @@ TextAreaSkeleton factory.
 *********************************************************************/
 export default function TextAreaSkeleton (ctx) {
 
+  // Bind the injected React and the host elements
   const React = ctx.React;
   const { View } = ctx.ReactNative;
 
@@ -34,6 +35,7 @@ export default function TextAreaSkeleton (ctx) {
   *********************************************************************/
   function TextAreaSkeletonComponent (props) {
 
+    // Return the bar of the label above the box of the text
     return React.createElement(View, {
       style: { alignSelf: 'stretch' },
       testID: props.testID
@@ -54,8 +56,10 @@ export default function TextAreaSkeleton (ctx) {
 
   }
 
+  // Name the component for the inspector
   TextAreaSkeletonComponent.displayName = 'TextAreaSkeleton';
 
+  // Return the component
   return TextAreaSkeletonComponent;
 
 }

@@ -28,6 +28,7 @@ DismissibleTag factory.
 *********************************************************************/
 export default function DismissibleTag (ctx) {
 
+  // Bind the injected React, the utilities, the host elements and the behaviors
   const React = ctx.React;
   const Utils = ctx.Utils;
   const { Pressable, View } = ctx.ReactNative;
@@ -160,6 +161,7 @@ export default function DismissibleTag (ctx) {
       leaveDelayMs: 0
     }, control);
 
+    // Return the tag with the close button at its end
     return React.createElement(ctx.Registry.Tag, {
       children: text,
       containerLeaf: props.containerLeaf,
@@ -178,8 +180,10 @@ export default function DismissibleTag (ctx) {
 
   }
 
+  // Name the component for the inspector
   DismissibleTagComponent.displayName = 'DismissibleTag';
 
+  // Return the component
   return DismissibleTagComponent;
 
 }

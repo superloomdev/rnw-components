@@ -21,6 +21,7 @@ SearchSkeleton factory.
 *********************************************************************/
 export default function SearchSkeleton (ctx) {
 
+  // Bind the injected React and the host elements
   const React = ctx.React;
   const { View } = ctx.ReactNative;
 
@@ -37,6 +38,7 @@ export default function SearchSkeleton (ctx) {
   *********************************************************************/
   function SearchSkeletonComponent (props) {
 
+    // Return a box with the height of the field
     return React.createElement(View, {
       style: { alignSelf: 'stretch' },
       testID: props.testID
@@ -49,8 +51,10 @@ export default function SearchSkeleton (ctx) {
 
   }
 
+  // Name the component for the inspector
   SearchSkeletonComponent.displayName = 'SearchSkeleton';
 
+  // Return the component
   return SearchSkeletonComponent;
 
 }

@@ -7,6 +7,8 @@ export default Object.freeze({
   kind: 'render-web',
   interactions: Object.freeze(['focus']),
   mount: function (React, upstream, props) {
+
+    // Return the upstream link with the same target
     return React.createElement(upstream.SkipToContent, { href: props.href }, props.children);
   },
   // The element a person focuses: the link itself

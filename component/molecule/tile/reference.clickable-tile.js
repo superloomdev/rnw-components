@@ -5,6 +5,8 @@
 export default Object.freeze({
   kind: 'render-web',
   mount: function (React, upstream, props) {
+
+    // Return the upstream tile with the same state and icon
     return React.createElement(upstream.ClickableTile, {
       disabled: props.disabled === true,
       href: '#',

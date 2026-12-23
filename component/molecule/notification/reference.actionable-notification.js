@@ -46,17 +46,28 @@ export default Object.freeze({
     })
   ]),
   mount: function (React, upstream, props) {
+
+    // Make the wrapper one time, so that React keeps its type
     if (blurActionFocus === null) {
       blurActionFocus = function (wrapperProps) {
+
+        // Take the focus away after the mount
         React.useEffect(function () {
+          // Read the element that has the focus
           const active = document.activeElement;
+
+          // Drop the focus only when the action button took it
           if (active !== null && active.matches('.cds--actionable-notification__action-button')) {
             active.blur();
           }
         }, []);
+
+        // Return the notification as it is
         return wrapperProps.children;
       };
     }
+
+    // Return the upstream notification without its first focus
     return React.createElement(blurActionFocus, null,
       React.createElement(upstream.ActionableNotification, {
         actionButtonLabel: props.actionButtonLabel,

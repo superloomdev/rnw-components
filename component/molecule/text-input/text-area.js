@@ -21,6 +21,7 @@ TextArea factory.
 *********************************************************************/
 export default function TextArea (ctx) {
 
+  // Bind the injected React, the utilities, the host elements and the behaviors
   const React = ctx.React;
   const Utils = ctx.Utils;
   const { Text, View } = ctx.ReactNative;
@@ -80,6 +81,8 @@ export default function TextArea (ctx) {
     // while the family's floating top is measured from the root (which keeps
     // a reserve for the raised label); the reserve comes back out here
     const label = Object.assign({}, presentation.label);
+
+    // Take the reserve out only when the label floats
     if (Utils.isNumber(label.top)) {
       label.top = label.top - ctx.typeStyle('field_label_raised').lineHeight / 2;
     }
@@ -148,8 +151,10 @@ export default function TextArea (ctx) {
 
   }
 
+  // Name the component for the inspector
   TextAreaComponent.displayName = 'TextArea';
 
+  // Return the component
   return TextAreaComponent;
 
 }

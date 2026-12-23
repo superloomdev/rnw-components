@@ -19,6 +19,7 @@ const PCT = '%';
 
 export default function BreadcrumbSkeleton (ctx) {
 
+  // Bind the injected React, the utilities and the host elements
   const React = ctx.React;
   const Utils = ctx.Utils;
   const { Text, View } = ctx.ReactNative;
@@ -50,6 +51,8 @@ export default function BreadcrumbSkeleton (ctx) {
     // Render the row: one `li`-shaped item per bar, the separator after
     // every item, the last one only without `noTrailingSlash`
     const rows = [];
+
+    // Add one bar for each missing item
     for (let index = 0; index < count; index++) {
       rows.push(React.createElement(View, {
         dataSet: { part: 'item' },
@@ -67,6 +70,8 @@ export default function BreadcrumbSkeleton (ctx) {
           style: [ctx.typeStyle(small ? 'breadcrumb_small' : 'breadcrumb'), { color: ctx.color('breadcrumb_separator'), marginStart: metrics.gap }]
         }, '/')));
     }
+
+    // Return the row, stacked in a narrow space
     return React.createElement(View, {
       style: narrow ? { alignItems: 'stretch', flexDirection: 'column', maxWidth: 100 + PCT } : { alignItems: 'center', flexDirection: 'row', flexWrap: 'wrap', maxWidth: 100 + PCT },
       testID: props.testID
@@ -74,8 +79,10 @@ export default function BreadcrumbSkeleton (ctx) {
 
   }
 
+  // Name the component for the inspector
   BreadcrumbSkeletonComponent.displayName = 'BreadcrumbSkeleton';
 
+  // Return the component
   return BreadcrumbSkeletonComponent;
 
 }

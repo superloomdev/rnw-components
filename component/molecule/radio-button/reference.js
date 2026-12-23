@@ -12,10 +12,16 @@ let counter = 0;
 export default Object.freeze({
   kind: 'render-web',
   mount: function (React, upstream, props) {
+
+    // Mount nothing for an invalid radio, which the upstream does not have
     if (props.invalid === true) {
       return null;
     }
+
+    // Count the radios, so that each one has its own id
     counter = counter + 1;
+
+    // Return the upstream radio with the same state
     return React.createElement(upstream.RadioButton, {
       id: 'reference-radio-' + counter,
       labelText: props.label,
@@ -23,6 +29,8 @@ export default Object.freeze({
       checked: props.checked === true,
       disabled: props.disabled === true,
       onChange: function () {
+
+        // Ignore the change, because the page only measures
         return undefined;
       }
     });

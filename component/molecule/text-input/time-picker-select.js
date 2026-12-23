@@ -23,6 +23,7 @@ TimePickerSelect factory.
 *********************************************************************/
 export default function TimePickerSelect (ctx) {
 
+  // Bind the injected React, the utilities and the behaviors
   const React = ctx.React;
   const Utils = ctx.Utils;
   const { getCompoundContext, useControllableState } = ctx.behaviors;
@@ -43,6 +44,7 @@ export default function TimePickerSelect (ctx) {
     // Reading the parent throws when the member renders alone
     const parent = Compound.useContext();
 
+    // Read the items and the chosen value
     const items = Utils.isArray(props.items) ? props.items : [];
     const pair = useControllableState({
       value: props.value,
@@ -52,6 +54,7 @@ export default function TimePickerSelect (ctx) {
       onChange: props.onChange
     });
 
+    // Return the select in the size of its picker
     return React.createElement(ctx.Registry.Select, {
       accessibilityLabel: Utils.isString(props.accessibilityLabel) ? props.accessibilityLabel : 'Choose time option',
       compact: true,
@@ -66,8 +69,10 @@ export default function TimePickerSelect (ctx) {
 
   }
 
+  // Name the component for the inspector
   TimePickerSelectComponent.displayName = 'TimePickerSelect';
 
+  // Return the component
   return TimePickerSelectComponent;
 
 }

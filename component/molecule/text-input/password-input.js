@@ -23,6 +23,7 @@ PasswordInput factory.
 *********************************************************************/
 export default function PasswordInput (ctx) {
 
+  // Bind the injected React, the utilities, the host elements, the behaviors and the field parts
   const React = ctx.React;
   const Utils = ctx.Utils;
   const { View } = ctx.ReactNative;
@@ -117,6 +118,7 @@ export default function PasswordInput (ctx) {
       testID: 'password-toggle'
     })));
 
+    // Return the field with the button that shows the password
     return renderField({
       owner: 'PasswordInput',
       props: props,
@@ -129,8 +131,10 @@ export default function PasswordInput (ctx) {
 
   }
 
+  // Name the component for the inspector
   PasswordInputComponent.displayName = 'PasswordInput';
 
+  // Return the component
   return PasswordInputComponent;
 
 }

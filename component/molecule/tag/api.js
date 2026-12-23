@@ -40,6 +40,7 @@ export default Object.freeze({
     'color.tag_icon', 'color.tag_icon_disabled'
   ]),
   colors: Object.freeze(TYPES.flatMap(function (type) {
+    // Name the fill and the text color of this type
     return ['tag_background_' + type, 'tag_color_' + type];
   }))
 });

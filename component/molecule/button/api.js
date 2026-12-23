@@ -56,8 +56,10 @@ export default Object.freeze({
   ].concat(KINDS.flatMap(function (kind) {
     // Every kind's role cells: fill and label per state, border per state, elevation per state
     return ['', '_hover', '_active', '_focus', '_disabled', '_selected'].flatMap(function (state) {
+      // Name the fill and the label of this state
       return ['color.button_' + kind + '_container' + state, 'color.button_' + kind + '_label' + state];
     }).concat(['', '_hover', '_active', '_disabled'].flatMap(function (state) {
+      // Name the border and the elevation of this state
       return ['color.button_' + kind + '_border' + state, 'shadow.button_' + kind + state];
     }));
   }))),

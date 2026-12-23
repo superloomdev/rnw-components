@@ -8,6 +8,8 @@ export default Object.freeze({
   kind: 'render-web',
   interactions: Object.freeze(['pressed']),
   mount: function (React, upstream, props) {
+
+    // Return the upstream tooltip with the same place and text
     return React.createElement(upstream.DefinitionTooltip, {
       align: props.align,
       autoAlign: props.autoAlign === true,

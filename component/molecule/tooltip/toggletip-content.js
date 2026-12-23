@@ -14,6 +14,7 @@ ToggletipContent factory.
 *********************************************************************/
 export default function ToggletipContent (ctx) {
 
+  // Bind the injected React, the utilities and the host elements
   const React = ctx.React;
   const Utils = ctx.Utils;
   const { Text, View } = ctx.ReactNative;
@@ -34,6 +35,7 @@ export default function ToggletipContent (ctx) {
     const text = children[0];
     const rest = children.slice(1);
 
+    // Return the bubble with its text and its actions
     return React.createElement(View, {
       nativeID: props.id,
       style: {
@@ -50,8 +52,10 @@ export default function ToggletipContent (ctx) {
 
   }
 
+  // Name the component for the inspector
   ToggletipContentComponent.displayName = 'ToggletipContent';
 
+  // Return the component
   return ToggletipContentComponent;
 
 }

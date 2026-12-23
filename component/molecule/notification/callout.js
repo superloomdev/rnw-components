@@ -17,6 +17,7 @@ Callout factory.
 *********************************************************************/
 export default function Callout (ctx) {
 
+  // Bind the injected React, the utilities, the shared parts and the name maker
   const React = ctx.React;
   const Utils = ctx.Utils;
   const parts = createNotificationParts(ctx);
@@ -64,8 +65,10 @@ export default function Callout (ctx) {
 
   }
 
+  // Name the component for the inspector
   CalloutComponent.displayName = 'Callout';
 
+  // Return the component
   return CalloutComponent;
 
 }

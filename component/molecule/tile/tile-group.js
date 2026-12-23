@@ -21,6 +21,7 @@ TileGroup factory.
 *********************************************************************/
 export default function TileGroup (ctx) {
 
+  // Bind the injected React, the utilities, the host elements and the behaviors
   const React = ctx.React;
   const Utils = ctx.Utils;
   const { Text, View } = ctx.ReactNative;
@@ -42,6 +43,7 @@ export default function TileGroup (ctx) {
       defaultValue: props.defaultSelected,
       disabled: props.disabled === true,
       items: items.map(function (item) {
+        // Pass on only what the selection reads
         return { disabled: item.disabled === true, value: item.value };
       }),
       onChange: props.onChange,
@@ -51,6 +53,8 @@ export default function TileGroup (ctx) {
     // Render the group: the legend names it, the keydown moves the
     // selection between the tiles, each item is a RadioTile
     const legendId = 'tile-group-' + (Utils.isString(props.name) ? props.name : 'group');
+
+    // Return the group with its legend and its tiles
     return React.createElement(View, {
       accessibilityRole: 'radiogroup',
       'aria-labelledby': Utils.isString(props.legend) ? legendId : undefined,
@@ -65,7 +69,10 @@ export default function TileGroup (ctx) {
       }, props.legend)
       : null,
     items.map(function (item, index) {
+      // Read what the group gives this tile
       const itemProps = group.getItemProps(index);
+
+      // Draw one tile with that state
       return React.createElement(ctx.Registry.RadioTile, {
         checked: itemProps.checked,
         children: item.children,
@@ -82,7 +89,10 @@ export default function TileGroup (ctx) {
 
   }
 
+  // Name the component for the inspector
   TileGroupComponent.displayName = 'TileGroup';
+
+  // Return the component
   return TileGroupComponent;
 
 }

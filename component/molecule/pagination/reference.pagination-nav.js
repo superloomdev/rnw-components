@@ -10,6 +10,7 @@ export default Object.freeze({
   // sm`): the narrow set draws a 320 body in a 320 window
   narrow: Object.freeze({ window: 320, width: 320 }),
   mount: function (React, upstream, props) {
+
     // Upstream reads `page` only (`PaginationNav.js:151`); our sample seeds
     // `defaultPage`, so the mount passes it as the probe mount does
     return React.createElement(upstream.PaginationNav, {

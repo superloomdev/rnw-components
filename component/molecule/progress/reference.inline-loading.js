@@ -9,10 +9,13 @@
 export default Object.freeze({
   kind: 'render-web',
   mount: function (React, upstream, props) {
+
+    // Return the upstream indicator with the same status and texts
     return React.createElement(upstream.InlineLoading, {
       description: props.description,
       iconDescription: props.iconDescription,
       onSuccess: typeof props.onSuccess === 'function' ? function () {
+        // Ignore the success, because the page only measures
         return undefined;
       } : undefined,
       status: props.status,

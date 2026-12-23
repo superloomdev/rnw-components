@@ -33,6 +33,7 @@ AspectRatio factory.
 *********************************************************************/
 export default function AspectRatio (ctx) {
 
+  // Bind the injected React, the utilities and the host elements
   const React = ctx.React;
   const Utils = ctx.Utils;
   const { View } = ctx.ReactNative;
@@ -55,6 +56,7 @@ export default function AspectRatio (ctx) {
       ? React.createElement(ctx.Registry.Text, null, props.children)
       : props.children;
 
+    // Return the box that keeps the proportion
     return React.createElement(View, {
       testID: props.testID,
       style: { alignSelf: 'stretch', aspectRatio: pair[0] / pair[1] }
@@ -62,8 +64,10 @@ export default function AspectRatio (ctx) {
 
   }
 
+  // Name the component for the inspector
   AspectRatioComponent.displayName = 'AspectRatio';
 
+  // Return the component
   return AspectRatioComponent;
 
 }

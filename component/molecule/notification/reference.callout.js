@@ -13,6 +13,8 @@ export default Object.freeze({
   narrow: Object.freeze({ window: 375, width: 320 }),
   interactions: Object.freeze(['hover', 'focus', 'pressed']),
   mount: function (React, upstream, props) {
+
+    // Return the upstream callout with the same kind and texts
     return React.createElement(upstream.Callout, {
       actionButtonLabel: props.actionButtonLabel,
       kind: props.kind,

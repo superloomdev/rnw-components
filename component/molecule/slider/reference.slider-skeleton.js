@@ -6,6 +6,8 @@ export default Object.freeze({
   pauseAnimations: true,
   interactions: Object.freeze([]),
   mount: function (React, upstream, props) {
+
+    // Return the upstream skeleton with the same label
     return React.createElement(upstream.SliderSkeleton, { hideLabel: props.hideLabel === true });
   },
   parts: Object.freeze({

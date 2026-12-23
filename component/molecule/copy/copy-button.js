@@ -15,6 +15,7 @@ CopyButton factory.
 *********************************************************************/
 export default function CopyButton (ctx) {
 
+  // Bind the injected React and the behaviors
   const React = ctx.React;
   const { useTimedFlag } = ctx.behaviors;
 
@@ -28,6 +29,7 @@ export default function CopyButton (ctx) {
   *********************************************************************/
   function CopyButtonComponent (props) {
 
+    // Start the feedback with its duration
     const timeout = props.feedbackTimeout || 2000;
     const feedback = useTimedFlag({ duration: timeout });
     const active = feedback.state.active === true;
@@ -36,6 +38,7 @@ export default function CopyButton (ctx) {
     // `iconDescription` at rest
     const label = active ? (props.feedback || 'Copied!') : props.iconDescription;
 
+    // Return the icon button with the copy icon
     return React.createElement(ctx.Registry.IconButton, {
       accessibilityLabel: props.iconDescription,
       align: props.align === undefined ? 'bottom' : props.align,
@@ -48,6 +51,8 @@ export default function CopyButton (ctx) {
       label: label,
       leaveDelayMs: active === true ? timeout : undefined,
       onPress: function () {
+
+        // Show the feedback, then tell the caller
         feedback.activate();
         props.onClick();
       },
@@ -57,8 +62,10 @@ export default function CopyButton (ctx) {
 
   }
 
+  // Name the component for the inspector
   CopyButtonComponent.displayName = 'CopyButton';
 
+  // Return the component
   return CopyButtonComponent;
 
 }

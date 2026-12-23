@@ -19,6 +19,7 @@ RadioButtonSkeleton factory.
 *********************************************************************/
 export default function RadioButtonSkeleton (ctx) {
 
+  // Bind the injected React and the host elements
   const React = ctx.React;
   const { View } = ctx.ReactNative;
 
@@ -32,6 +33,7 @@ export default function RadioButtonSkeleton (ctx) {
   *********************************************************************/
   function RadioButtonSkeletonComponent (props) {
 
+    // Return a row with a bar in the place of the label
     return React.createElement(View, {
       style: {
         alignSelf: 'stretch',
@@ -47,8 +49,10 @@ export default function RadioButtonSkeleton (ctx) {
 
   }
 
+  // Name the component for the inspector
   RadioButtonSkeletonComponent.displayName = 'RadioButtonSkeleton';
 
+  // Return the component
   return RadioButtonSkeletonComponent;
 
 }

@@ -5,6 +5,8 @@
 export default Object.freeze({
   kind: 'render-web',
   mount: function (React, upstream, props) {
+
+    // Return the upstream label
     return React.createElement(upstream.ToggletipLabel, null, props.children);
   },
   parts: Object.freeze({})

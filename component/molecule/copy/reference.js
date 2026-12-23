@@ -14,6 +14,8 @@ export default Object.freeze({
   interactions: Object.freeze(['hover', 'focus', 'pressed']),
   body: { width: 320 },
   mount: function (React, upstream, props) {
+
+    // Return the upstream copy button with the same texts
     return React.createElement(upstream.CopyButton, {
       kind: '',
       iconDescription: props.iconDescription,

@@ -22,12 +22,16 @@ const KINDS = Object.freeze({
 
 // The n-th button's seat: ours wraps each item's Button in a seat view
 const SEAT = function (n) {
+
+  // Return the path to the button in its seat
   return ':scope > div > div:nth-child(' + n + ') > [role="button"]';
 };
 
 // The n-th seat's label text: where the theme places it inside a seat
 // wider than the label is a measured part, not a pixel-budget answer
 const SEAT_LABEL = function (n) {
+
+  // Return the text part of this seat
   return Object.freeze({ upstream: '.cds--btn-set .cds--btn:nth-of-type(' + n + ')', ours: SEAT(n) + ' > [dir="auto"]', measure: 'text' });
 };
 
@@ -35,11 +39,16 @@ const SEAT_LABEL = function (n) {
 export default Object.freeze({
   kind: 'render-web',
   mount: function (React, upstream, props) {
+
+    // Read the items of the state
     const items = Array.isArray(props.items) ? props.items : [];
+
+    // Return the upstream set with the same layout
     return React.createElement(upstream.ButtonSet, {
       stacked: props.stacked === true,
       fluid: props.fluid === true
     }, items.map(function (item) {
+      // Draw one upstream button
       return React.createElement(upstream.Button, {
         key: item.children,
         kind: KINDS[item.kind || 'primary'] || 'primary',

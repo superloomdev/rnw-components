@@ -23,10 +23,15 @@ function string; anything else is refused rather than guessed.
 *********************************************************************/
 function parseColor (value) {
 
+  // Reject a color that is no string
   if (typeof value !== 'string') {
     throw new TypeError('composePaintGroup: color must be a string');
   }
+
+  // Read the value as a hex color
   const hex = /^#([0-9a-fA-F]{2})([0-9a-fA-F]{2})([0-9a-fA-F]{2})([0-9a-fA-F]{2})?$/.exec(value);
+
+  // Return its channels, opaque when the value names no alpha
   if (hex !== null) {
     return {
       r: parseInt(hex[1], 16),
@@ -35,20 +40,31 @@ function parseColor (value) {
       a: hex[4] === undefined ? 1 : parseInt(hex[4], 16) / 255
     };
   }
+
+  // Read the value as a color in channels
   const rgba = /^rgba\(\s*(\d+(?:\.\d+)?)\s*,\s*(\d+(?:\.\d+)?)\s*,\s*(\d+(?:\.\d+)?)\s*,\s*(\d+(?:\.\d+)?)\s*\)$/.exec(value);
+
+  // Accept it only with each channel in its range
   if (rgba !== null) {
+    // Read the four channels as numbers
     const parsed = {
       r: Number(rgba[1]),
       g: Number(rgba[2]),
       b: Number(rgba[3]),
       a: Number(rgba[4])
     };
+
+    // Reject a channel outside its range
     if (parsed.r < 0 || parsed.r > 255 || parsed.g < 0 || parsed.g > 255 ||
       parsed.b < 0 || parsed.b > 255 || parsed.a < 0 || parsed.a > 1) {
       throw new TypeError('composePaintGroup: out-of-range color "' + value + '"');
     }
+
+    // Return the four channels
     return parsed;
   }
+
+  // Reject each other way to write a color
   throw new TypeError('composePaintGroup: unsupported color "' + value + '"');
 
 }
@@ -63,7 +79,10 @@ Two lowercase hex digits for one byte channel.
 *********************************************************************/
 function hexByte (channel) {
 
+  // Round the channel to a whole number
   const byte = Math.round(channel);
+
+  // Return two digits, with a zero in front of a short one
   return (byte < 16 ? '0' : '') + byte.toString(16);
 
 }
@@ -85,22 +104,33 @@ colors are emitted as '#rrggbbaa', which the component gate supports.
 *********************************************************************/
 export function composePaintGroup (map) {
 
+  // Collect the channels of each color and the largest alpha
   const parsed = {};
   let opacity = 0;
+
+  // Read each color of the group
   for (const name of Object.keys(map)) {
     parsed[name] = parseColor(map[name]);
     opacity = Math.max(opacity, parsed[name].a);
   }
+
+  // Keep an invisible group at full opacity, so that no channel is divided by zero
   if (opacity === 0) {
     opacity = 1;
   }
+
+  // Collect the color of each part
   const colors = {};
+
+  // Take the opacity of the group out of each alpha
   for (const name of Object.keys(map)) {
     const part = parsed[name];
     colors[name] = opacity === 1 ? map[name]
       : '#' + hexByte(part.r) + hexByte(part.g) + hexByte(part.b) +
         hexByte(255 * part.a / opacity);
   }
+
+  // Return the opacity of the group with its colors
   return { opacity: opacity, colors: colors };
 
 }
@@ -116,6 +146,7 @@ owning factory, never during render.
 *********************************************************************/
 export default function createSliderParts (ctx) {
 
+  // Bind the injected React, the utilities and the host elements
   const React = ctx.React;
   const Utils = ctx.Utils;
   const { View } = ctx.ReactNative;
@@ -145,6 +176,7 @@ export default function createSliderParts (ctx) {
   *********************************************************************/
   function trackPaint (owner, options) {
 
+    // Read the state and the geometry of the track
     const prefix = options.prefix;
     const state = options.state || {};
     const disabled = state.disabled === true;
@@ -189,6 +221,7 @@ export default function createSliderParts (ctx) {
     const fillWidth = ratio >= 1 ? paintedWidth
       : Math.min(Math.max(handleCenter - trackInset, 0), paintedWidth);
 
+    // Draw the whole track, which the filled part covers up to the handle
     const inactive = React.createElement(View, {
       'aria-hidden': true,
       key: 'inactive',
@@ -205,6 +238,7 @@ export default function createSliderParts (ctx) {
       }
     });
 
+    // Draw the filled part of the track up to the handle
     const fill = React.createElement(View, {
       'aria-hidden': true,
       key: 'filled',
@@ -426,11 +460,13 @@ export default function createSliderParts (ctx) {
       }
     }, inactive, fill, layerBox, focusRing, face);
 
+    // Return the tick below the painted group
     return [tick, paintGroup];
 
   }
 
 
+  // Return the painter that each slider uses
   return {
     trackPaint: trackPaint
   };

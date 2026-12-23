@@ -11,6 +11,8 @@
 import SPEC from './spec.pagination-nav.js';
 
 export default function PaginationNav (ctx) {
+
+  // Bind the injected React, the utilities, the host elements and the behaviors
   const React = ctx.React;
   const Utils = ctx.Utils;
   const { Pressable, Text, View } = ctx.ReactNative;
@@ -18,24 +20,37 @@ export default function PaginationNav (ctx) {
 
   // Upstream PaginationNav.js:49-67 calculateCuts, verbatim
   function calculateCuts (page, totalItems, itemsDisplayedOnPage, splitPoint) {
+
+    // Hide nothing when every page fits
     if (itemsDisplayedOnPage >= totalItems) {
       return { front: 0, back: 0 };
     }
+
+    // Count the pages that are hidden on each side
     const split = splitPoint || Math.ceil(itemsDisplayedOnPage / 2) - 1;
     let frontHidden = page + 1 - split;
     let backHidden = totalItems - page - (itemsDisplayedOnPage - split) + 1;
+
+    // Show a single hidden page at the front, and move the rest to the back
     if (frontHidden <= 1) {
       backHidden -= frontHidden <= 0 ? Math.abs(frontHidden) + 1 : 0;
       frontHidden = 0;
     }
+
+    // Show a single hidden page at the back, and move the rest to the front
     if (backHidden <= 1) {
       frontHidden -= backHidden <= 0 ? Math.abs(backHidden) + 1 : 0;
       backHidden = 0;
     }
+
+    // Return the count of hidden pages on each side
     return { front: frontHidden, back: backHidden };
   }
 
+  // Draw the row of page buttons with its two arrows
   function PaginationNavComponent (props) {
+
+    // Read the pages, the current one and the count to show
     const totalItems = Utils.isNumber(props.totalItems) ? props.totalItems : 0;
     const itemsShown = Utils.isNumber(props.itemsShown) ? props.itemsShown : 10;
     const loop = props.loop === true;
@@ -59,19 +74,27 @@ export default function PaginationNav (ctx) {
     const hit = React.createElement(View, { 'aria-hidden': true, dataSet: { part: 'hit' }, style: { bottom: -reach, left: -reach, outlineStyle: 'none', position: 'absolute', right: -reach, top: -reach } });
     // One page button or the overflow picker for a hidden range
     const pageButton = function (index) {
+
+      // Tell if this is the current page
       const active = index === page;
       const interaction = 'page-' + index;
+
+      // Return the button of the page
       return React.createElement(Pressable, {
         accessibilityRole: 'button',
         dataSet: { part: 'page' },
         'aria-current': active ? 'page' : undefined,
         key: interaction,
         onPress: function () {
+
+          // Leave the current page as it is
           if (!active) {
             setPage(index);
           }
         },
         style: function (state) {
+
+          // Return the fill of the button for this state
           return [{
             position: 'relative',
             alignItems: 'center',
@@ -96,12 +119,18 @@ export default function PaginationNav (ctx) {
     // button, more are a page-sized picker under the horizontal overflow
     // glyph; the picker lists the hidden pages
     const overflow = function (hidden, fromIndex, count) {
+
+      // Show the page itself when it is the only hidden one
       if (count === 1) {
         return pageButton(fromIndex);
       }
+
+      // Draw nothing when no page is hidden
       if (count < 1) {
         return null;
       }
+
+      // Return the menu that lists the hidden pages
       return React.createElement(View, { dataSet: { part: 'overflow' }, key: 'overflow-' + hidden },
         React.createElement(ctx.Registry.OverflowMenu, {
           fillActiveLeaf: null,
@@ -112,7 +141,10 @@ export default function PaginationNav (ctx) {
           iconColor: 'pagination_nav_page_label',
           iconDescription: 'Select page number',
           items: Array.from({ length: count }, function (_, i) {
+            // Name the page and go to it on a press
             return { label: String(fromIndex + i + 1), onPress: function () {
+
+              // Go to the page of this entry
               setPage(fromIndex + i);
             } };
           }),
@@ -124,18 +156,32 @@ export default function PaginationNav (ctx) {
     // overflow, the visible middle, the back overflow, the last page
     const startOffset = displayed <= 4 && page > 1 ? 0 : 1;
     const items = [];
+
+    // Start with the first page
     if (displayed >= 5 || page <= 1) {
       items.push(pageButton(0));
     }
+
+    // Add the pages hidden at the front
     items.push(overflow('front', startOffset, cuts.front));
+
+    // Add each page in the middle
     for (let i = startOffset + cuts.front; i < totalItems - 1 - cuts.back; i = i + 1) {
       items.push(pageButton(i));
     }
+
+    // Add the pages hidden at the back
     items.push(overflow('back', totalItems - cuts.back - 1, cuts.back));
+
+    // End with the last page
     if (totalItems > 1) {
       items.push(pageButton(totalItems - 1));
     }
+
+    // Build an arrow that steps one page
     const dirButton = function (icon, atEnd, next) {
+
+      // Return the arrow, disabled at its end of the row
       return React.createElement(ctx.Registry.IconButton, {
         align: 'top',
         disabled: atEnd,
@@ -144,12 +190,16 @@ export default function PaginationNav (ctx) {
         label: icon === 'caret_left' ? 'Previous page' : 'Next page',
         size: props.size === 'sm' ? 'sm' : props.size === 'md' ? 'md' : 'lg',
         onPress: function () {
+
+          // Go to the page the arrow names
           setPage(next);
         }
       });
     };
     const prevEnd = page <= 0 && !loop;
     const nextEnd = page >= totalItems - 1 && !loop;
+
+    // Return the row between its two arrows
     return React.createElement(View, {
       role: 'navigation',
       dataSet: { part: 'nav' },
@@ -167,7 +217,10 @@ export default function PaginationNav (ctx) {
     React.createElement(View, { accessibilityLabel: 'Page ' + (page + 1) + ' of ' + totalItems })));
   }
 
+  // Name the component for the inspector
   PaginationNavComponent.displayName = 'PaginationNav';
+
+  // Return the component
   return PaginationNavComponent;
 }
 PaginationNav.spec = SPEC;

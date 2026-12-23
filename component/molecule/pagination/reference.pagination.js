@@ -10,6 +10,8 @@ export default Object.freeze({
   // draws a 320 body
   narrow: Object.freeze({ window: 375, width: 320 }),
   mount: function (React, upstream, props) {
+
+    // Return the upstream bar with the same props
     return React.createElement(upstream.Pagination, props);
   },
   parts: Object.freeze({

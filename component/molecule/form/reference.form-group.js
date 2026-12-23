@@ -10,6 +10,8 @@
 export default Object.freeze({
   kind: 'render-web',
   mount: function (React, upstream, props) {
+
+    // Return the upstream group with the same texts and state
     return React.createElement(upstream.FormGroup, {
       disabled: props.disabled,
       invalid: props.invalid,
@@ -18,6 +20,7 @@ export default Object.freeze({
       messageText: props.messageText,
       style: upstream.fixtureTextStyle('bodyCompact01')
     }, (props.children || []).map(function (child, index) {
+      // Draw one child as a block
       return React.createElement('div', { key: index }, child);
     }));
   },

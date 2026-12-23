@@ -16,11 +16,15 @@ export default Object.freeze({
   narrow: Object.freeze({ window: 1600, width: 400 }),
   interactions: Object.freeze([]),
   mount: function (React, upstream, props) {
+
+    // Return the upstream toast with the same kind and texts
     return React.createElement(upstream.ToastNotification, {
       caption: props.caption,
       kind: props.kind,
       lowContrast: props.lowContrast === true,
       onClose: function () {
+
+        // Ignore the close, because the page only measures
         return undefined;
       },
       role: props.role,

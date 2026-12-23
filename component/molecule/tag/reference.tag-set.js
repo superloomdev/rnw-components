@@ -14,6 +14,8 @@ export default Object.freeze({
   oursHosted: true,
   narrow: Object.freeze({ window: 375, width: 320 }),
   mount: function (React, upstream, props, frame) {
+
+    // Build the upstream set with the same tags and limits
     const set = React.createElement(upstream.TagSet, {
       allTagsModalSearchLabel: props.allTagsModalSearchLabel,
       allTagsModalTitle: props.allTagsModalTitle,
@@ -24,16 +26,24 @@ export default Object.freeze({
       showAllTagsLabel: props.showAllTagsLabel,
       tags: props.tags
     });
+
+    // Return the set alone while the dialog is closed
     if (props.defaultAllTagsOpen !== true) {
       return set;
     }
     // The package portals the dialog to the document's body unless given a
     // target: the holder hands it its own node, inside the staged cell
     const Holder = function () {
+
+      // Keep the node that the dialog is drawn into
       const [node, setNode] = React.useState(null);
+
+      // Return the node, with the dialog in it after the first render
       return React.createElement('div', { ref: setNode, style: { inset: 0, position: 'absolute' } }, node === null ? null : React.createElement(upstream.TagSetModal, {
         allTags: props.tags,
         onClose: function () {
+
+          // Keep the dialog open, because the page only measures
           return false;
         },
         open: true,
@@ -42,6 +52,8 @@ export default Object.freeze({
         title: props.allTagsModalTitle || 'All tags'
       }));
     };
+
+    // Return the stage with the set and its dialog
     return React.createElement('div', { style: { height: frame.height, position: 'relative', transform: 'scale(1)', width: frame.width } },
       React.createElement('style', null, '.cds--modal { position: absolute !important; inset: 0 !important; inline-size: 100% !important; block-size: 100% !important; width: 100% !important; height: 100% !important; }'),
       set,

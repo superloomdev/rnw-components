@@ -17,6 +17,7 @@ VStack factory.
 *********************************************************************/
 export default function VStack (ctx) {
 
+  // Bind the injected React
   const React = ctx.React;
 
 
@@ -29,12 +30,15 @@ export default function VStack (ctx) {
   *********************************************************************/
   function VStackComponent (props) {
 
+    // Return the stack in a column
     return React.createElement(ctx.Registry.Stack, Object.assign({}, props, { orientation: 'vertical' }));
 
   }
 
+  // Name the component for the inspector
   VStackComponent.displayName = 'VStack';
 
+  // Return the component
   return VStackComponent;
 
 }

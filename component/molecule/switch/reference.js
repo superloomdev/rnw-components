@@ -12,7 +12,11 @@ let counter = 0;
 export default Object.freeze({
   kind: 'render-web',
   mount: function (React, upstream, props) {
+
+    // Count the switches, so that each one has its own id
     counter = counter + 1;
+
+    // Return the upstream switch with the same state and texts
     return React.createElement(upstream.Toggle, {
       id: 'reference-toggle-' + counter,
       labelText: props.label,
@@ -22,6 +26,8 @@ export default Object.freeze({
       labelB: props.onText,
       disabled: props.disabled === true,
       onToggle: function () {
+
+        // Ignore the change, because the page only measures
         return undefined;
       }
     });

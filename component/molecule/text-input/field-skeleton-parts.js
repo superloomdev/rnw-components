@@ -17,9 +17,11 @@ inside each owning factory, never during render.
 *********************************************************************/
 export default function createFieldSkeletonParts (ctx) {
 
+  // Bind the injected React and the host elements
   const React = ctx.React;
   const { View } = ctx.ReactNative;
 
+  // Name the unit of a relative width
   const PCT = '%';
 
 
@@ -39,6 +41,7 @@ export default function createFieldSkeletonParts (ctx) {
   *********************************************************************/
   function renderFieldSkeleton (owner, options) {
 
+    // Return the bar of the label above the box of the field
     return React.createElement(View, {
       style: { alignSelf: 'stretch' },
       testID: options.testID
@@ -60,6 +63,7 @@ export default function createFieldSkeletonParts (ctx) {
   }
 
 
+  // Return the part that each field skeleton composes
   return {
     renderFieldSkeleton: renderFieldSkeleton
   };

@@ -15,7 +15,11 @@ export default Object.freeze({
   interactions: Object.freeze(['hover', 'focus', 'pressed']),
   escapeOnLeave: false,
   mount: function (React, upstream, props) {
+
+    // Count the fields, so that each one has its own id
     counter = counter + 1;
+
+    // Return the upstream field with the same value and state
     return React.createElement(upstream.ExpandableSearch, {
       id: 'reference-expandable-search-' + counter,
       labelText: props.label || props.accessibilityLabel || 'Search',
@@ -23,6 +27,8 @@ export default Object.freeze({
       value: props.value,
       defaultValue: props.defaultValue,
       onChange: function () {
+
+        // Ignore the change, because the page only measures
         return undefined;
       },
       isExpanded: props.expanded === true,

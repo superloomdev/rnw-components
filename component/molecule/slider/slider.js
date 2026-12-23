@@ -35,6 +35,7 @@ Slider factory.
 *********************************************************************/
 export default function Slider (ctx) {
 
+  // Bind the injected React, the utilities, the host elements, the behaviors and the field parts
   const React = ctx.React;
   const Utils = ctx.Utils;
   const { Pressable, Text, View } = ctx.ReactNative;
@@ -65,6 +66,7 @@ export default function Slider (ctx) {
     const inputName = Utils.isString(props.inputLabel) ? props.inputLabel
       : labelled ? props.label : hiddenName;
 
+    // Read the geometry of the slider
     const handleInset = ctx.metric('Slider', 'handleInset');
     const height = ctx.metric('Slider', 'height');
     const minWidth = ctx.metric('Slider', 'minWidth');
@@ -99,6 +101,8 @@ export default function Slider (ctx) {
       disabled: disabled,
       invalid: invalid,
       onBlur: function () {
+
+        // Take the typed value when the person leaves the field
         slider.commitText();
       },
       onChangeText: slider.setText,
@@ -122,13 +126,20 @@ export default function Slider (ctx) {
     // only ever the bound's own minLabel/maxLabel
     const formatLabel = Utils.isFunction(props.formatLabel) ? props.formatLabel
       : function (value, suffix) {
+        // Return the value with its unit
         return String(value) + (suffix === undefined ? '' : suffix);
       };
     const formatted = function (value, suffix) {
+
+      // Format the value by the caller or by the default
       const out = formatLabel(value, suffix);
+
+      // Reject an answer that cannot be drawn
       if (!Utils.isString(out)) {
         throw new TypeError('Slider: formatLabel must return a string');
       }
+
+      // Return the text of the value
       return out;
     };
 
@@ -137,6 +148,7 @@ export default function Slider (ctx) {
     const hostWidth = state.trackWidth > 0 ? state.trackWidth : minWidth;
     const handleCenter = handleInset + Math.max(0, hostWidth - 2 * handleInset) * state.ratio;
 
+    // Name the label and the message, and pick the message to show
     const labelId = useA11yId('slider-label');
     const messageId = useA11yId('slider-message');
     const message = invalid && Utils.isString(props.invalidText) ? props.invalidText : null;
@@ -157,6 +169,7 @@ export default function Slider (ctx) {
       }
     });
 
+    // Lay the area that takes the press over the handle
     const thumb = React.createElement(Pressable, Object.assign({}, slider.thumbProps, {
       'aria-describedby': message === null ? undefined : messageId,
       'aria-label': visibleLabel ? undefined : hiddenName,
@@ -181,6 +194,7 @@ export default function Slider (ctx) {
       style: { height: baseSize, width: baseSize }
     }, thumb));
 
+    // Put the handle at its place on the track
     const thumbSlot = React.createElement(View, {
       style: {
         height: baseSize,
@@ -191,6 +205,7 @@ export default function Slider (ctx) {
       }
     }, anchor);
 
+    // Build the track that holds the paint and the handle
     const host = React.createElement(View, Object.assign({}, slider.trackProps, {
       testID: 'slider-track',
       style: {
@@ -206,6 +221,8 @@ export default function Slider (ctx) {
     // The range labels keep the theme's endpoint type and never split a
     // number across lines
     const labelStyle = function (testID, text) {
+
+      // Return one range label
       return React.createElement(Text, {
         numberOfLines: 1,
         style: [ctx.textPresentation(ctx.typeStyle('slider_range_label')), {
@@ -219,21 +236,30 @@ export default function Slider (ctx) {
     // The number field: Enter commits the draft, arrows step the same
     // value the thumb's keys would - the member has no stepping of its own
     const onInputKey = function (event) {
+
+      // Ignore a call without an event
       if (Utils.isNullOrUndefined(event)) {
         return;
       }
+
+      // Read the key from the event of the platform
       const native = event.nativeEvent;
       const key = event.key === undefined
         ? (Utils.isNullOrUndefined(native) ? undefined : native.key)
         : event.key;
+
+      // Take the typed value on Enter
       if (key === 'Enter') {
         slider.commitText();
         return;
       }
+
+      // Give each other key to the handle
       slider.thumbProps.onKeyDown({
         key: key,
         preventDefault: !Utils.isFunction(event.preventDefault) ? undefined
           : function () {
+            // Keep the cursor of the field in its place
             event.preventDefault();
           },
         shiftKey: event.shiftKey === true ||
@@ -241,6 +267,7 @@ export default function Slider (ctx) {
       });
     };
 
+    // Draw the number field unless the caller hides it
     const memberProps = { accessibilityLabel: inputName, testID: 'slider-input' };
     const fieldElement = !hideInput ? renderField({
       owner: 'Slider',
@@ -284,6 +311,7 @@ export default function Slider (ctx) {
       } : null]
     }, props.label);
 
+    // Draw the message only while the slider is invalid
     const messageElement = message === null ? null : React.createElement(Text, {
       nativeID: messageId,
       testID: 'slider-message',
@@ -294,6 +322,7 @@ export default function Slider (ctx) {
       }]
     }, message);
 
+    // Return the label, the slider with its field and the message
     return React.createElement(View, {
       style: { alignSelf: 'flex-start', maxWidth: 100 + '%', position: 'relative' },
       testID: props.testID
@@ -318,8 +347,10 @@ export default function Slider (ctx) {
 
   }
 
+  // Name the component for the inspector
   SliderComponent.displayName = 'Slider';
 
+  // Return the component
   return SliderComponent;
 
 }

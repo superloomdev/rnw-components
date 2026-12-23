@@ -20,6 +20,7 @@ TextInputSkeleton factory.
 *********************************************************************/
 export default function TextInputSkeleton (ctx) {
 
+  // Bind the shared field skeleton
   const { renderFieldSkeleton } = createFieldSkeletonParts(ctx);
 
   // Size -> height metric in the spec sheet
@@ -35,6 +36,7 @@ export default function TextInputSkeleton (ctx) {
   *********************************************************************/
   function TextInputSkeletonComponent (props) {
 
+    // Return the field skeleton in this size
     return renderFieldSkeleton('TextInputSkeleton', {
       heightKey: SIZES[props.size] || 'height',
       hideLabel: props.hideLabel,
@@ -44,8 +46,10 @@ export default function TextInputSkeleton (ctx) {
 
   }
 
+  // Name the component for the inspector
   TextInputSkeletonComponent.displayName = 'TextInputSkeleton';
 
+  // Return the component
   return TextInputSkeletonComponent;
 
 }

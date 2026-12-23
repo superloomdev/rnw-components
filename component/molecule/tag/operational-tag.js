@@ -22,6 +22,7 @@ OperationalTag factory.
 *********************************************************************/
 export default function OperationalTag (ctx) {
 
+  // Bind the injected React, the utilities, the host elements and the behaviors
   const React = ctx.React;
   const Utils = ctx.Utils;
   const { Pressable, View } = ctx.ReactNative;
@@ -98,8 +99,10 @@ export default function OperationalTag (ctx) {
 
   }
 
+  // Name the component for the inspector
   OperationalTagComponent.displayName = 'OperationalTag';
 
+  // Return the component
   return OperationalTagComponent;
 
 }

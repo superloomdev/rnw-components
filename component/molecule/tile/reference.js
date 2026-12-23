@@ -4,6 +4,8 @@
 export default Object.freeze({
   kind: 'render-web',
   mount: function (React, upstream, props) {
+
+    // Return the upstream tile
     return React.createElement(upstream.Tile, null, props.children);
   },
   parts: Object.freeze({

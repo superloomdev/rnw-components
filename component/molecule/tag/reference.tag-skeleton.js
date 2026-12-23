@@ -6,6 +6,8 @@
 export default Object.freeze({
   kind: 'render-web',
   mount: function (React, upstream, props) {
+
+    // Return the upstream skeleton with the same size
     return React.createElement(upstream.TagSkeleton, {
       size: props.size === 'sm' ? 'sm' : undefined
     });

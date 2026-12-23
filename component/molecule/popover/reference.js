@@ -6,6 +6,8 @@
 export default Object.freeze({
   kind: 'render-web',
   mount: function (React, upstream, props) {
+
+    // Return the upstream popover with the same place and look
     return React.createElement(upstream.Popover, {
       align: props.align,
       autoAlign: props.autoAlign === true,
@@ -18,7 +20,10 @@ export default Object.freeze({
     React.createElement('button', {
       type: 'button',
       style: (function () {
+        // Read the type of the trigger
         const type = upstream.tokens['type.body_compact_02'];
+
+        // Return the trigger as plain text, without the look of a button
         return {
           appearance: 'none',
           background: 'none',

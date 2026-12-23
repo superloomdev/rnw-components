@@ -10,7 +10,11 @@ let counter = 0;
 
 // `bottom-end` -> position `bottom`, alignment `end`; a bare side centers
 const ALIGN = function (align) {
+
+  // Split the name into its side and its alignment
   const split = align.split('-');
+
+  // Return both parts, centered when only the side is named
   return { position: split[0], alignment: split.length > 1 ? split[1] : 'center' };
 };
 
@@ -20,8 +24,12 @@ export default Object.freeze({
   body: Object.freeze({ width: 320 }),
   interactions: Object.freeze(['hover', 'focus', 'pressed']),
   mount: function (React, upstream, props) {
+
+    // Count the fields, and read the place of the tooltip
     counter = counter + 1;
     const align = ALIGN(typeof props.tooltipAlign === 'string' ? props.tooltipAlign : 'bottom-end');
+
+    // Return the upstream field with the same value and state
     return React.createElement(upstream.PasswordInput, {
       id: 'reference-password-input-' + counter,
       labelText: typeof props.label === 'string' ? props.label : props.accessibilityLabel,
@@ -30,6 +38,8 @@ export default Object.freeze({
       value: props.value,
       defaultValue: props.defaultValue,
       onChange: function () {
+
+        // Ignore the change, because the page only measures
         return undefined;
       },
       type: props.visible === true ? 'text' : 'password',

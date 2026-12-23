@@ -26,6 +26,7 @@ RadioButtonGroup factory.
 *********************************************************************/
 export default function RadioButtonGroup (ctx) {
 
+  // Bind the injected React, the utilities, the host elements and the behaviors
   const React = ctx.React;
   const Utils = ctx.Utils;
   const { View } = ctx.ReactNative;
@@ -41,6 +42,7 @@ export default function RadioButtonGroup (ctx) {
   *********************************************************************/
   function RadioButtonGroupComponent (props) {
 
+    // Read the items and the state of the group
     const items = Utils.isArray(props.items) ? props.items : [];
     const legendId = useA11yId('legend');
     const messageId = useA11yId('message');
@@ -60,11 +62,13 @@ export default function RadioButtonGroup (ctx) {
 
     // Labels are strings, like the group's own legend
     for (const item of items) {
+      // Reject an item with no label
       if (!Utils.isString(item === null || item === undefined ? undefined : item.label)) {
         throw new TypeError('RadioButtonGroup: item ' + JSON.stringify(item === null || item === undefined ? undefined : item.value) + ' requires a string label');
       }
     }
 
+    // Read the space above the message
     const messageGap = ctx.metric('RadioButtonGroup', 'messageGap');
 
     // The group's message: the error text and icon while invalid, else
@@ -81,6 +85,7 @@ export default function RadioButtonGroup (ctx) {
       ? Math.max(0, messageGap - ctx.metric('RadioButtonGroup', 'itemGapVertical'))
       : messageGap;
 
+    // Return the group, with its disabled state for each member
     return React.createElement(DisabledContext.Provider, { value: disabled },
       React.createElement(View, Object.assign({}, group.containerProps, {
         role: 'radiogroup',
@@ -111,6 +116,7 @@ export default function RadioButtonGroup (ctx) {
           : { alignSelf: 'flex-start', columnGap: ctx.metric('RadioButtonGroup', 'itemGapHorizontal'), flexDirection: 'row' }
       },
       items.map(function (item, index) {
+        // Read what the group gives this member
         const member = group.getItemProps(index);
         // The key keeps the value's type: number 0 and string "0" are
         // different members, and React's key stringify must not merge them
@@ -128,6 +134,8 @@ export default function RadioButtonGroup (ctx) {
           onGroupFocus: member.onGroupFocus,
           groupVertical: vertical
         });
+
+        // Return the radio, with a gap below it in a vertical group
         return vertical
           ? React.createElement(View, { key: memberKey, style: { marginBottom: ctx.metric('RadioButtonGroup', 'itemGapVertical') } }, radio)
           : radio;
@@ -150,8 +158,10 @@ export default function RadioButtonGroup (ctx) {
 
   }
 
+  // Name the component for the inspector
   RadioButtonGroupComponent.displayName = 'RadioButtonGroup';
 
+  // Return the component
   return RadioButtonGroupComponent;
 
 }

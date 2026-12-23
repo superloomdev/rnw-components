@@ -7,6 +7,8 @@
 export default Object.freeze({
   kind: 'render-web',
   mount: function (React, upstream, props) {
+
+    // Return the upstream form around a text block
     return React.createElement(upstream.Form, {
       'aria-label': props.accessibilityLabel
     }, React.createElement('span', {

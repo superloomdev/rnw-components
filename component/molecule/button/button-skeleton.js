@@ -20,6 +20,7 @@ ButtonSkeleton factory.
 *********************************************************************/
 export default function ButtonSkeleton (ctx) {
 
+  // Bind the injected React
   const React = ctx.React;
 
   // Size -> height metric in the spec sheet, as Button's
@@ -42,6 +43,7 @@ export default function ButtonSkeleton (ctx) {
   *********************************************************************/
   function ButtonSkeletonComponent (props) {
 
+    // Return a placeholder with the size of the button
     return React.createElement(ctx.Registry.SkeletonPlaceholder, {
       height: ctx.metric('ButtonSkeleton', SIZES[props.size] || 'height'),
       radius: ctx.metric('ButtonSkeleton', 'radius'),
@@ -51,8 +53,10 @@ export default function ButtonSkeleton (ctx) {
 
   }
 
+  // Name the component for the inspector
   ButtonSkeletonComponent.displayName = 'ButtonSkeleton';
 
+  // Return the component
   return ButtonSkeletonComponent;
 
 }

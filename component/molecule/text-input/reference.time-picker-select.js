@@ -13,12 +13,17 @@ export default Object.freeze({
   body: Object.freeze({ width: 320 }),
   interactions: Object.freeze(['hover', 'focus', 'pressed']),
   mount: function (React, upstream, props) {
+
+    // Count the selects, so that each one has its own id
     counter = counter + 1;
+
+    // Return the upstream select with the same items
     return React.createElement(upstream.TimePickerSelect, {
       id: 'reference-time-picker-select-' + counter,
       'aria-label': props.accessibilityLabel || 'Choose time option',
       disabled: props.disabled === true
     }, (Array.isArray(props.items) ? props.items : []).map(function (item) {
+      // Draw one option
       return React.createElement('option', { key: item.value, value: item.value }, item.label);
     }));
   },

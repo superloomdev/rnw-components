@@ -26,6 +26,7 @@ ActionableNotification factory.
 *********************************************************************/
 export default function ActionableNotification (ctx) {
 
+  // Bind the injected React, the utilities, the shared parts and the focus trap
   const React = ctx.React;
   const Utils = ctx.Utils;
   const parts = createNotificationParts(ctx);
@@ -56,12 +57,18 @@ export default function ActionableNotification (ctx) {
     // The close button calls onCloseButtonClick then onClose; a false
     // return vetoes, else the notification unmounts
     const requestClose = function () {
+
+      // Tell the caller that the button was pressed
       if (typeof props.onCloseButtonClick === 'function') {
         props.onCloseButtonClick();
       }
+
+      // Stay open when the caller refuses the close
       if (typeof props.onClose === 'function' && props.onClose() === false) {
         return;
       }
+
+      // Take the notification away
       closed[1](true);
     };
 
@@ -72,12 +79,15 @@ export default function ActionableNotification (ctx) {
     const trap = useFocusTrap({
       isOpen: !closed[0] && role === 'alertdialog',
       onClose: function () {
+
+        // Close on Escape unless the caller turned that off
         if (props.closeOnEscape !== false) {
           requestClose();
         }
       }
     });
 
+    // Draw nothing after the close
     if (closed[0]) {
       return null;
     }
@@ -126,12 +136,16 @@ export default function ActionableNotification (ctx) {
     // inline band's wrapper takes the context's fill, as the band does (see
     // the parts' `frame`)
     const fill = inline && !narrow ? ctx.fillPresentation() : { alignSelf: undefined, width: inline ? 100 + PCT : undefined };
+
+    // Return the band in the box that holds the focus trap
     return React.createElement(ctx.ReactNative.View, { ref: trap.containerRef, tabIndex: -1, style: { outlineStyle: 'none', alignSelf: Utils.isString(fill.alignSelf) ? fill.alignSelf : 'flex-start', width: fill.width } }, band);
 
   }
 
+  // Name the component for the inspector
   ActionableNotificationComponent.displayName = 'ActionableNotification';
 
+  // Return the component
   return ActionableNotificationComponent;
 
 }

@@ -20,6 +20,7 @@ DangerButton factory.
 *********************************************************************/
 export default function DangerButton (ctx) {
 
+  // Bind the injected React
   const React = ctx.React;
 
 
@@ -37,8 +38,10 @@ export default function DangerButton (ctx) {
 
   }
 
+  // Name the component for the inspector
   DangerButtonComponent.displayName = 'DangerButton';
 
+  // Return the component
   return DangerButtonComponent;
 
 }

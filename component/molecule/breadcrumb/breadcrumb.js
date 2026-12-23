@@ -24,6 +24,7 @@ Breadcrumb factory.
 *********************************************************************/
 export default function Breadcrumb (ctx) {
 
+  // Bind the injected React, the utilities and the host elements
   const React = ctx.React;
   const Utils = ctx.Utils;
   const { View } = ctx.ReactNative;
@@ -58,6 +59,7 @@ export default function Breadcrumb (ctx) {
       style: narrow ? { alignItems: 'stretch', flexDirection: 'column' } : { alignItems: 'center', flexDirection: 'row', flexWrap: 'wrap' }
     },
     items.map(function (item, index) {
+      // Draw one page with the settings of the row
       return React.createElement(ctx.Registry.BreadcrumbItem, Object.assign({
         gap: props.gap,
         key: index,
@@ -71,8 +73,10 @@ export default function Breadcrumb (ctx) {
 
   }
 
+  // Name the component for the inspector
   BreadcrumbComponent.displayName = 'Breadcrumb';
 
+  // Return the component
   return BreadcrumbComponent;
 
 }

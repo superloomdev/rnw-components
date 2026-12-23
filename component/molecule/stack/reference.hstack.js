@@ -7,9 +7,12 @@
 export default Object.freeze({
   kind: 'render-web',
   mount: function (React, upstream, props) {
+
+    // Return the upstream row with the same gap
     return React.createElement(upstream.HStack, {
       gap: props.gap
     }, (props.children || []).map(function (child, index) {
+      // Draw one child as a block of text
       return React.createElement('span', {
         key: index,
         style: Object.assign({ display: 'block' }, upstream.fixtureTextStyle('bodyCompact02'))

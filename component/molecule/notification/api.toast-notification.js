@@ -32,6 +32,7 @@ export default Object.freeze({
     'type.notification_title', 'type.notification_body',
     'icon.error_filled', 'icon.checkmark_filled', 'icon.information_filled', 'icon.warning_filled', 'icon.close'
   ].concat(KINDS.flatMap(function (kind) {
+    // Name the four colors of this kind
     return ['color.notification_marker_' + kind, 'color.notification_background_' + kind, 'color.notification_outline_' + kind, 'color.support_' + kind];
   })))
 });

@@ -14,6 +14,8 @@ export default Object.freeze({
   narrow: Object.freeze({ window: 375, width: 320 }),
   interactions: Object.freeze(['hover', 'focus']),
   mount: function (React, upstream, props) {
+
+    // Return the upstream notification with the same kind and texts
     return React.createElement(upstream.InlineNotification, {
       hideCloseButton: props.hideCloseButton === true,
       kind: props.kind,

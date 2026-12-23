@@ -5,8 +5,12 @@
 let gridContext = null;
 
 export default function createGridContext (ctx) {
+
+  // Create the context one time, so that each grid part shares it
   if (gridContext === null) {
     gridContext = ctx.React.createContext(Object.freeze({ breakpoint: 'lg', gutterBlock: 0, gutterStart: 16, gutterEnd: 16, mode: 'rows', rowGap: 0 }));
   }
+
+  // Return the shared context
   return gridContext;
 }

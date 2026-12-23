@@ -20,6 +20,7 @@ SecondaryButton factory.
 *********************************************************************/
 export default function SecondaryButton (ctx) {
 
+  // Bind the injected React
   const React = ctx.React;
 
 
@@ -37,8 +38,10 @@ export default function SecondaryButton (ctx) {
 
   }
 
+  // Name the component for the inspector
   SecondaryButtonComponent.displayName = 'SecondaryButton';
 
+  // Return the component
   return SecondaryButtonComponent;
 
 }

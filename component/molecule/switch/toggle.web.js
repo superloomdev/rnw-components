@@ -26,6 +26,7 @@ ToggleWeb factory.
 *********************************************************************/
 export default function ToggleWeb (ctx) {
 
+  // Bind the injected React, the host elements, the components it composes and the behaviors
   const React = ctx.React;
   const { Pressable, Text, View } = ctx.ReactNative;
   const Icon = ctx.Registry.Icon;
@@ -46,6 +47,8 @@ export default function ToggleWeb (ctx) {
     const [checked, setChecked] = useControllableState({ value: props.checked, defaultValue: false, onChange: props.onChange });
     const selected = checked === true;
     const interaction = useInteractionState({ disabled: disabled, onPress: function () {
+
+      // Turn the switch over
       setChecked(!checked);
     } });
     const state = interaction.state;
@@ -129,6 +132,8 @@ export default function ToggleWeb (ctx) {
     // Render the field: the label, then the track row with the on/off
     // text; the press layer mounts over the painted unit
     const labelId = useA11yId('toggle');
+
+    // Return the field with its press area over it
     return React.createElement(View, {
       onLayout: onLayout,
       // The wrap keeps the strut that the upstream label's inline grid
@@ -219,11 +224,14 @@ export default function ToggleWeb (ctx) {
       accessibilityRole: 'switch',
       disabled: disabled,
       onKeyDown: function (event) {
+
         // The web press responder activates on Enter only; the switch
         // pattern toggles on Space, so Space is handled here
         if (disabled || event.key !== ' ') {
           return;
         }
+
+        // Turn the switch over, and keep the page from scrolling
         event.preventDefault();
         setChecked(!checked);
       },
@@ -233,8 +241,10 @@ export default function ToggleWeb (ctx) {
 
   }
 
+  // Name the component for the inspector
   ToggleWebComponent.displayName = 'Toggle';
 
+  // Return the component
   return ToggleWebComponent;
 
 }
