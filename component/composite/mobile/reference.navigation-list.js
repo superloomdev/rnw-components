@@ -7,6 +7,8 @@ export default Object.freeze({
   interactions: Object.freeze([]),
   body: Object.freeze({ width: 375 }),
   mount: function (React, upstream, props) {
+
+    // Return the upstream list with the same rows
     return React.createElement(upstream.NavigationList, { items: props.items });
   },
   parts: Object.freeze({

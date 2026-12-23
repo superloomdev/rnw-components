@@ -10,11 +10,18 @@ export default Object.freeze({
   interactions: Object.freeze(['pressed']),
   body: Object.freeze({ width: 375, height: 120 }),
   mount: function (React, upstream, props) {
+
+    // Give each entry its upstream icon
     const items = function (list) {
+
+      // Return the entries, or none
       return Array.isArray(list) ? list.map(function (item) {
+        // Return the entry with its icon, when it names one
         return Object.assign({}, item, { icon: typeof item.icon === 'string' ? upstream.icon(item.icon) : undefined });
       }) : undefined;
     };
+
+    // Return the upstream toolbar with room for its raised action
     return React.createElement('div', { style: { paddingTop: 32 } }, React.createElement(upstream.BottomToolbarPrimaryAction, Object.assign({}, props, {
       icon: upstream.icon(props.icon),
       leftItems: items(props.leftItems),

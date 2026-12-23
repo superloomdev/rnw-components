@@ -14,6 +14,7 @@ NavigationList factory.
 *********************************************************************/
 export default function NavigationList (ctx) {
 
+  // Bind the injected React, the utilities and the host elements
   const React = ctx.React;
   const Utils = ctx.Utils;
   const { View } = ctx.ReactNative;
@@ -33,12 +34,16 @@ export default function NavigationList (ctx) {
 
     // The column, the last item without its rule
     return React.createElement(View, { dataSet: { part: 'list' }, testID: props.testID }, items.map(function (item, index) {
+      // Return the row of this entry, with the last one marked
       return React.createElement(ctx.Registry.NavigationListItem, Object.assign({}, item, { key: index, lastItem: index === items.length - 1 }));
     }));
 
   }
 
+  // Name the component for the inspector
   NavigationListComponent.displayName = 'NavigationList';
+
+  // Return the component
   return NavigationListComponent;
 
 }

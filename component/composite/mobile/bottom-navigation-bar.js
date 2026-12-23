@@ -22,11 +22,14 @@ BottomNavigationBar factory.
 *********************************************************************/
 export default function BottomNavigationBar (ctx) {
 
+  // Bind the injected React, the utilities, the host elements and the behaviors
   const React = ctx.React;
   const Utils = ctx.Utils;
   const { Pressable, View } = ctx.ReactNative;
   const { useButton } = ctx.behaviors;
   const metric = function (name) {
+
+    // Return the metric of this component
     return ctx.metric('BottomNavigationBar', name);
   };
 
@@ -47,16 +50,25 @@ export default function BottomNavigationBar (ctx) {
     const interaction = useButton({ accessibilityLabel: item.text, disabled: disabled, onPress: item.onPress });
     const state = interaction.state;
     let label = 'bottom_navigation_bar_label';
+
+    // Choose the label color by the state of the tab
     if (disabled) {
       label = 'bottom_navigation_bar_label_disabled';
     } else if (active) {
+      // The active tab has its own label color
       label = 'bottom_navigation_bar_label_active';
     }
+
+    // Read the press and choose the color of the top rule
     const pressed = state.pressed === true;
     let rule = active ? 'bottom_navigation_bar_indicator' : 'bottom_navigation_bar_container';
+
+    // Show the press in the rule of a tab that is not active
     if (pressed && !active) {
       rule = 'bottom_navigation_bar_container_active';
     }
+
+    // Read the width of the focus ring
     const focusWidth = metric('focusWidth');
 
     // The tab: its top rule, the glyph, the label
@@ -124,12 +136,16 @@ export default function BottomNavigationBar (ctx) {
         width: '100%'
       }
     }, items.map(function (item, index) {
+      // Return the tab of this entry
       return React.createElement(Tab, { item: item, key: index, showLabel: showLabel });
     }));
 
   }
 
+  // Name the component for the inspector
   BottomNavigationBarComponent.displayName = 'BottomNavigationBar';
+
+  // Return the component
   return BottomNavigationBarComponent;
 
 }

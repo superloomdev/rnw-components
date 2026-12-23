@@ -17,6 +17,7 @@ The bars' glyph button factory.
 *********************************************************************/
 export function createGlyphButton (ctx) {
 
+  // Bind the injected React, the host elements and the behaviors
   const React = ctx.React;
   const { Pressable, View } = ctx.ReactNative;
   const { useButton } = ctx.behaviors;
@@ -39,6 +40,8 @@ export function createGlyphButton (ctx) {
     const size = ctx.metric(props.owner, 'itemSize');
     const focusWidth = ctx.metric(props.owner, 'focusWidth');
     let fill = props.fill;
+
+    // Fill a pressed item
     if (state.pressed === true && !disabled) {
       fill = 'bottom_toolbar_item_active';
     }
@@ -64,6 +67,7 @@ export function createGlyphButton (ctx) {
 
   }
 
+  // Return the button component
   return GlyphButton;
 
 }
@@ -78,6 +82,7 @@ The bars' text action factory.
 *********************************************************************/
 export function createTextAction (ctx) {
 
+  // Bind the injected React, the host elements and the behaviors
   const React = ctx.React;
   const { Pressable } = ctx.ReactNative;
   const { useButton } = ctx.behaviors;
@@ -123,6 +128,7 @@ export function createTextAction (ctx) {
 
   }
 
+  // Return the action component
   return TextAction;
 
 }
@@ -143,6 +149,8 @@ export function barHeightOf (ctx, height) {
 
   // A scaled host grows the bar from its height
   const scale = ctx.config.textScale;
+
+  // Let the bar grow with a larger text
   if (ctx.Utils.isNumber(scale) && scale > 1) {
     return { minHeight: height };
   }
@@ -167,6 +175,8 @@ export function alignmentOf (align) {
   if (align === 'left') {
     return { marginEnd: 'auto' };
   }
+
+  // Push a right item to the end
   if (align === 'right') {
     return { marginStart: 'auto' };
   }

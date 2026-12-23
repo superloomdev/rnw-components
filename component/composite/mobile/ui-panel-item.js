@@ -26,11 +26,14 @@ UiPanelItem factory.
 *********************************************************************/
 export default function UiPanelItem (ctx) {
 
+  // Bind the injected React, the utilities, the host elements and the behaviors
   const React = ctx.React;
   const Utils = ctx.Utils;
   const { Pressable, View } = ctx.ReactNative;
   const { useButton } = ctx.behaviors;
   const metric = function (name) {
+
+    // Return the metric of this component
     return ctx.metric('UiPanelItem', name);
   };
 
@@ -48,6 +51,8 @@ export default function UiPanelItem (ctx) {
 
     // The seat's padding around the glyph
     const padding = metric('iconPadding');
+
+    // Return the seat with its glyph
     return React.createElement(View, {
       dataSet: { part: key },
       key: key,
@@ -72,11 +77,16 @@ export default function UiPanelItem (ctx) {
     const interaction = useButton({ accessibilityLabel: props.label, disabled: disabled, onPress: props.onPress });
     const state = interaction.state;
     let fill;
+
+    // Fill the row by its state
     if (state.pressed === true && !disabled) {
       fill = ctx.color('ui_panel_item_container_active');
     } else if (props.open === true) {
+      // An open row has its own fill
       fill = ctx.color('ui_panel_item_container_open');
     }
+
+    // Read the width of the focus ring
     const focusWidth = metric('focusWidth');
 
     // The row
@@ -113,6 +123,7 @@ export default function UiPanelItem (ctx) {
 
     // Init the nested items and the open state
     const nested = (Utils.isArray(props.items) ? props.items : []).filter(function (item) {
+      // Keep only the visible items
       return item.hidden !== true;
     });
     const hasNested = !Utils.isEmptyArray(nested);
@@ -131,12 +142,17 @@ export default function UiPanelItem (ctx) {
 
     // A press calls the item, then opens or closes it, or tells the panel (`:131-144`)
     const press = function (event) {
+
+      // Tell the parent about the press
       if (typeof props.onPress === 'function') {
         props.onPress(event);
       }
+
+      // Open or close a row that has nested items
       if (hasNested) {
         setOpen(!open);
       } else if (typeof props.noChildrenPressCallback === 'function') {
+        // A row with no nested item tells the panel
         props.noChildrenPressCallback();
       }
     };
@@ -164,16 +180,23 @@ export default function UiPanelItem (ctx) {
 
     // The nested items, while open (`:151-189`)
     const children = open ? nested.map(function (item, index) {
+      // Choose the color of the nested label
       const nestedColor = disabled || item.disabled === true ? 'ui_panel_item_label_disabled' : 'ui_panel_item_label';
+
+      // Return the row of the nested item
       return React.createElement(Row, {
         disabled: item.disabled,
         key: index,
         label: item.text,
         onLongPress: item.onLongPress,
         onPress: function (event) {
+
+          // Tell the entry about its press
           if (typeof item.onPress === 'function') {
             item.onPress(event);
           }
+
+          // Tell the panel about the press
           if (typeof props.noChildrenPressCallback === 'function') {
             props.noChildrenPressCallback();
           }
@@ -191,7 +214,10 @@ export default function UiPanelItem (ctx) {
 
   }
 
+  // Name the component for the inspector
   UiPanelItemComponent.displayName = 'UiPanelItem';
+
+  // Return the component
   return UiPanelItemComponent;
 
 }

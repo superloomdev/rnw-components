@@ -26,6 +26,7 @@ TopNavigationBar factory.
 *********************************************************************/
 export default function TopNavigationBar (ctx) {
 
+  // Bind the injected React, the utilities, the host elements and the toolbar parts
   const React = ctx.React;
   const Utils = ctx.Utils;
   const { View } = ctx.ReactNative;
@@ -33,6 +34,8 @@ export default function TopNavigationBar (ctx) {
   const TextAction = createTextAction(ctx);
   const OWNER = 'TopNavigationBar';
   const metric = function (name) {
+
+    // Return the metric of this component
     return ctx.metric(OWNER, name);
   };
 
@@ -52,6 +55,7 @@ export default function TopNavigationBar (ctx) {
       dataSet: { part: 'items' },
       style: { flexDirection: 'row', justifyContent: side === 'start' ? 'flex-start' : 'flex-end' }
     }, items.map(function (item, index) {
+      // Return the glyph button of this entry
       return React.createElement(View, { dataSet: { part: 'itemSeat' }, key: index }, React.createElement(GlyphButton, {
         color: 'top_navigation_bar_icon',
         colorDisabled: 'top_navigation_bar_icon_disabled',
@@ -85,9 +89,13 @@ export default function TopNavigationBar (ctx) {
     const rightLink = Utils.isObject(props.rightLink) ? props.rightLink : null;
     const [linkWidths, setLinkWidths] = React.useState({ end: 0, start: 0 });
     const measure = function (side) {
+
+      // Return the layout handler of one side
       return function (event) {
+        // Keep the width of the link
         const width = event.nativeEvent.layout.width;
         setLinkWidths(function (current) {
+          // Return the same state when the width did not change
           return current[side] === width ? current : Object.assign({}, current, { [side]: width });
         });
       };
@@ -95,10 +103,14 @@ export default function TopNavigationBar (ctx) {
 
     // The seats' width (`:168-176`)
     let seatWidth = metric('seatWidth');
+
+    // Size both seats by what they hold
     if (leftLink === null && rightLink === null) {
+      // Give no room to seats that are empty
       if (Utils.isEmptyArray(leftItems) && Utils.isEmptyArray(rightItems)) {
         seatWidth = 0;
       } else if (leftItems.length <= 1 && rightItems.length <= 1) {
+        // Seats with at most one item each take the single width
         seatWidth = metric('seatWidthSingle');
       }
     } else {
@@ -107,7 +119,11 @@ export default function TopNavigationBar (ctx) {
 
     // A text action in a seat (`:129-140`)
     const link = function (spec, side) {
+
+      // Read the block padding of a link
       const block = metric('linkPaddingBlock');
+
+      // Return the text action of the seat
       return React.createElement(TextAction, {
         color: 'top_navigation_bar_link',
         disabled: spec.disabled,
@@ -127,7 +143,11 @@ export default function TopNavigationBar (ctx) {
       });
     };
     const seat = function (side) {
+
+      // Read the link of the side
       const spec = side === 'start' ? leftLink : rightLink;
+
+      // Return the seat with its link or its items
       return React.createElement(View, { dataSet: { part: side === 'start' ? 'startSeat' : 'endSeat' }, key: side, style: { minWidth: seatWidth } },
         spec !== null ? link(spec, side) : itemsOf(side === 'start' ? leftItems : rightItems, side));
     };
@@ -177,7 +197,10 @@ export default function TopNavigationBar (ctx) {
 
   }
 
+  // Name the component for the inspector
   TopNavigationBarComponent.displayName = 'TopNavigationBar';
+
+  // Return the component
   return TopNavigationBarComponent;
 
 }

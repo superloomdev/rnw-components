@@ -27,11 +27,14 @@ NavigationListItem factory.
 *********************************************************************/
 export default function NavigationListItem (ctx) {
 
+  // Bind the injected React, the utilities, the host elements and the behaviors
   const React = ctx.React;
   const Utils = ctx.Utils;
   const { Pressable, View } = ctx.ReactNative;
   const { useButton } = ctx.behaviors;
   const metric = function (name) {
+
+    // Return the metric of this component
     return ctx.metric('NavigationListItem', name);
   };
 
@@ -56,9 +59,12 @@ export default function NavigationListItem (ctx) {
     const clickable = typeof props.onPress === 'function' || typeof props.onLongPress === 'function';
     const selectable = props.selectableType === 'checkbox' || props.selectableType === 'radio';
     const press = function (event) {
+
+      // Tell the parent about the press
       if (typeof props.onPress === 'function') {
         props.onPress(event, props.id);
       } else if (typeof props.onSelectableRowChange === 'function') {
+        // A press on a row with a control changes its selection
         props.onSelectableRowChange(props.selected !== true, props.id);
       }
     };
@@ -68,11 +74,15 @@ export default function NavigationListItem (ctx) {
 
     // A glyph or value seat at the end, at the seats' top
     const endSeat = function (key, child) {
+
+      // Return the seat with its child
       return React.createElement(View, { dataSet: { part: key }, key: key, style: { paddingStart: metric('endGap'), paddingTop: seatTop } }, child);
     };
 
     // The selection control's seat
     let selection = null;
+
+    // Build the control of a row that can be selected
     if (selectable) {
       const Control = props.selectableType === 'checkbox' ? ctx.Registry.Checkbox : ctx.Registry.RadioButton;
       selection = React.createElement(View, {
@@ -85,6 +95,8 @@ export default function NavigationListItem (ctx) {
         hideLabel: true,
         label: props.text,
         onChange: function (value) {
+
+          // Tell the parent about the new selection
           if (typeof props.onSelectableRowChange === 'function') {
             props.onSelectableRowChange(value, props.id);
           }
@@ -94,12 +106,18 @@ export default function NavigationListItem (ctx) {
 
     // The text block: the text and its second line, the unread dot first
     const lines = [React.createElement(ctx.Registry.Text, { breakMode: props.textBreakMode, color: label, key: 'text', type: 'navigation_list_item_label' }, props.text)];
+
+    // Add the second line
     if (subText !== null) {
       lines.push(React.createElement(ctx.Registry.Text, { breakMode: reversed ? 'tail' : props.textBreakMode, color: secondary, key: 'subText', type: 'navigation_list_item_subtext' }, subText));
     }
+
+    // Put the second line first when the row is reversed
     if (reversed) {
       lines.reverse();
     }
+
+    // Build the dot of an unread row
     const badge = props.unreadBadge === true ? React.createElement(View, {
       'aria-hidden': true,
       dataSet: { part: 'badge' },
@@ -137,6 +155,7 @@ export default function NavigationListItem (ctx) {
       disabled: disabled,
       key: 'pressable',
       onLongPress: disabled || typeof props.onLongPress !== 'function' ? undefined : function (event) {
+        // Tell the parent about the long press
         props.onLongPress(event, props.id);
       },
       style: {
@@ -165,6 +184,8 @@ export default function NavigationListItem (ctx) {
 
     // The row: the selection seat at its side, the pressable
     const side = props.selectableSide === 'right' ? 'right' : 'left';
+
+    // Return the row with its control at its side
     return React.createElement(View, {
       dataSet: { part: 'item' },
       testID: props.testID,
@@ -180,7 +201,10 @@ export default function NavigationListItem (ctx) {
 
   }
 
+  // Name the component for the inspector
   NavigationListItemComponent.displayName = 'NavigationListItem';
+
+  // Return the component
   return NavigationListItemComponent;
 
 }

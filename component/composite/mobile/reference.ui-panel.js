@@ -10,11 +10,18 @@ export default Object.freeze({
   body: Object.freeze({ width: 375, height: 560, stage: true }),
   oursHosted: true,
   mount: function (React, upstream, props) {
+
+    // Build the upstream items
     const items = props.items.map(function (item) {
+      // Give the item its icon and its children
       const own = Object.assign({}, item, { leftIcon: typeof item.leftIcon === 'string' ? upstream.icon(item.leftIcon) : undefined, children: item.items });
       delete own.items;
+
+      // Return the item without our own list
       return own;
     });
+
+    // Return the upstream panel in a frame that holds its layer
     return React.createElement('div', { style: { height: 560, position: 'relative', transform: 'scale(1)', width: 375 } },
       React.createElement(upstream.SafeAreaProvider, { initialMetrics: upstream.SAFE_AREA, style: { height: '100%' } },
         React.createElement(upstream.UiPanel, { open: props.open, onClose: props.onClose, items: items })));

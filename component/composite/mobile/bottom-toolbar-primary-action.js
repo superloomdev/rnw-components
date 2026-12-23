@@ -25,6 +25,7 @@ BottomToolbarPrimaryAction factory.
 *********************************************************************/
 export default function BottomToolbarPrimaryAction (ctx) {
 
+  // Bind the injected React, the utilities, the host elements, the behaviors and the glyph button
   const React = ctx.React;
   const Utils = ctx.Utils;
   const { Pressable, View } = ctx.ReactNative;
@@ -33,6 +34,8 @@ export default function BottomToolbarPrimaryAction (ctx) {
   const TextAction = createTextAction(ctx);
   const OWNER = 'BottomToolbarPrimaryAction';
   const metric = function (name) {
+
+    // Return the metric of this component
     return ctx.metric(OWNER, name);
   };
 
@@ -56,7 +59,10 @@ export default function BottomToolbarPrimaryAction (ctx) {
       key: side,
       style: { flexBasis: 0, flexDirection: 'row', flexGrow: 1, flexShrink: 1, justifyContent: side === 'start' ? 'flex-start' : 'flex-end' }
     }, (Utils.isArray(items) ? items : []).map(function (item, index) {
+      // Read if the item is a glyph or a text
       const glyph = Utils.isString(item.icon);
+
+      // Return the item in its seat
       return React.createElement(View, {
         dataSet: { part: 'item' },
         key: index,
@@ -102,11 +108,16 @@ export default function BottomToolbarPrimaryAction (ctx) {
     const interaction = useButton({ accessibilityLabel: props.text, disabled: disabled, onPress: props.onPress });
     const state = interaction.state;
     let fill = 'bottom_toolbar_primary_action_container';
+
+    // Fill the action by its state
     if (disabled) {
       fill = 'bottom_toolbar_primary_action_container_disabled';
     } else if (state.pressed === true) {
+      // A pressed action has the active fill
       fill = 'bottom_toolbar_primary_action_container_active';
     }
+
+    // Read the size of the action and of its ring
     const size = metric('actionSize');
     const focusWidth = metric('focusWidth');
 
@@ -153,9 +164,12 @@ export default function BottomToolbarPrimaryAction (ctx) {
     // Init the action and its sides in the position's order (`:131-156`)
     const action = React.createElement(PrimaryAction, Object.assign({ key: 'action' }, props));
     let content = [group(props.leftItems, 'start'), action, group(props.rightItems, 'end')];
+
+    // Order the groups by the position of the action
     if (props.position === 'left') {
       content = [action, group(props.rightItems, 'end')];
     } else if (props.position === 'right') {
+      // An action at the right has its items at the left
       content = [group(props.leftItems, 'start'), action];
     }
 
@@ -175,7 +189,10 @@ export default function BottomToolbarPrimaryAction (ctx) {
 
   }
 
+  // Name the component for the inspector
   BottomToolbarPrimaryActionComponent.displayName = 'BottomToolbarPrimaryAction';
+
+  // Return the component
   return BottomToolbarPrimaryActionComponent;
 
 }

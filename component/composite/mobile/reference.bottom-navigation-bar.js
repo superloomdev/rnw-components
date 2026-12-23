@@ -7,8 +7,11 @@ export default Object.freeze({
   interactions: Object.freeze(['pressed']),
   body: Object.freeze({ width: 320 }),
   mount: function (React, upstream, props) {
+
+    // Return the upstream bar with its tabs
     return React.createElement(upstream.BottomNavigationBar, {
       items: props.items.map(function (item) {
+        // Return the entry with its upstream icon
         return Object.assign({}, item, { icon: upstream.icon(item.icon) });
       })
     });

@@ -27,11 +27,14 @@ ActionSheetWeb factory.
 *********************************************************************/
 export default function ActionSheetWeb (ctx) {
 
+  // Bind the injected React, the utilities, the host elements and the behaviors
   const React = ctx.React;
   const Utils = ctx.Utils;
   const { Pressable, ScrollView, View } = ctx.ReactNative;
   const { useButton, useFocusTrap, useOverlay, useViewportLayer } = ctx.behaviors;
   const metric = function (name) {
+
+    // Return the metric of this component
     return ctx.metric('ActionSheet', name);
   };
 
@@ -51,19 +54,28 @@ export default function ActionSheetWeb (ctx) {
     const state = interaction.state;
     const pressed = state.pressed === true;
     let fill;
+
+    // Fill the option by its kind and its state
     if (props.cancel) {
       fill = pressed ? 'action_sheet_cancel_container_active' : 'action_sheet_cancel_container';
     } else if (pressed) {
+      // A pressed option has the active fill
       fill = 'action_sheet_option_active';
     } else if (item.danger === true) {
+      // A danger option has its own fill
       fill = 'action_sheet_option_danger';
     }
+
+    // Read if the option has a divider and choose its label color
     const divider = !props.cancel && item.divider === true && !props.last;
     const focusWidth = metric('focusWidth');
     let label = 'action_sheet_option';
+
+    // Choose the label color by the kind of the option
     if (props.cancel) {
       label = 'action_sheet_cancel_label';
     } else if (item.danger === true) {
+      // A danger option has its own label color
       label = 'action_sheet_option_danger_label';
     }
 
@@ -108,11 +120,14 @@ export default function ActionSheetWeb (ctx) {
     // Init the shown options and the cancel option among them (`:189-195`)
     const open = props.open === true;
     const options = (Utils.isArray(props.items) ? props.items : []).filter(function (item) {
+      // Keep only the visible items
       return item.hidden !== true;
     });
     const cancelIndex = Utils.isNumber(props.cancelButtonIndex) ? props.cancelButtonIndex : 0;
     const cancel = options.splice(cancelIndex, 1)[0] || { text: '', onPress: function () {} };
     const dismiss = function () {
+
+      // Call the handler of the cancel option
       if (typeof cancel.onPress === 'function') {
         cancel.onPress();
       }
@@ -139,6 +154,7 @@ export default function ActionSheetWeb (ctx) {
       testID: props.testID,
       style: { alignSelf: 'flex-end', backgroundColor: ctx.color('action_sheet_container'), outlineStyle: 'none', width: '100%' }
     }, textArea, React.createElement(ScrollView, { dataSet: { part: 'options' }, key: 'options', style: { flexGrow: 0 } }, options.map(function (item, index) {
+      // Return the option of this entry
       return React.createElement(Option, { item: item, key: index, last: index === options.length - 1 });
     })), React.createElement(Option, { cancel: true, item: cancel, key: 'cancel' }));
 
@@ -168,19 +184,27 @@ export default function ActionSheetWeb (ctx) {
       name: 'ActionSheet',
       onClose: dismiss,
       render: function () {
+
+        // Return the sheet for the overlay host
         return layer;
       },
       trap: true
     });
+
+    // Draw nothing while the sheet is closed
     if (!open) {
       return null;
     }
 
+    // Return the sheet in place without an overlay host
     return overlay.hosted ? null : layer;
 
   }
 
+  // Name the component for the inspector
   ActionSheetComponent.displayName = 'ActionSheetWeb';
+
+  // Return the component
   return ActionSheetComponent;
 
 }

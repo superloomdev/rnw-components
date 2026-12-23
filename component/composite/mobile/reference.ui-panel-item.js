@@ -13,6 +13,7 @@ An item's glyphs as the upstream's assets.
 *********************************************************************/
 function withGlyphs (upstream, item) {
 
+  // Return the item with its upstream icons
   return Object.assign({}, item, {
     leftIcon: typeof item.leftIcon === 'string' ? upstream.icon(item.leftIcon) : undefined,
     rightIcon: typeof item.rightIcon === 'string' ? upstream.icon(item.rightIcon) : undefined
@@ -25,10 +26,15 @@ export default Object.freeze({
   interactions: Object.freeze(['pressed']),
   body: Object.freeze({ width: 327 }),
   mount: function (React, upstream, props) {
+
+    // Read the item without its nested entries
     const own = withGlyphs(upstream, props);
     delete own.items;
+
+    // Return the upstream item with its nested entries
     return React.createElement(upstream.UiPanelItem, Object.assign(own, {
       children: Array.isArray(props.items) ? props.items.map(function (item) {
+        // Return the nested entry with its icons
         return withGlyphs(upstream, item);
       }) : undefined
     }));

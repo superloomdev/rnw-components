@@ -26,11 +26,14 @@ UiPanel factory.
 *********************************************************************/
 export default function UiPanel (ctx) {
 
+  // Bind the injected React, the utilities, the host elements and the behaviors
   const React = ctx.React;
   const Utils = ctx.Utils;
   const { Pressable, ScrollView, View } = ctx.ReactNative;
   const { useButton, useFocusTrap, useOverlay, useReducedMotion, useViewportLayer } = ctx.behaviors;
   const metric = function (name) {
+
+    // Return the metric of this component
     return ctx.metric('UiPanel', name);
   };
 
@@ -48,11 +51,14 @@ export default function UiPanel (ctx) {
     const open = props.open === true;
     const label = Utils.isString(props.onCloseText) ? props.onCloseText : 'Close';
     const close = function () {
+
+      // Ask the parent to close the panel
       if (typeof props.onClose === 'function') {
         props.onClose();
       }
     };
     const items = (Utils.isArray(props.items) ? props.items : []).filter(function (item) {
+      // Keep only the visible items
       return item.hidden !== true;
     });
     const trap = useFocusTrap({ isOpen: open, onClose: close });
@@ -63,6 +69,8 @@ export default function UiPanel (ctx) {
     const scrim = useButton({ accessibilityLabel: label, onPress: close });
     const focusWidth = metric('focusWidth');
     const ringOf = function (state) {
+
+      // Return the focus ring of the state
       return {
         outlineColor: state.focusVisible === true ? ctx.color('focus') : undefined,
         outlineOffset: state.focusVisible === true ? -focusWidth : undefined,
@@ -76,6 +84,7 @@ export default function UiPanel (ctx) {
     const shown = React.useState(false);
     const reduced = useReducedMotion().state.reducedMotion;
     React.useEffect(function () {
+      // Start the fade after the panel opened
       shown[1](open);
     }, [open]);
     const fading = !reduced && !shown[0];
@@ -118,6 +127,7 @@ export default function UiPanel (ctx) {
         marginEnd: metric('endInset')
       }
     }, items.map(function (item, index) {
+      // Return the item of this entry
       return React.createElement(ctx.Registry.UiPanelItem, Object.assign({}, item, {
         key: index,
         noChildrenPressCallback: props.closeOnNoChildrenPress === true ? close : undefined
@@ -130,19 +140,27 @@ export default function UiPanel (ctx) {
       name: 'UiPanel',
       onClose: close,
       render: function () {
+
+        // Return the panel for the overlay host
         return layer;
       },
       trap: true
     });
+
+    // Draw nothing while the panel is closed
     if (!open) {
       return null;
     }
 
+    // Return the panel in place without an overlay host
     return overlay.hosted ? null : layer;
 
   }
 
+  // Name the component for the inspector
   UiPanelComponent.displayName = 'UiPanel';
+
+  // Return the component
   return UiPanelComponent;
 
 }

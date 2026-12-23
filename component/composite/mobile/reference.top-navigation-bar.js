@@ -8,11 +8,18 @@ export default Object.freeze({
   interactions: Object.freeze(['pressed']),
   body: Object.freeze({ width: 375 }),
   mount: function (React, upstream, props) {
+
+    // Give each entry its upstream icon
     const items = function (list) {
+
+      // Return the entries, or none
       return Array.isArray(list) ? list.map(function (item) {
+        // Return the entry with its icon
         return Object.assign({}, item, { icon: upstream.icon(item.icon) });
       }) : undefined;
     };
+
+    // Return the upstream bar with its items
     return React.createElement(upstream.TopNavigationBar, {
       title: props.title,
       subTitle: props.subTitle,

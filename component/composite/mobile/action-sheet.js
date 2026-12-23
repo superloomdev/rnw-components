@@ -20,6 +20,7 @@ ActionSheet factory.
 *********************************************************************/
 export default function ActionSheet (ctx) {
 
+  // Bind the injected React and the component of each platform
   const React = ctx.React;
   const NativeComponent = ActionSheetNative(ctx);
   const WebComponent = ActionSheetWeb(ctx);
@@ -42,8 +43,10 @@ export default function ActionSheet (ctx) {
 
   }
 
+  // Name the component for the inspector
   ActionSheetComponent.displayName = 'ActionSheet';
 
+  // Return the component
   return ActionSheetComponent;
 
 }

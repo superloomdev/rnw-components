@@ -7,8 +7,11 @@ export default Object.freeze({
   interactions: Object.freeze(['pressed']),
   body: Object.freeze({ width: 375 }),
   mount: function (React, upstream, props) {
+
+    // Return the upstream toolbar with its items
     return React.createElement(upstream.BottomToolbar, {
       items: props.items.map(function (item) {
+        // Return the entry with its icon, when it names one
         return Object.assign({}, item, { icon: typeof item.icon === 'string' ? upstream.icon(item.icon) : undefined });
       })
     });

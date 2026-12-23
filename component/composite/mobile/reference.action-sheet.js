@@ -10,6 +10,8 @@ export default Object.freeze({
   body: Object.freeze({ width: 320, height: 560, stage: true }),
   oursHosted: true,
   mount: function (React, upstream, props, frame) {
+
+    // Return the upstream sheet in a frame that holds its layer
     return React.createElement('div', { style: { height: frame.height, position: 'relative', transform: 'scale(1)', width: frame.width } },
       React.createElement(upstream.SafeAreaProvider, { initialMetrics: upstream.SAFE_AREA, style: { height: '100%' } },
         React.createElement(upstream.ActionSheet, {
@@ -20,6 +22,7 @@ export default Object.freeze({
           fullBleed: props.fullBleed,
           open: props.open,
           items: props.items.map(function (item) {
+            // Return the entry with its upstream icon
             return Object.assign({}, item, { icon: typeof item.icon === 'string' ? { icon: upstream.icon(item.icon) } : undefined });
           })
         })));

@@ -21,12 +21,15 @@ BottomToolbar factory.
 *********************************************************************/
 export default function BottomToolbar (ctx) {
 
+  // Bind the injected React, the utilities, the host elements and the toolbar parts
   const React = ctx.React;
   const Utils = ctx.Utils;
   const { View } = ctx.ReactNative;
   const GlyphButton = createGlyphButton(ctx);
   const TextAction = createTextAction(ctx);
   const metric = function (name) {
+
+    // Return the metric of this component
     return ctx.metric('BottomToolbar', name);
   };
 
@@ -57,7 +60,10 @@ export default function BottomToolbar (ctx) {
         width: '100%'
       }, barHeightOf(ctx, metric('height')))
     }, items.map(function (item, index) {
+      // Read if the item is a glyph or a text
       const glyph = Utils.isString(item.icon);
+
+      // Return the item in its seat
       return React.createElement(View, {
         dataSet: { part: 'item' },
         key: index,
@@ -88,7 +94,10 @@ export default function BottomToolbar (ctx) {
 
   }
 
+  // Name the component for the inspector
   BottomToolbarComponent.displayName = 'BottomToolbar';
+
+  // Return the component
   return BottomToolbarComponent;
 
 }

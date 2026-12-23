@@ -8,6 +8,8 @@ export default Object.freeze({
   interactions: Object.freeze(['pressed']),
   body: Object.freeze({ width: 375 }),
   mount: function (React, upstream, props) {
+
+    // Return the upstream row with its icons
     return React.createElement(upstream.NavigationListItem, Object.assign({}, props, {
       leftIcon: typeof props.leftIcon === 'string' ? upstream.icon(props.leftIcon) : undefined,
       rightIcon: typeof props.rightIcon === 'string' ? upstream.icon(props.rightIcon) : undefined

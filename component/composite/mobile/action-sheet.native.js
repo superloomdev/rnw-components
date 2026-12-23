@@ -23,6 +23,7 @@ ActionSheetNative factory.
 *********************************************************************/
 export default function ActionSheetNative (ctx) {
 
+  // Bind the injected React, the utilities, the adapter and the drawn sheet
   const React = ctx.React;
   const Utils = ctx.Utils;
   const Adapter = ctx.adapters.ActionSheet;
@@ -40,7 +41,10 @@ export default function ActionSheetNative (ctx) {
 
     // A drawn answer, or a system answer the host cannot supply, draws the sheet
     const system = ctx.enum('anatomy.action_sheet_widget') === 'system';
+
+    // Draw the sheet when the theme or the host has no system sheet
     if (!system || Adapter === undefined) {
+      // Report a system sheet that has no adapter
       if (system) {
         ctx.diagnostic({ code: 'adapter_missing', adapter: 'ActionSheet', component: 'ActionSheet' });
       }
@@ -49,9 +53,11 @@ export default function ActionSheetNative (ctx) {
 
     // The shown options, the first danger one among them (`:150-154`)
     const options = (Utils.isArray(props.items) ? props.items : []).filter(function (item) {
+      // Keep only the visible options
       return item.hidden !== true;
     });
     const danger = options.findIndex(function (item) {
+      // Return true for the danger option
       return item.danger === true;
     });
 
@@ -67,8 +73,10 @@ export default function ActionSheetNative (ctx) {
 
   }
 
+  // Name the component for the inspector
   ActionSheetNativeComponent.displayName = 'ActionSheetNative';
 
+  // Return the component
   return ActionSheetNativeComponent;
 
 }
