@@ -17,6 +17,7 @@ SideNavMenuItem factory.
 *********************************************************************/
 export default function SideNavMenuItem (ctx) {
 
+  // Bind the injected React, the host elements, the behaviors and the shared contexts
   const React = ctx.React;
   const { View } = ctx.ReactNative;
   const { useInteractionState } = ctx.behaviors;
@@ -32,8 +33,11 @@ export default function SideNavMenuItem (ctx) {
   *********************************************************************/
   function SideNavMenuItemComponent (props) {
 
+    // Read the navigation and track the interaction
     const navigation = React.useContext(NavigationContext);
     const interaction = useInteractionState({ onPress: props.onPress });
+
+    // Return the link in its list item
     return React.createElement(View, { role: 'listitem' },
       sideNavLinkElement(ctx, interaction, {
         children: props.children,
@@ -46,8 +50,10 @@ export default function SideNavMenuItem (ctx) {
 
   }
 
+  // Name the component for the inspector
   SideNavMenuItemComponent.displayName = 'SideNavMenuItem';
 
+  // Return the component
   return SideNavMenuItemComponent;
 
 }

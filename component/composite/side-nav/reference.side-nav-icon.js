@@ -8,7 +8,11 @@ export default Object.freeze({
   interactions: Object.freeze([]),
   body: Object.freeze({ width: 320, height: 200, stage: true }),
   mount: function (React, upstream, props) {
+
+    // Read the upstream icon
     const Glyph = upstream.icon(props.icon);
+
+    // Return the upstream icon box with its glyph
     return React.createElement(upstream.SideNavIcon, null, React.createElement(Glyph));
   },
   parts: Object.freeze({

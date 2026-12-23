@@ -9,6 +9,8 @@ import { IN_NAV } from './sample.side-nav.js';
 export const FRAME = Object.freeze({ width: 320, height: 200, stage: true });
 
 function inLink (props) {
+
+  // Return the wrappers with a link around the text
   return Object.freeze(IN_NAV.concat([Object.freeze({ component: 'SideNavLink', props: Object.freeze(props) })]));
 }
 

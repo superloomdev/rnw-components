@@ -16,6 +16,7 @@ SideNavDivider factory.
 *********************************************************************/
 export default function SideNavDivider (ctx) {
 
+  // Bind the injected React and the host elements
   const React = ctx.React;
   const { View } = ctx.ReactNative;
 
@@ -27,6 +28,7 @@ export default function SideNavDivider (ctx) {
   *********************************************************************/
   function SideNavDividerComponent () {
 
+    // Return the divider line
     return React.createElement(View, {
       role: 'separator',
       style: {
@@ -39,8 +41,10 @@ export default function SideNavDivider (ctx) {
 
   }
 
+  // Name the component for the inspector
   SideNavDividerComponent.displayName = 'SideNavDivider';
 
+  // Return the component
   return SideNavDividerComponent;
 
 }

@@ -21,6 +21,7 @@ SideNavLinkText factory.
 *********************************************************************/
 export default function SideNavLinkText (ctx) {
 
+  // Bind the injected React, the host elements and the shared contexts
   const React = ctx.React;
   const { Text } = ctx.ReactNative;
   const LinkContext = createLinkContext(ctx);
@@ -35,13 +36,19 @@ export default function SideNavLinkText (ctx) {
   *********************************************************************/
   function SideNavLinkTextComponent (props) {
 
+    // Read the state of the link around the text
     const link = React.useContext(LinkContext);
     let color = 'side_nav_link_label';
+
+    // Choose the label color by the state of the link
     if (link.current === true) {
       color = 'side_nav_link_label_selected';
     } else if (link.hovered === true) {
+      // A hovered link has its own label color
       color = 'side_nav_link_label_hover';
     }
+
+    // Return the text on one line
     return React.createElement(Text, {
       dir: 'auto',
       numberOfLines: 1,
@@ -50,8 +57,10 @@ export default function SideNavLinkText (ctx) {
 
   }
 
+  // Name the component for the inspector
   SideNavLinkTextComponent.displayName = 'SideNavLinkText';
 
+  // Return the component
   return SideNavLinkTextComponent;
 
 }

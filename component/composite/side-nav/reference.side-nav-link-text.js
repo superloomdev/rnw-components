@@ -8,6 +8,8 @@ export default Object.freeze({
   interactions: Object.freeze([]),
   body: Object.freeze({ width: 320, height: 200, stage: true }),
   mount: function (React, upstream, props) {
+
+    // Return the text, which the upstream link wraps itself
     return props.children;
   },
   parts: Object.freeze({

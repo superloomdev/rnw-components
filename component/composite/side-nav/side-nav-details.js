@@ -19,6 +19,7 @@ SideNavDetails factory.
 *********************************************************************/
 export default function SideNavDetails (ctx) {
 
+  // Bind the injected React, the utilities and the host elements
   const React = ctx.React;
   const Utils = ctx.Utils;
   const { Text, View } = ctx.ReactNative;
@@ -33,6 +34,7 @@ export default function SideNavDetails (ctx) {
   *********************************************************************/
   function SideNavDetailsComponent (props) {
 
+    // Return the title with its children
     return React.createElement(View, {
       style: { paddingHorizontal: ctx.metric('SideNavDetails', 'paddingInline'), paddingVertical: ctx.metric('SideNavDetails', 'paddingBlock') }
     },
@@ -50,8 +52,10 @@ export default function SideNavDetails (ctx) {
 
   }
 
+  // Name the component for the inspector
   SideNavDetailsComponent.displayName = 'SideNavDetails';
 
+  // Return the component
   return SideNavDetailsComponent;
 
 }

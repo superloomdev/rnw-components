@@ -9,6 +9,8 @@ export default Object.freeze({
   interactions: Object.freeze([]),
   body: Object.freeze({ width: 320, height: 200, stage: true }),
   mount: function (React, upstream, props) {
+
+    // Return the upstream item with the same children
     return React.createElement(upstream.SideNavItem, null, props.children);
   },
   parts: Object.freeze({

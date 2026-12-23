@@ -26,6 +26,7 @@ SideNav factory.
 *********************************************************************/
 export default function SideNav (ctx) {
 
+  // Bind the injected React, the utilities, the host elements, the behaviors and the shared contexts
   const React = ctx.React;
   const Utils = ctx.Utils;
   const { Pressable, View } = ctx.ReactNative;
@@ -51,14 +52,18 @@ export default function SideNav (ctx) {
     const fixed = props.isFixedNav === true;
     const onToggle = props.onToggle;
     const toggle = React.useCallback(function (value) {
+      // Keep the state only when the parent does not hold it
       if (!controlled) {
         setOwn(value);
       }
+
+      // Tell the parent about the new state
       if (Utils.isFunction(onToggle)) {
         onToggle(value);
       }
     }, [controlled, onToggle]);
     useEscapeKey(function () {
+      // Close the navigation and drop the pointer
       setPointed(false);
       toggle(false);
     }, expanded || pointed);
@@ -72,11 +77,15 @@ export default function SideNav (ctx) {
     const open = expanded || (rail && pointed);
     const full = ctx.metric('SideNav', 'width');
     let width = 0;
+
+    // Choose the drawn width by the state
     if (open) {
       width = full;
     } else if (fixed) {
+      // A fixed navigation keeps its full width
       width = full;
     } else if (props.isPersistent !== false) {
+      // A closed navigation has the rail, or its full width in a wide window
       width = rail ? ctx.metric('SideNav', 'railWidth') : wide ? full : 0;
     }
     // Closed, a fixed navigation is moved out by its own width and takes
@@ -100,16 +109,20 @@ export default function SideNav (ctx) {
       ? React.createElement(ctx.Registry.SideNavItems, { items: props.items, key: 'items' })
       : null;
     const context = React.useMemo(function () {
+      // Return the state that the parts read
       return Object.freeze({ collapsed: width < full, expanded: open, hasIcon: false, inItem: false, inMenu: false, isRail: rail, large: false });
     }, [open, rail, width, full]);
 
+    // Return the navigation with its state shared by its parts
     return React.createElement(NavigationContext.Provider, { value: context },
       React.createElement(View, {
         'aria-label': props.accessibilityLabel,
         onPointerEnter: rail ? function () {
+          // Keep that the pointer is over the rail
           setPointed(true);
         } : undefined,
         onPointerLeave: rail ? function () {
+          // Keep that the pointer left the rail
           setPointed(false);
         } : undefined,
         role: 'navigation',
@@ -124,8 +137,10 @@ export default function SideNav (ctx) {
 
   }
 
+  // Name the component for the inspector
   SideNavComponent.displayName = 'SideNav';
 
+  // Return the component
   return SideNavComponent;
 
 }

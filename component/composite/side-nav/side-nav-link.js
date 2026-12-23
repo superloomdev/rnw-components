@@ -18,6 +18,7 @@ SideNavLink factory.
 *********************************************************************/
 export default function SideNavLink (ctx) {
 
+  // Bind the injected React, the behaviors and the shared contexts
   const React = ctx.React;
   const { useInteractionState } = ctx.behaviors;
   const NavigationContext = createNavigationContext(ctx);
@@ -32,8 +33,11 @@ export default function SideNavLink (ctx) {
   *********************************************************************/
   function Link (props) {
 
+    // Read the navigation and track the interaction
     const navigation = React.useContext(NavigationContext);
     const interaction = useInteractionState({ onPress: props.onPress });
+
+    // Return the link element with its icon and its text
     return sideNavLinkElement(ctx, interaction, {
       children: props.children,
       current: props.isActive === true,
@@ -56,13 +60,16 @@ export default function SideNavLink (ctx) {
   *********************************************************************/
   function SideNavLinkComponent (props) {
 
+    // Return the link in its list item
     return React.createElement(ctx.Registry.SideNavItem, { large: props.large },
       React.createElement(Link, props));
 
   }
 
+  // Name the component for the inspector
   SideNavLinkComponent.displayName = 'SideNavLink';
 
+  // Return the component
   return SideNavLinkComponent;
 
 }

@@ -9,15 +9,23 @@ let navigationContext = null;
 let linkContext = null;
 
 export function createNavigationContext (ctx) {
+
+  // Create the navigation context one time, with an open navigation
   if (navigationContext === null) {
     navigationContext = ctx.React.createContext(Object.freeze({ collapsed: false, expanded: true, hasIcon: false, inItem: false, inMenu: false, isRail: false, large: false }));
   }
+
+  // Return the shared navigation context
   return navigationContext;
 }
 
 export function createLinkContext (ctx) {
+
+  // Create the link context one time, with a plain link
   if (linkContext === null) {
     linkContext = ctx.React.createContext(Object.freeze({ collapsed: false, current: false, hovered: false, inMenu: false }));
   }
+
+  // Return the shared link context
   return linkContext;
 }

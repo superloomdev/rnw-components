@@ -16,6 +16,7 @@ SideNavItems factory.
 *********************************************************************/
 export default function SideNavItems (ctx) {
 
+  // Bind the injected React, the utilities and the host elements
   const React = ctx.React;
   const Utils = ctx.Utils;
   const { View } = ctx.ReactNative;
@@ -31,9 +32,12 @@ export default function SideNavItems (ctx) {
   *********************************************************************/
   function entryElement (entry, index) {
 
+    // Draw a divider
     if (entry.divider === true) {
       return React.createElement(ctx.Registry.SideNavDivider, { key: index });
     }
+
+    // Draw a menu for an entry with its own links
     if (Utils.isArray(entry.items)) {
       return React.createElement(ctx.Registry.SideNavMenu, {
         defaultExpanded: entry.defaultExpanded,
@@ -45,6 +49,8 @@ export default function SideNavItems (ctx) {
         title: entry.title
       });
     }
+
+    // Return the link of this entry
     return React.createElement(ctx.Registry.SideNavLink, {
       href: entry.href,
       icon: entry.icon,
@@ -76,8 +82,10 @@ export default function SideNavItems (ctx) {
 
   }
 
+  // Name the component for the inspector
   SideNavItemsComponent.displayName = 'SideNavItems';
 
+  // Return the component
   return SideNavItemsComponent;
 
 }

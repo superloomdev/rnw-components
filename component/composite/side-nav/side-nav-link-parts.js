@@ -26,6 +26,7 @@ Build the link element.
 *********************************************************************/
 export default function sideNavLinkElement (ctx, interaction, options) {
 
+  // Bind the injected React, the utilities, the host elements and the link context
   const React = ctx.React;
   const Utils = ctx.Utils;
   const { Pressable, View } = ctx.ReactNative;
@@ -40,16 +41,25 @@ export default function sideNavLinkElement (ctx, interaction, options) {
 
   // The fill (`_side-nav.scss:157-173,325-334,382-386`)
   let fill = 'transparent';
+
+  // Fill the link by its state
   if (hovered && !(inMenu && current)) {
     fill = ctx.color('side_nav_link_container_hover');
   } else if (current) {
+    // The current link has the selected fill
     fill = ctx.color('side_nav_link_container_selected');
   }
+
+  // Read the height and the start padding of the link
   const linkHeight = ctx.metric(name, 'height');
   let paddingStart = ctx.metric(name, 'paddingInline');
+
+  // Indent a link of a menu
   if (inMenu) {
     paddingStart = ctx.metric(name, navigation.hasIcon === true ? 'menuPaddingStartIcon' : 'menuPaddingStart');
   }
+
+  // Build the link with its state shared by its parts
   const link = React.createElement(LinkContext.Provider, { value: { collapsed: navigation.collapsed === true, current: current, hovered: hovered, inMenu: inMenu } },
     React.createElement(Pressable, Object.assign({}, interaction.rootProps, {
       'aria-current': current ? 'page' : undefined,
@@ -81,6 +91,8 @@ export default function sideNavLinkElement (ctx, interaction, options) {
       key: 'indicator',
       style: { backgroundColor: ctx.color('side_nav_link_indicator'), bottom: 0, position: 'absolute', start: 0, top: 0, width: ctx.metric(name, 'indicatorWidth') }
     }) : null));
+
+  // Return the link
   return link;
 
 }

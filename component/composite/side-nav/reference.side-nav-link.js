@@ -8,6 +8,8 @@ export default Object.freeze({
   interactions: Object.freeze(['hover', 'focus', 'pressed']),
   body: Object.freeze({ width: 320, height: 200, stage: true }),
   mount: function (React, upstream, props) {
+
+    // Return the upstream link with the same state
     return React.createElement(upstream.SideNavLink, {
       href: props.href,
       isActive: props.isActive === true,

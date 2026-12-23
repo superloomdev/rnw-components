@@ -10,7 +10,10 @@ export default Object.freeze({
   interactions: Object.freeze([]),
   body: Object.freeze({ width: 320, height: 200, stage: true }),
   mount: function (React, upstream, props) {
+
+    // Return the upstream list with its links
     return React.createElement(upstream.SideNavItems, null, props.items.map(function (item, index) {
+      // Return the upstream link of this entry
       return React.createElement(upstream.SideNavLink, { href: item.href, isActive: item.isActive === true, key: index, renderIcon: upstream.icon(item.icon) }, item.label);
     }));
   },

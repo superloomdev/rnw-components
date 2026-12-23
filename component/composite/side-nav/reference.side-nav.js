@@ -13,16 +13,25 @@
 
 
 function entry (React, upstream, item, index) {
+
+  // Return the upstream divider
   if (item.divider === true) {
     return React.createElement(upstream.SideNavDivider, { key: index });
   }
+
+  // Read the upstream icon of the entry
   const renderIcon = typeof item.icon === 'string' ? upstream.icon(item.icon) : undefined;
+
+  // Return a menu for an entry with its own links
   if (Array.isArray(item.items)) {
     return React.createElement(upstream.SideNavMenu, { defaultExpanded: item.defaultExpanded === true, isActive: item.isActive === true, key: index, large: item.large === true, renderIcon: renderIcon, title: item.title },
       item.items.map(function (link, linkIndex) {
+        // Return the upstream link inside the menu
         return React.createElement(upstream.SideNavMenuItem, { href: link.href, isActive: link.isActive === true, key: linkIndex }, link.label);
       }));
   }
+
+  // Return the upstream link of this entry
   return React.createElement(upstream.SideNavLink, { href: item.href, isActive: item.isActive === true, key: index, large: item.large === true, renderIcon: renderIcon }, item.label);
 }
 
@@ -33,7 +42,11 @@ export default Object.freeze({
   narrow: Object.freeze({ window: 375, width: 320 }),
   oursHosted: true,
   mount: function (React, upstream, props) {
+
+    // Read the flags of the navigation
     const options = { isFixedNav: props.isFixedNav === true, isPersistent: props.isPersistent !== false, isRail: props.isRail === true, style: { insetBlockStart: 0 } };
+
+    // Control the state only when the sample sets it
     if (typeof props.expanded === 'boolean') {
       options.expanded = props.expanded;
     }
@@ -46,6 +59,7 @@ export default Object.freeze({
       React.createElement('style', { key: 'overlay' }, '.cds--side-nav__overlay { inset-block-start: 0 !important; }'),
       React.createElement(upstream.SideNav, Object.assign({ key: 'nav' }, options),
         React.createElement(upstream.SideNavItems, null, (props.items || []).map(function (item, index) {
+          // Return the upstream element of this entry
           return entry(React, upstream, item, index);
         }))));
   },

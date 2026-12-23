@@ -19,6 +19,7 @@ SideNavIcon factory.
 *********************************************************************/
 export default function SideNavIcon (ctx) {
 
+  // Bind the injected React and the host elements
   const React = ctx.React;
   const { View } = ctx.ReactNative;
 
@@ -32,6 +33,7 @@ export default function SideNavIcon (ctx) {
   *********************************************************************/
   function SideNavIconComponent (props) {
 
+    // Return the box with its glyph
     return React.createElement(View, {
       'aria-hidden': true,
       dataSet: { part: 'icon' },
@@ -44,8 +46,10 @@ export default function SideNavIcon (ctx) {
 
   }
 
+  // Name the component for the inspector
   SideNavIconComponent.displayName = 'SideNavIcon';
 
+  // Return the component
   return SideNavIconComponent;
 
 }

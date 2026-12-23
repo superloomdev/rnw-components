@@ -7,6 +7,8 @@ export default Object.freeze({
   interactions: Object.freeze([]),
   body: Object.freeze({ width: 320, height: 200, stage: true }),
   mount: function (React, upstream) {
+
+    // Return the upstream divider below a link
     return React.createElement(React.Fragment, null,
       React.createElement(upstream.SideNavLink, { href: '#dashboard', key: 'link', renderIcon: upstream.icon('home') }, 'Dashboard'),
       React.createElement(upstream.SideNavDivider, { key: 'divider' }));

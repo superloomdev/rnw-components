@@ -23,6 +23,7 @@ SideNavFooter factory.
 *********************************************************************/
 export default function SideNavFooter (ctx) {
 
+  // Bind the injected React, the utilities, the host elements and the behaviors
   const React = ctx.React;
   const Utils = ctx.Utils;
   const { Pressable } = ctx.ReactNative;
@@ -38,10 +39,13 @@ export default function SideNavFooter (ctx) {
   *********************************************************************/
   function SideNavFooterComponent (props) {
 
+    // Track the interaction and read the hover
     const interaction = useInteractionState({ onPress: props.onToggle });
     const state = interaction.state;
     const focusWidth = ctx.metric('SideNavFooter', 'focusWidth');
     const hovered = state.hovered === true || state.pressed === true;
+
+    // Return the toggle button with its glyph
     return React.createElement(Pressable, Object.assign({}, interaction.rootProps, {
       'aria-label': Utils.isString(props.assistiveText) ? props.assistiveText : ASSISTIVE_TEXT,
       accessibilityRole: 'button',
@@ -64,8 +68,10 @@ export default function SideNavFooter (ctx) {
 
   }
 
+  // Name the component for the inspector
   SideNavFooterComponent.displayName = 'SideNavFooter';
 
+  // Return the component
   return SideNavFooterComponent;
 
 }

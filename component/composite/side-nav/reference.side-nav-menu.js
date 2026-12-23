@@ -10,6 +10,8 @@ export default Object.freeze({
   interactions: Object.freeze(['hover', 'focus', 'pressed']),
   body: Object.freeze({ width: 320, height: 200, stage: true }),
   mount: function (React, upstream, props) {
+
+    // Return the upstream menu with its links
     return React.createElement(upstream.SideNavMenu, {
       defaultExpanded: props.defaultExpanded === true,
       isActive: props.isActive === true,
@@ -17,6 +19,7 @@ export default Object.freeze({
       renderIcon: typeof props.icon === 'string' ? upstream.icon(props.icon) : undefined,
       title: props.title
     }, (props.items || []).map(function (item, index) {
+      // Return the upstream menu link of this entry
       return React.createElement(upstream.SideNavMenuItem, { href: item.href, isActive: item.isActive === true, key: index }, item.label);
     }));
   },

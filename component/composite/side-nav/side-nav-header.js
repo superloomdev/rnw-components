@@ -18,6 +18,7 @@ SideNavHeader factory.
 *********************************************************************/
 export default function SideNavHeader (ctx) {
 
+  // Bind the injected React, the utilities and the host elements
   const React = ctx.React;
   const Utils = ctx.Utils;
   const { Text, View } = ctx.ReactNative;
@@ -32,6 +33,7 @@ export default function SideNavHeader (ctx) {
   *********************************************************************/
   function SideNavHeaderComponent (props) {
 
+    // Return the row with its icon and its title
     return React.createElement(View, {
       style: { alignItems: 'center', flexDirection: 'row', minHeight: ctx.metric('SideNavHeader', 'height'), paddingHorizontal: ctx.metric('SideNavHeader', 'paddingInline') }
     },
@@ -42,8 +44,10 @@ export default function SideNavHeader (ctx) {
 
   }
 
+  // Name the component for the inspector
   SideNavHeaderComponent.displayName = 'SideNavHeader';
 
+  // Return the component
   return SideNavHeaderComponent;
 
 }

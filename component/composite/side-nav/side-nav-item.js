@@ -18,6 +18,7 @@ SideNavItem factory.
 *********************************************************************/
 export default function SideNavItem (ctx) {
 
+  // Bind the injected React, the utilities, the host elements and the shared contexts
   const React = ctx.React;
   const Utils = ctx.Utils;
   const { Text, View } = ctx.ReactNative;
@@ -33,9 +34,11 @@ export default function SideNavItem (ctx) {
   *********************************************************************/
   function SideNavItemComponent (props) {
 
+    // Read the navigation and share the size of the item
     const parent = React.useContext(NavigationContext);
     const large = parent.large === true || props.large === true;
     const context = React.useMemo(function () {
+      // Return the context of what is inside the item
       return Object.freeze(Object.assign({}, parent, { inItem: true, large: large }));
     }, [parent, large]);
 
@@ -49,8 +52,10 @@ export default function SideNavItem (ctx) {
 
   }
 
+  // Name the component for the inspector
   SideNavItemComponent.displayName = 'SideNavItem';
 
+  // Return the component
   return SideNavItemComponent;
 
 }

@@ -8,6 +8,8 @@ export default Object.freeze({
   interactions: Object.freeze(['hover', 'focus', 'pressed']),
   body: Object.freeze({ width: 320, height: 200, stage: true }),
   mount: function (React, upstream, props) {
+
+    // Return the upstream menu link with the same state
     return React.createElement(upstream.SideNavMenuItem, { href: props.href, isActive: props.isActive === true }, props.children);
   },
   // Between reads the harness's Escape closes upstream's menu: each state

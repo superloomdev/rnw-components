@@ -29,6 +29,7 @@ SideNavMenu factory.
 *********************************************************************/
 export default function SideNavMenu (ctx) {
 
+  // Bind the injected React, the utilities, the host elements, the behaviors and the shared contexts
   const React = ctx.React;
   const Utils = ctx.Utils;
   const { Pressable, Text, View } = ctx.ReactNative;
@@ -47,10 +48,15 @@ export default function SideNavMenu (ctx) {
   *********************************************************************/
   function holdsCurrent (items, children) {
 
+    // Look for the current link in the data
     const fromItems = Utils.isArray(items) && items.some(function (item) {
+      // Return true for the current link
       return item.isActive === true;
     });
+
+    // Return true when the data or a child has the current link
     return fromItems || React.Children.toArray(children).some(function (child) {
+      // Return true for a child that is the current link
       return Utils.isObject(child) && Utils.isObject(child.props) && (child.props.isActive === true || child.props['aria-current'] === 'page');
     });
 
@@ -66,11 +72,15 @@ export default function SideNavMenu (ctx) {
   *********************************************************************/
   function SideNavMenuComponent (props) {
 
+    // Hold if the menu is open
     const parent = React.useContext(NavigationContext);
     const [expanded, setExpanded] = React.useState(props.defaultExpanded === true);
     const interaction = useInteractionState({
       onPress: function () {
+
+        // Open or close the menu
         setExpanded(function (previous) {
+          // Return the opposite of the previous state
           return !previous;
         });
       }
@@ -84,22 +94,35 @@ export default function SideNavMenu (ctx) {
 
     // The fill: the selected fill only while closed (`:275-289`)
     let fill = 'transparent';
+
+    // Fill the button by its state
     if (hovered) {
       fill = ctx.color(active ? 'side_nav_menu_container_selected_hover' : 'side_nav_link_container_hover');
     } else if (active && !expanded) {
+      // A closed menu with the current link has the selected fill
       fill = ctx.color('side_nav_link_container_selected');
     }
+
+    // Choose the color of the label
     let ink = 'side_nav_link_label';
+
+    // Use the selected color for a menu with the current link
     if (active) {
       ink = 'side_nav_link_label_selected';
     } else if (hovered) {
+      // A hovered menu has its own label color
       ink = 'side_nav_link_label_hover';
     }
+
+    // Share the state of the menu with its links
     const context = React.useMemo(function () {
+      // Return the context of what is inside the menu
       return Object.freeze(Object.assign({}, parent, { hasIcon: hasIcon, inItem: false, inMenu: true, large: large }));
     }, [parent, hasIcon, large]);
 
+    // Build the links and the button
     const links = Utils.isArray(props.items) ? props.items.map(function (item, index) {
+      // Return the link of this entry
       return React.createElement(ctx.Registry.SideNavMenuItem, { href: item.href, isActive: item.isActive, key: index, onPress: item.onPress }, item.label);
     }) : null;
     const button = React.createElement(Pressable, Object.assign({}, interaction.rootProps, {
@@ -146,8 +169,11 @@ export default function SideNavMenu (ctx) {
       style: { backgroundColor: ctx.color('side_nav_link_indicator'), bottom: 0, position: 'absolute', start: 0, top: 0, width: ctx.metric('SideNavMenu', 'indicatorWidth') }
     }) : null);
 
+    // Return the menu in its list item
     return React.createElement(View, {
       onKeyDown: function (event) {
+
+        // Close the menu with Escape
         if (event && event.key === 'Escape') {
           setExpanded(false);
         }
@@ -161,8 +187,10 @@ export default function SideNavMenu (ctx) {
 
   }
 
+  // Name the component for the inspector
   SideNavMenuComponent.displayName = 'SideNavMenu';
 
+  // Return the component
   return SideNavMenuComponent;
 
 }
