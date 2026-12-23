@@ -29,6 +29,7 @@ One frozen state.
 *********************************************************************/
 function state (label, props) {
 
+  // Return the state over the shared table data
   return Object.freeze({ label: label, props: Object.freeze(Object.assign({}, TABLE, props)) });
 
 }

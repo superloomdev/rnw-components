@@ -19,6 +19,7 @@ One state of the member.
 *********************************************************************/
 function action (label, size) {
 
+  // Return the state of the first action in its batch bar
   return memberState(label, { children: BATCH_ACTIONS[0].label, icon: BATCH_ACTIONS[0].icon }, toolbarTable(size, CONTENT, { selected: 2 }),
     [['TableToolbar', size === undefined ? { content: CONTENT } : { content: CONTENT, size: size }], ['TableBatchActions', batchProps(2, false, BATCH_ACTIONS.slice(1))]]);
 

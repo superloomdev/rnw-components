@@ -19,11 +19,13 @@ One frozen state: a cell alone in a table with these props.
 *********************************************************************/
 function state (label, props, table, wrappers) {
 
+  // Return the state with its upstream table and its wrappers
   return Object.freeze({
     label: label,
     props: Object.freeze(props),
     referenceProps: Object.freeze({ table: Object.freeze(table) }),
     wrappers: Object.freeze([CONTAINER].concat(wrappers.map(function (wrapper) {
+      // Return the wrapper with its properties
       return Object.freeze({ component: wrapper[0], props: Object.freeze(wrapper[1]), reference: false });
     })))
   });
@@ -39,6 +41,7 @@ One state of the member.
 *********************************************************************/
 function cell (label, table) {
 
+  // Return the state of one cell in a table of one column
   return state(label, { children: ROWS[0].cells[0] }, Object.assign({ columns: [COLUMNS[0]], rows: [{ id: 'row-0', cells: [ROWS[0].cells[0]] }] }, table),
     [['Table', Object.assign({ columns: [COLUMNS[0]] }, table)], ['TableBody', {}], ['TableRow', {}]]);
 

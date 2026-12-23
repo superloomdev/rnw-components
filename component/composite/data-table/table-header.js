@@ -37,6 +37,7 @@ TableHeader factory.
 *********************************************************************/
 export default function TableHeader (ctx) {
 
+  // Bind the injected React, the utilities, the host elements, the behaviors and the shared contexts
   const React = ctx.React;
   const Utils = ctx.Utils;
   const { Pressable, Text, View } = ctx.ReactNative;
@@ -59,6 +60,8 @@ export default function TableHeader (ctx) {
     const table = React.useContext(TableContext);
     const place = React.useContext(CellContext);
     const metric = function (name) {
+
+      // Return the metric of this component
       return ctx.metric('TableHeader', name);
     };
     const size = table === null ? 'lg' : table.size;
@@ -105,6 +108,8 @@ export default function TableHeader (ctx) {
       position: 'relative',
       width: width === null ? undefined : width
     };
+
+    // Draw a plain header when the column does not sort
     if (!sortable) {
       return React.createElement(View, {
         dataSet: { part: 'headCell' },
@@ -117,11 +122,16 @@ export default function TableHeader (ctx) {
     // The sort button: its fill, the arrow and the focus ring
     const state = interaction.state;
     let fill = 'data_table_head_container';
+
+    // Fill the button by its state
     if (state.hovered === true) {
       fill = 'data_table_sort_container_hover';
     } else if (sorted) {
+      // A sorted column has its own fill
       fill = 'data_table_sort_container_active';
     }
+
+    // Build the arrow of the direction
     const arrow = React.createElement(View, {
       'aria-hidden': true,
       dataSet: { part: sorted ? 'sortIcon' : 'sortIconUnsorted' },
@@ -169,7 +179,10 @@ export default function TableHeader (ctx) {
 
   }
 
+  // Name the component for the inspector
   TableHeaderComponent.displayName = 'TableHeader';
+
+  // Return the component
   return TableHeaderComponent;
 
 }

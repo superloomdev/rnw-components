@@ -26,6 +26,7 @@ TableExpandRow factory.
 *********************************************************************/
 export default function TableExpandRow (ctx) {
 
+  // Bind the injected React, the utilities, the host elements and the shared contexts
   const React = ctx.React;
   const Utils = ctx.Utils;
   const { View } = ctx.ReactNative;
@@ -50,6 +51,8 @@ export default function TableExpandRow (ctx) {
     const table = React.useContext(TableContext);
     const body = React.useContext(BodyContext);
     const metric = function (name) {
+
+      // Return the metric of this component
       return ctx.metric('TableExpandRow', name);
     };
     const place = Utils.isObject(props.place) ? props.place : NO_PLACE;
@@ -62,10 +65,15 @@ export default function TableExpandRow (ctx) {
     const setHovered = body.setHovered;
     const pointer = typeof setHovered !== 'function' ? {} : {
       onPointerEnter: function () {
+
+        // Keep this row as the hovered one
         setHovered(place.rowKey);
       },
       onPointerLeave: function () {
+
+        // Clear the hover only when this row still has it
         setHovered(function (current) {
+          // Return the hovered row, or none when it was this one
           return current === place.rowKey ? null : current;
         });
       }
@@ -93,17 +101,22 @@ export default function TableExpandRow (ctx) {
 
     // The cells after it, each told its column and its neighbours
     const elements = React.Children.toArray(props.children).concat(Utils.isArray(props.cells) ? props.cells.map(function (text, index) {
+      // Return the cell of this text
       return React.createElement(ctx.Registry.TableCell, { key: 'data-' + index }, text);
     }) : []).filter(function (element) {
+      // Keep only the elements
       return React.isValidElement(element);
     });
     const places = cellPlaces(ctx.Registry, elements, true);
     const cells = elements.map(function (element, index) {
+      // Return the cell with its place in the row
       return React.createElement(CellContext.Provider, {
         key: element.key === null ? 'cell-' + index : element.key,
         value: { afterExpand: places[index].afterExpand, column: index + 1, followsSelection: places[index].followsSelection, span: false }
       }, element);
     });
+
+    // Return the row with its look shared by its cells
     return React.createElement(RowContext.Provider, { value: { active: look.active, bottom: look.bottom, expanded: expanded, head: false, top: look.top } },
       React.createElement(View, Object.assign({
         dataSet: { part: 'row' },
@@ -118,7 +131,10 @@ export default function TableExpandRow (ctx) {
 
   }
 
+  // Name the component for the inspector
   TableExpandRowComponent.displayName = 'TableExpandRow';
+
+  // Return the component
   return TableExpandRowComponent;
 
 }

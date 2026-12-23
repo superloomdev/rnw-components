@@ -27,6 +27,7 @@ TableExpandedRow factory.
 *********************************************************************/
 export default function TableExpandedRow (ctx) {
 
+  // Bind the injected React, the utilities, the host elements and the shared contexts
   const React = ctx.React;
   const Utils = ctx.Utils;
   const { Text, View } = ctx.ReactNative;
@@ -50,12 +51,16 @@ export default function TableExpandedRow (ctx) {
     const body = React.useContext(BodyContext);
     const place = Utils.isObject(props.place) ? props.place : null;
     const metric = function (name) {
+
+      // Return the metric of this component
       return ctx.metric('TableExpandedRow', name);
     };
     const rowKey = place === null ? null : place.rowKey;
     const hovered = rowKey !== null && body.hovered === rowKey;
     const selected = place !== null && place.selected === true;
     const setHovered = body.setHovered;
+
+    // Draw nothing while the parent row is closed
     if (place !== null && place.expanded !== true) {
       return null;
     }
@@ -63,10 +68,15 @@ export default function TableExpandedRow (ctx) {
     // The pointer over the child row is over its parent too
     const pointer = typeof setHovered !== 'function' || rowKey === null ? {} : {
       onPointerEnter: function () {
+
+        // Keep the parent row as the hovered one
         setHovered(rowKey);
       },
       onPointerLeave: function () {
+
+        // Clear the hover only when the parent row still has it
         setHovered(function (current) {
+          // Return the hovered row, or none when it was the parent
           return current === rowKey ? null : current;
         });
       }
@@ -114,6 +124,8 @@ export default function TableExpandedRow (ctx) {
         dataSet: { part: 'childContent' },
         style: { paddingBottom: metric('paddingBottom'), paddingTop: metric('paddingTop') }
       }, content), above));
+
+    // Return the content row with its look
     return React.createElement(RowContext.Provider, { value: { active: active, bottom: 'data_table_expand_border', expanded: false, head: false, top: null } },
       React.createElement(View, Object.assign({
         dataSet: { part: 'childRow' },
@@ -124,7 +136,10 @@ export default function TableExpandedRow (ctx) {
 
   }
 
+  // Name the component for the inspector
   TableExpandedRowComponent.displayName = 'TableExpandedRow';
+
+  // Return the component
   return TableExpandedRowComponent;
 
 }

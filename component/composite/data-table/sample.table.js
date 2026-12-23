@@ -26,7 +26,9 @@ The rows with some of them changed.
 *********************************************************************/
 export function rowsWith (changes) {
 
+  // Return the shared rows with their changes
   return Object.freeze(ROWS.map(function (row) {
+    // Return the row as it is, or a copy with its changes
     return changes[row.id] === undefined ? row : Object.freeze(Object.assign({}, row, changes[row.id]));
   }));
 
@@ -43,7 +45,10 @@ One frozen state: a table with these props in its container.
 *********************************************************************/
 function state (label, props) {
 
+  // Build the table over the shared data
   const table = Object.freeze(Object.assign({ columns: COLUMNS, rows: ROWS }, props));
+
+  // Return the state in its container
   return Object.freeze({ label: label, props: table, wrappers: Object.freeze([CONTAINER]) });
 
 }

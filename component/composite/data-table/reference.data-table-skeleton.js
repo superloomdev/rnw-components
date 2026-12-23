@@ -11,6 +11,8 @@ export default Object.freeze({
   // height so the cell spans its rows
   body: Object.freeze({ width: 800, height: 440, stage: true }),
   mount: function (React, upstream, props) {
+
+    // Return the upstream skeleton with the same counts and flags
     return React.createElement(upstream.DataTableSkeleton, {
       columnCount: props.columnCount,
       headers: props.headers,

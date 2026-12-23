@@ -21,6 +21,7 @@ TableSelectAll factory.
 *********************************************************************/
 export default function TableSelectAll (ctx) {
 
+  // Bind the injected React, the utilities and the shared parts
   const React = ctx.React;
   const Utils = ctx.Utils;
   const SelectionCell = createSelectionCell(ctx);
@@ -35,6 +36,7 @@ export default function TableSelectAll (ctx) {
   *********************************************************************/
   function TableSelectAllComponent (props) {
 
+    // Return the selection cell of the head
     return React.createElement(SelectionCell, {
       checked: props.checked === true,
       disabled: props.disabled === true,
@@ -48,7 +50,10 @@ export default function TableSelectAll (ctx) {
 
   }
 
+  // Name the component for the inspector
   TableSelectAllComponent.displayName = 'TableSelectAll';
+
+  // Return the component
   return TableSelectAllComponent;
 
 }

@@ -24,6 +24,7 @@ TableRow factory.
 *********************************************************************/
 export default function TableRow (ctx) {
 
+  // Bind the injected React, the utilities, the host elements and the shared contexts
   const React = ctx.React;
   const Utils = ctx.Utils;
   const { View } = ctx.ReactNative;
@@ -60,10 +61,15 @@ export default function TableRow (ctx) {
     const setHovered = body.setHovered;
     const pointer = head || typeof setHovered !== 'function' ? {} : {
       onPointerEnter: function () {
+
+        // Keep this row as the hovered one
         setHovered(place.rowKey);
       },
       onPointerLeave: function () {
+
+        // Clear the hover only when this row still has it
         setHovered(function (current) {
+          // Return the hovered row, or none when it was this one
           return current === place.rowKey ? null : current;
         });
       }
@@ -72,17 +78,22 @@ export default function TableRow (ctx) {
     // The cells, each told its column and its neighbours
     const expandHeader = head && props.expandable === true ? [React.createElement(ctx.Registry.TableExpandHeader, { key: 'expand' })] : [];
     const elements = expandHeader.concat(React.Children.toArray(props.children), Utils.isArray(props.cells) ? props.cells.map(function (text, index) {
+      // Return the header or the cell of this text
       return React.createElement(head ? ctx.Registry.TableHeader : ctx.Registry.TableCell, { key: 'data-' + index }, text);
     }) : []).filter(function (element) {
+      // Keep only the elements
       return React.isValidElement(element);
     });
     const places = cellPlaces(ctx.Registry, elements, false);
     const cells = elements.map(function (element, index) {
+      // Return the cell with its place in the row
       return React.createElement(CellContext.Provider, {
         key: element.key === null ? 'cell-' + index : element.key,
         value: { afterExpand: places[index].afterExpand, column: index, followsSelection: places[index].followsSelection, span: false }
       }, element);
     });
+
+    // Return the row with its look shared by its cells
     return React.createElement(RowContext.Provider, { value: { active: look.active, bottom: look.bottom, expanded: false, head: head, top: look.top } },
       React.createElement(View, Object.assign({
         dataSet: { part: head ? 'headRow' : 'row' },
@@ -92,6 +103,7 @@ export default function TableRow (ctx) {
           backgroundColor: look.fill === null ? 'transparent' : ctx.color(look.fill),
           flexDirection: 'row',
           minHeight: rowHeight(function (name) {
+            // Return the metric of this component
             return ctx.metric('TableRow', name);
           }, sizeOf(size))
         }
@@ -99,7 +111,10 @@ export default function TableRow (ctx) {
 
   }
 
+  // Name the component for the inspector
   TableRowComponent.displayName = 'TableRow';
+
+  // Return the component
   return TableRowComponent;
 
 }

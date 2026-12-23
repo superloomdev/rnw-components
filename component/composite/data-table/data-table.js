@@ -22,6 +22,7 @@ DataTable factory.
 *********************************************************************/
 export default function DataTable (ctx) {
 
+  // Bind the injected React and the utilities, and declare the next sort direction
   const React = ctx.React;
   const Utils = ctx.Utils;
   const NEXT = Object.freeze({ ASC: 'DESC', DESC: 'NONE', NONE: 'ASC' });
@@ -41,6 +42,8 @@ export default function DataTable (ctx) {
     if (Utils.isNumber(a) && Utils.isNumber(b)) {
       return a - b;
     }
+
+    // Compare other values as text, with numbers in their order
     return String(Utils.isNullOrUndefined(a) ? '' : a).localeCompare(String(Utils.isNullOrUndefined(b) ? '' : b), 'en', { numeric: true });
 
   }
@@ -65,9 +68,14 @@ export default function DataTable (ctx) {
     });
     const onSort = props.onSort;
     const press = function (key) {
+
+      // Return the press handler of one header
       return function () {
+        // Move the pressed column to its next direction
         const direction = sort.key === key ? NEXT[sort.direction] : 'ASC';
         setSort({ direction: direction, key: key });
+
+        // Tell the parent about the new sort
         if (typeof onSort === 'function') {
           onSort({ direction: direction, key: key });
         }
@@ -76,7 +84,10 @@ export default function DataTable (ctx) {
 
     // The rows in the sort's order
     const ordered = !sortable || sort.key === null || sort.direction === 'NONE' ? rows : rows.slice().sort(function (a, b) {
+      // Compare the two rows by the sorted column
       const order = compare(a[sort.key], b[sort.key]);
+
+      // Return the order, reversed for the descending direction
       return sort.direction === 'DESC' ? -order : order;
     });
 
@@ -84,6 +95,7 @@ export default function DataTable (ctx) {
     const R = ctx.Registry;
     const head = React.createElement(R.TableHead, { key: 'head' },
       React.createElement(R.TableRow, null, headers.map(function (header) {
+        // Return the header of this column, with its sort when the table sorts
         return React.createElement(R.TableHeader, sortable ? {
           isSortHeader: sort.key === header.key,
           key: header.key,
@@ -92,8 +104,10 @@ export default function DataTable (ctx) {
         } : { key: header.key }, header.header);
       })));
     const body = React.createElement(R.TableBody, { key: 'body' }, ordered.map(function (row, index) {
+      // Return the row of this record
       return React.createElement(R.TableRow, { key: Utils.isString(row.id) ? row.id : 'row-' + index },
         headers.map(function (header) {
+          // Return the cell of this column
           return React.createElement(R.TableCell, { key: header.key }, row[header.key]);
         }));
     }));
@@ -104,11 +118,16 @@ export default function DataTable (ctx) {
       size: props.size,
       useZebraStyles: props.useZebraStyles === true
     }, head, body);
+
+    // Return the container with the children and the table
     return React.createElement(R.TableContainer, { description: props.description, testID: props.testID, title: props.title }, props.children, table);
 
   }
 
+  // Name the component for the inspector
   DataTableComponent.displayName = 'DataTable';
+
+  // Return the component
   return DataTableComponent;
 
 }

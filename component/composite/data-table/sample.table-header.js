@@ -21,11 +21,13 @@ One frozen state: a head cell alone in a table with these props.
 *********************************************************************/
 function state (label, props, table, wrappers) {
 
+  // Return the state with its upstream table and its wrappers
   return Object.freeze({
     label: label,
     props: Object.freeze(props),
     referenceProps: Object.freeze({ table: Object.freeze(table) }),
     wrappers: Object.freeze([CONTAINER].concat(wrappers.map(function (wrapper) {
+      // Return the wrapper with its properties
       return Object.freeze({ component: wrapper[0], props: Object.freeze(wrapper[1]), reference: false });
     })))
   });
@@ -33,6 +35,7 @@ function state (label, props, table, wrappers) {
 }
 
 const ONE = Object.freeze(ROWS.map(function (row) {
+  // Return the row with its first cell only
   return Object.freeze({ id: row.id, cells: Object.freeze([row.cells[0]]) });
 }));
 
@@ -46,7 +49,10 @@ One state of the member.
 *********************************************************************/
 function header (label, props, table) {
 
+  // Read the sort of the header
   const sort = props.isSortHeader === true ? { direction: props.sortDirection, index: 0 } : undefined;
+
+  // Return the state of one header in a table of one column
   return state(label, Object.assign({ children: COLUMNS[0] }, props), Object.assign({ columns: [COLUMNS[0]], rows: ONE, sort: sort }, table),
     [['Table', Object.assign({ rows: ONE }, table)], ['TableHead', {}], ['TableRow', {}]]);
 

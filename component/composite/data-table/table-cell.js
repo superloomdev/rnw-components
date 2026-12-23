@@ -25,6 +25,7 @@ TableCell factory.
 *********************************************************************/
 export default function TableCell (ctx) {
 
+  // Bind the injected React, the utilities, the host elements and the shared contexts
   const React = ctx.React;
   const Utils = ctx.Utils;
   const { Text, View } = ctx.ReactNative;
@@ -47,6 +48,8 @@ export default function TableCell (ctx) {
     const row = React.useContext(RowContext);
     const place = React.useContext(CellContext);
     const metric = function (name) {
+
+      // Return the metric of this component
       return ctx.metric('TableCell', name);
     };
     const size = table === null ? 'lg' : table.size;
@@ -78,6 +81,8 @@ export default function TableCell (ctx) {
     // The width: its column's, the table's when it spans
     const width = table === null ? null : span ? table.spanWidth : table.widthOf(place.column);
     const bottom = row.bottom;
+
+    // Return the cell with its padding, its width and its rules
     return React.createElement(View, {
       dataSet: { part: 'cell' },
       role: 'cell',
@@ -102,7 +107,10 @@ export default function TableCell (ctx) {
 
   }
 
+  // Name the component for the inspector
   TableCellComponent.displayName = 'TableCell';
+
+  // Return the component
   return TableCellComponent;
 
 }

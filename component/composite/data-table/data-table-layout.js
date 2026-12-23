@@ -39,6 +39,7 @@ export const BLOCK_SPEC = Object.freeze({
 });
 export const SIZE_TOKENS = Object.freeze(['size.size_xsmall', 'size.size_small', 'size.size_medium', 'size.size_large', 'size.size_xlarge']);
 export const BLOCK_TOKENS = Object.freeze(Object.keys(BLOCK_SPEC).map(function (key) {
+  // Return the token of this padding
   return BLOCK_SPEC[key];
 }));
 
@@ -52,6 +53,7 @@ The table size a prop names, `lg` by default.
 *********************************************************************/
 export function sizeOf (value) {
 
+  // Return the size, or the large one for an unknown value
   return SIZES.includes(value) ? value : 'lg';
 
 }
@@ -67,6 +69,7 @@ A row's height for a size.
 *********************************************************************/
 export function rowHeight (metric, size) {
 
+  // Return the height metric that has the name of the size
   return metric('height' + size.charAt(0).toUpperCase() + size.slice(1));
 
 }
@@ -84,18 +87,27 @@ content sits at the top (xl) or in the middle.
 *********************************************************************/
 export function blockPaddings (metric, size, head) {
 
+  // Choose the metric family of a head cell or a body cell
   const prefix = head ? 'headPadding' : 'cellPadding';
+
+  // Pad the extra small size equally above and below
   if (size === 'xs') {
     return { atTop: false, bottom: metric(prefix + 'BlockXs'), top: metric(prefix + 'BlockXs') };
   }
+
+  // Pad the small and the medium size with their own metrics
   if (size === 'sm' || size === 'md') {
     return head
       ? { atTop: false, bottom: metric('headPaddingBlockSm'), top: metric('headPaddingBlockSm') }
       : { atTop: false, bottom: metric('cellPaddingBottomSm'), top: metric('cellPaddingTopSm') };
   }
+
+  // Pad the extra large size and align its content to the top
   if (size === 'xl') {
     return { atTop: true, bottom: metric(prefix + 'BlockXl'), top: metric(prefix + 'BlockXl') };
   }
+
+  // Return no padding for a size that centers its content
   return { atTop: false, bottom: 0, top: 0 };
 
 }
@@ -117,6 +129,7 @@ other cell hands in nothing. Returns the copy to draw beside the content.
 *********************************************************************/
 export function useColumnReport (ctx, options) {
 
+  // Bind what the measured copies need and hold their widths
   const React = ctx.React;
   const Utils = ctx.Utils;
   const { Text, View } = ctx.ReactNative;
@@ -134,10 +147,14 @@ export function useColumnReport (ctx, options) {
   // The layout event's width arrives rounded on the web: a copy is read
   // from its fractional box, and a host without one keeps the event's
   const measure = function (which, ref) {
+
+    // Return the layout handler of one copy
     return function (event) {
+      // Read the fractional width of the copy, or the width of the event
       const box = measureRect(ref.current);
       const width = box !== null && box.width > 0 ? box.width : event.nativeEvent.layout.width;
       setSizes(function (previous) {
+        // Return the same state when the width did not change
         return previous[which] === width ? previous : Object.assign({}, previous, { [which]: width });
       });
     };
@@ -145,17 +162,27 @@ export function useColumnReport (ctx, options) {
   const max = fixed !== null ? fixed : text === null || sizes.max === null ? null : inline + sizes.max;
   const min = fixed !== null ? fixed : text === null || sizes.min === null ? null : inline + sizes.min;
   React.useEffect(function () {
+    // Report nothing until both widths are known
     if (typeof report !== 'function' || !Utils.isNumber(column) || max === null || min === null) {
       return undefined;
     }
+
+    // Report the widths of the cell to the table
     report(key, { column: column, fixed: fixed, max: max, min: min, selection: selection });
+
+    // Return the cleanup of the report
     return function () {
+      // Withdraw the widths of the cell
       report(key, null);
     };
   }, [report, key, column, fixed, max, min, selection]);
+
+  // Draw no copy for a fixed column or a cell with no text
   if (fixed !== null || text === null) {
     return null;
   }
+
+  // Return the hidden copies: one line, and one line for each unbreakable run
   return React.createElement(View, {
     'aria-hidden': true,
     key: 'sizer',
@@ -165,6 +192,7 @@ export function useColumnReport (ctx, options) {
     React.createElement(Text, { onLayout: measure('max', maxRef), ref: maxRef, style: [options.type, { flexShrink: 0 }] }, text),
     React.createElement(View, { onLayout: measure('min', minRef), ref: minRef, style: { alignItems: 'flex-start', flexShrink: 0 } },
       breakRuns(Utils, text).map(function (run, index) {
+        // Return the text of this run
         return React.createElement(Text, { key: index, style: options.type }, run);
       }))));
 
@@ -203,17 +231,26 @@ glyph, so the column is as wide as the three and the glyph at every size
 *********************************************************************/
 export function expandCell (metric, size) {
 
+  // Compute the width of the expand column
   const start = metric('expandPaddingStart');
   const width = start + metric('expandButtonPadding') * 2 + metric('expandIconSize');
+
+  // Pad the button of the small sizes
   if (size === 'xs' || size === 'sm') {
     return { bottom: metric('expandPaddingBlockSm'), start: start, top: metric('expandPaddingBlockSm'), width: width };
   }
+
+  // Pad the button of the medium size
   if (size === 'md') {
     return { bottom: metric('expandPaddingBlockMd'), start: start, top: metric('expandPaddingBlockMd'), width: width };
   }
+
+  // Pad the button of the extra large size
   if (size === 'xl') {
     return { bottom: metric('expandPaddingBottomXl'), start: start, top: metric('expandPaddingTopXl'), width: width };
   }
+
+  // Return the padding of the large size
   return { bottom: metric('expandPaddingBlock'), start: start, top: metric('expandPaddingBlock'), width: width };
 
 }
@@ -234,6 +271,7 @@ is the face, no smaller than `control.target_min` (`ctx.pressTarget`).
 *********************************************************************/
 export function createExpandButton (ctx) {
 
+  // Bind the injected React, the host elements and the behaviors
   const React = ctx.React;
   const { Pressable, View } = ctx.ReactNative;
   const { useInteractionState } = ctx.behaviors;
@@ -287,7 +325,10 @@ export function createExpandButton (ctx) {
 
   }
 
+  // Name the component for the inspector
   ExpandButton.displayName = 'ExpandButton';
+
+  // Return the button component
   return ExpandButton;
 
 }
@@ -308,20 +349,32 @@ them: a cell right after the expand cell
 *********************************************************************/
 export function cellPlaces (Registry, elements, expand) {
 
+  // Read the kind of the cell at an index
   const EXPAND = 'expand';
   const typeAt = function (index) {
+
+    // Return the type of an element in the row
     if (index >= 0) {
       return elements[index].type;
     }
+
+    // Return the expand kind for the place before the first element
     return index === -1 && expand ? EXPAND : null;
   };
   const isExpand = function (type) {
+
+    // Return true for an expand cell or its header
     return type === EXPAND || type === Registry.TableExpandHeader;
   };
   const isSelection = function (type) {
+
+    // Return true for a selection cell or its header
     return type === Registry.TableSelectAll || type === Registry.TableSelectRow;
   };
+
+  // Return the place of each cell
   return elements.map(function (element, index) {
+    // Tell the cell what is before it
     return { afterExpand: isExpand(typeAt(index - 1)), followsSelection: isSelection(typeAt(index - 1)) && isExpand(typeAt(index - 2)) };
   });
 
@@ -367,6 +420,7 @@ tall (the xs row less its rule at xs, `:658-664`).
 *********************************************************************/
 export function selectionCell (metric, size, options) {
 
+  // Read the kind of the control and build the cell with no block padding
   const radio = options.radio === true;
   const inset = options.afterExpand === true;
   const cell = {
@@ -378,17 +432,25 @@ export function selectionCell (metric, size, options) {
     top: 0,
     width: metric(radio ? 'radioColumn' : 'checkboxColumn')
   };
+
+  // Cap the label height of an extra small checkbox
   if (size === 'xs' && !radio) {
     cell.labelHeight = metric('heightXs') - metric('ruleWidth');
   }
+
+  // Pad the small and the medium size
   if (size === 'sm' || size === 'md') {
     cell.top = metric('selectionPaddingBlock');
     cell.bottom = metric('selectionPaddingBlock');
   }
+
+  // Align the control of the extra large size to the top
   if (size === 'xl') {
     cell.atTop = true;
     cell.top = metric(radio ? 'radioPaddingTopXl' : 'selectionPaddingTopXl');
   }
+
+  // Return the layout of the cell
   return cell;
 
 }

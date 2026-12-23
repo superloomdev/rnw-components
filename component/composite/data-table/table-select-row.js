@@ -21,6 +21,7 @@ TableSelectRow factory.
 *********************************************************************/
 export default function TableSelectRow (ctx) {
 
+  // Bind the injected React, the utilities and the shared parts
   const React = ctx.React;
   const Utils = ctx.Utils;
   const SelectionCell = createSelectionCell(ctx);
@@ -35,6 +36,7 @@ export default function TableSelectRow (ctx) {
   *********************************************************************/
   function TableSelectRowComponent (props) {
 
+    // Return the selection cell of the row
     return React.createElement(SelectionCell, {
       checked: props.checked === true,
       disabled: props.disabled === true,
@@ -48,7 +50,10 @@ export default function TableSelectRow (ctx) {
 
   }
 
+  // Name the component for the inspector
   TableSelectRowComponent.displayName = 'TableSelectRow';
+
+  // Return the component
   return TableSelectRowComponent;
 
 }

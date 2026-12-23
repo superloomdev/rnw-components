@@ -34,6 +34,7 @@ DataTableSkeleton factory.
 *********************************************************************/
 export default function DataTableSkeleton (ctx) {
 
+  // Bind the injected React, the utilities and the host elements
   const React = ctx.React;
   const Utils = ctx.Utils;
   const { Text, View } = ctx.ReactNative;
@@ -66,6 +67,8 @@ export default function DataTableSkeleton (ctx) {
 
     // Init the form
     const metric = function (name) {
+
+      // Return the metric of this component
       return ctx.metric('DataTableSkeleton', name);
     };
     const rows = countOf(props.rowCount, 5);
@@ -96,6 +99,8 @@ export default function DataTableSkeleton (ctx) {
 
     // The head row: a label or a bar per column
     const headCells = [];
+
+    // Add one head cell for each column
     for (let index = 0; index < columns; index = index + 1) {
       const label = headers !== null && Utils.isObject(headers[index]) && Utils.isString(headers[index].header) ? headers[index].header : null;
       headCells.push(React.createElement(View, { dataSet: { part: 'headCell' }, key: index, role: 'columnheader', style: Object.assign({ backgroundColor: ctx.color('data_table_head_container') }, cellStyle) },
@@ -103,15 +108,22 @@ export default function DataTableSkeleton (ctx) {
           ? React.createElement(View, { dataSet: { part: 'headBar' }, style: { backgroundColor: ctx.color('data_table_skeleton_head_bar'), height: barHeight, width: barWidth } }, React.createElement(View, { 'aria-hidden': true, style: { backgroundColor: ctx.color('skeleton_container'), bottom: 0, end: 0, position: 'absolute', start: 0, top: 0 } }))
           : React.createElement(Text, { dataSet: { part: 'label' }, dir: 'auto', style: [ctx.textPresentation(ctx.typeStyle('data_table_head')), { color: ctx.color('data_table_head_label') }] }, label)));
     }
+
+    // Build the head from its cells
     const head = React.createElement(View, { dataSet: { part: 'head' }, key: 'head', role: 'rowgroup', style: { backgroundColor: ctx.color('data_table_head_container') } },
       React.createElement(View, { dataSet: { part: 'headRow' }, role: 'row', style: { flexDirection: 'row', minHeight: height } }, headCells));
 
     // The body rows: a bar per cell under the rule
     const rule = metric('ruleWidth');
     const bodyRows = [];
+
+    // Add one row for each count
     for (let row = 0; row < rows; row = row + 1) {
+      // Read if the row has the stripe
       const odd = props.zebra === true && row % 2 === 1;
       const cells = [];
+
+      // Add one bar for each column
       for (let column = 0; column < columns; column = column + 1) {
         cells.push(React.createElement(View, {
           dataSet: { part: 'cell' },
@@ -120,6 +132,8 @@ export default function DataTableSkeleton (ctx) {
           style: Object.assign({ borderBottomColor: ctx.color(props.zebra === true ? (odd ? 'data_table_zebra_container' : 'data_table_container') : 'data_table_border'), borderBottomWidth: rule, paddingBottom: block.bottom, paddingTop: block.top }, cellStyle)
         }, React.createElement(Placeholder, { height: barHeight, width: barWidth })));
       }
+
+      // Add the row with its cells
       bodyRows.push(React.createElement(View, {
         dataSet: { part: 'row' },
         key: row,
@@ -127,7 +141,11 @@ export default function DataTableSkeleton (ctx) {
         style: { backgroundColor: odd ? ctx.color('data_table_zebra_container') : 'transparent', flexDirection: 'row', minHeight: height }
       }, cells));
     }
+
+    // Build the body from its rows
     const body = React.createElement(View, { dataSet: { part: 'rowGroup' }, key: 'body', role: 'rowgroup', style: { backgroundColor: ctx.color('data_table_container') } }, bodyRows);
+
+    // Return the busy container with the head and the body
     return React.createElement(View, {
       'aria-busy': true,
       dataSet: { part: 'container' },
@@ -137,7 +155,10 @@ export default function DataTableSkeleton (ctx) {
 
   }
 
+  // Name the component for the inspector
   DataTableSkeletonComponent.displayName = 'DataTableSkeleton';
+
+  // Return the component
   return DataTableSkeletonComponent;
 
 }

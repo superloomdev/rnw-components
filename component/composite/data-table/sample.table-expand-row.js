@@ -21,11 +21,13 @@ One frozen state: a parent row alone in the body of a table with these props.
 *********************************************************************/
 function state (label, props, table, wrappers) {
 
+  // Return the state with its upstream table and its wrappers
   return Object.freeze({
     label: label,
     props: Object.freeze(props),
     referenceProps: Object.freeze({ table: Object.freeze(table) }),
     wrappers: Object.freeze([CONTAINER].concat(wrappers.map(function (wrapper) {
+      // Return the wrapper with its properties
       return Object.freeze({ component: wrapper[0], props: Object.freeze(wrapper[1]), reference: false });
     })))
   });
@@ -41,7 +43,10 @@ One state of the member.
 *********************************************************************/
 function expandRow (label, props, table) {
 
+  // Build the record of the row
   const data = { cells: ROWS[0].cells, id: 'row-0', isExpanded: props.isExpanded === true, isSelected: props.isSelected === true };
+
+  // Return the state of one expandable row in its table
   return state(label, Object.assign({ accessibilityLabel: 'Expand row', cells: ROWS[0].cells, isExpanded: false }, props), Object.assign({ columns: COLUMNS, expandable: true, rows: [data] }, table),
     [['Table', Object.assign({ columns: COLUMNS, expandable: true }, table)], ['TableBody', {}]]);
 

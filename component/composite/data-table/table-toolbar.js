@@ -21,6 +21,7 @@ TableToolbar factory.
 *********************************************************************/
 export default function TableToolbar (ctx) {
 
+  // Bind the injected React, the utilities, the host elements and the shared contexts
   const React = ctx.React;
   const Utils = ctx.Utils;
   const { View } = ctx.ReactNative;
@@ -45,8 +46,11 @@ export default function TableToolbar (ctx) {
 
     // A batch bar that shows hides the content
     const shown = [batch].concat(children).some(function (element) {
+      // Return true for a batch bar that shows
       return React.isValidElement(element) && element.type === R.TableBatchActions && element.props.shouldShowBatchActions === true;
     });
+
+    // Return the toolbar with its size and its batch state shared
     return React.createElement(ToolbarContext.Provider, { value: { batch: shown, given: Utils.isString(props.size) && size === props.size ? size : null, size: size } },
       React.createElement(View, {
         'aria-label': Utils.isString(props.accessibilityLabel) ? props.accessibilityLabel : 'data table toolbar',
@@ -57,6 +61,7 @@ export default function TableToolbar (ctx) {
           backgroundColor: ctx.color('data_table_toolbar_container'),
           flexDirection: 'row',
           height: toolbarHeight(function (name) {
+            // Return the metric of this component
             return ctx.metric('TableToolbar', name);
           }, size),
           position: 'relative',
@@ -66,7 +71,10 @@ export default function TableToolbar (ctx) {
 
   }
 
+  // Name the component for the inspector
   TableToolbarComponent.displayName = 'TableToolbar';
+
+  // Return the component
   return TableToolbarComponent;
 
 }

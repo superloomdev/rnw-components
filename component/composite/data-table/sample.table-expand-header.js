@@ -20,11 +20,13 @@ One frozen state: the expand column's head cell of a table with these props.
 *********************************************************************/
 function state (label, props, table, wrappers) {
 
+  // Return the state with its upstream table and its wrappers
   return Object.freeze({
     label: label,
     props: Object.freeze(props),
     referenceProps: Object.freeze({ table: Object.freeze(table) }),
     wrappers: Object.freeze([CONTAINER].concat(wrappers.map(function (wrapper) {
+      // Return the wrapper with its properties
       return Object.freeze({ component: wrapper[0], props: Object.freeze(wrapper[1]), reference: false });
     })))
   });
@@ -43,6 +45,7 @@ One state of the member.
 *********************************************************************/
 function expandHeader (label, props, table) {
 
+  // Return the state of an expand header in its head row
   return state(label, props, Object.assign({ columns: COLUMNS, expandable: true, expandToggle: props.enableToggle === true, expandedAll: props.isExpanded === true, rows: COLLAPSED }, table),
     [['Table', Object.assign({ rows: COLLAPSED }, table)], ['TableHead', {}], ['TableRow', { cells: COLUMNS }]]);
 

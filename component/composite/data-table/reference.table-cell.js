@@ -11,6 +11,8 @@ export default Object.freeze({
   additionalTargets: Object.freeze([]),
   body: Object.freeze({ width: 800, height: 140 }),
   mount: function (React, upstream, props) {
+
+    // Return the upstream table of this state
     return mountTable(React, upstream, props.table);
   },
   parts: partsOf(['table', 'rows', 'cells', 'labels'])

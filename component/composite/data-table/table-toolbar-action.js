@@ -16,6 +16,7 @@ TableToolbarAction factory.
 *********************************************************************/
 export default function TableToolbarAction (ctx) {
 
+  // Bind the injected React
   const React = ctx.React;
 
 
@@ -28,6 +29,7 @@ export default function TableToolbarAction (ctx) {
   *********************************************************************/
   function TableToolbarActionComponent (props) {
 
+    // Return the menu item of this action
     return React.createElement(ctx.Registry.OverflowMenuItem, {
       disabled: props.disabled === true,
       label: String(props.children),
@@ -37,7 +39,10 @@ export default function TableToolbarAction (ctx) {
 
   }
 
+  // Name the component for the inspector
   TableToolbarActionComponent.displayName = 'TableToolbarAction';
+
+  // Return the component
   return TableToolbarActionComponent;
 
 }

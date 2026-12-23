@@ -23,6 +23,7 @@ The selection cell.
 *********************************************************************/
 export function createSelectionCell (ctx) {
 
+  // Bind the injected React, the host elements and the shared contexts
   const React = ctx.React;
   const { View } = ctx.ReactNative;
   const TableContext = createTableContext(ctx);
@@ -45,6 +46,8 @@ export function createSelectionCell (ctx) {
     const row = React.useContext(RowContext);
     const place = React.useContext(CellContext);
     const metric = function (name) {
+
+      // Return the metric of this component
       return ctx.metric(props.owner, name);
     };
     const radio = props.radio === true;
@@ -55,6 +58,7 @@ export function createSelectionCell (ctx) {
     // The control, its label hidden
     const onSelect = props.onSelect;
     const onChange = typeof onSelect === 'function' ? function (next) {
+      // Pass the new value to the handler
       onSelect(next);
     } : undefined;
     const control = radio
@@ -66,6 +70,8 @@ export function createSelectionCell (ctx) {
     const ruleWidth = metric('ruleWidth');
     const bottom = head || (row.expanded === true && place.afterExpand === true) ? null : row.bottom;
     const top = head ? null : row.top;
+
+    // Return the cell with its control and its rules
     return React.createElement(View, {
       dataSet: { part: head ? 'selectAll' : 'selectCell' },
       role: head ? 'columnheader' : 'cell',
@@ -90,7 +96,10 @@ export function createSelectionCell (ctx) {
 
   }
 
+  // Name the component for the inspector
   SelectionCell.displayName = 'SelectionCell';
+
+  // Return the cell component
   return SelectionCell;
 
 }

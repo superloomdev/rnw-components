@@ -22,7 +22,10 @@ One state of the member.
 *********************************************************************/
 function search (label, props, size) {
 
+  // Build the content of the toolbar with this search
   const content = Object.freeze(Object.assign({ search: props.persistent === true ? 'persistent' : 'expandable', searchExpanded: props.defaultExpanded === true }, REST));
+
+  // Return the state of the search in its toolbar
   return memberState(label, props, toolbarTable(size, content, null), [['TableToolbar', size === undefined ? {} : { size: size }], ['TableToolbarContent', REST]]);
 
 }

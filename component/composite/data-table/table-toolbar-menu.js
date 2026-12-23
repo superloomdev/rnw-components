@@ -25,6 +25,7 @@ TableToolbarMenu factory.
 *********************************************************************/
 export default function TableToolbarMenu (ctx) {
 
+  // Bind the injected React, the utilities and the shared contexts
   const React = ctx.React;
   const Utils = ctx.Utils;
   const ToolbarContext = createToolbarContext(ctx);
@@ -46,22 +47,33 @@ export default function TableToolbarMenu (ctx) {
     // the trigger is the toolbar's square whatever it is
     // (`action/_data-table-action.scss:497-501`)
     let size = 'md';
+
+    // Use the size of the menu when it has a known one
     if (TOOLBAR_SIZES.includes(props.size)) {
       size = props.size;
     } else if (toolbar.given !== null) {
+      // Use the size that the toolbar was given
       size = toolbar.given;
     }
+
+    // Read the square of the trigger and the actions of the menu
     const square = toolbarHeight(function (name) {
+      // Return the metric of this component
       return ctx.metric('TableToolbarMenu', name);
     }, toolbar.size);
     const children = React.Children.toArray(props.children).filter(function (element) {
+      // Keep only the toolbar actions
       return React.isValidElement(element) && element.type === ctx.Registry.TableToolbarAction;
     }).map(function (element) {
+      // Return the menu entry of this action
       return { disabled: element.props.disabled === true, label: String(element.props.children), onPress: element.props.onPress };
     });
     const data = Utils.isArray(props.actions) ? props.actions.filter(Utils.isString).map(function (label) {
+      // Return the menu entry of this label
       return { label: label };
     }) : [];
+
+    // Return the overflow menu with the fills of the toolbar
     return React.createElement(ctx.Registry.OverflowMenu, {
       fillActiveLeaf: 'data_table_toolbar_action_hover',
       fillHoverLeaf: 'data_table_toolbar_action_hover',
@@ -82,7 +94,10 @@ export default function TableToolbarMenu (ctx) {
 
   }
 
+  // Name the component for the inspector
   TableToolbarMenuComponent.displayName = 'TableToolbarMenu';
+
+  // Return the component
   return TableToolbarMenuComponent;
 
 }

@@ -14,6 +14,8 @@ export default Object.freeze({
   narrow: Object.freeze({ window: 375, width: 320 }),
   medium: Object.freeze({ window: 800, width: 720 }),
   mount: function (React, upstream, props) {
+
+    // Return the upstream container with its title and its description
     return React.createElement(upstream.TableContainer, { description: props.description, title: props.title });
   },
   parts: partsOf(['container', 'header', 'title', 'description'])

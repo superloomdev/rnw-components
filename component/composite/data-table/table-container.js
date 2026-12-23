@@ -25,6 +25,7 @@ TableContainer factory.
 *********************************************************************/
 export default function TableContainer (ctx) {
 
+  // Bind the injected React, the utilities, the host elements and the behaviors
   const React = ctx.React;
   const Utils = ctx.Utils;
   const { Text, View } = ctx.ReactNative;
@@ -42,15 +43,20 @@ export default function TableContainer (ctx) {
 
     // Init the header's parts and the description's cap from the window
     const metric = function (name) {
+
+      // Return the metric of this component
       return ctx.metric('TableContainer', name);
     };
     const viewport = useViewportSize().width;
     const title = Utils.isString(props.title) ? props.title : null;
     const description = Utils.isString(props.description) ? props.description : null;
     let cap;
+
+    // Cap the description by the width of the window
     if (viewport >= metric('bpLg')) {
       cap = metric('descriptionMaxWidth');
     } else if (viewport >= metric('bpMd')) {
+      // A medium window has its own cap
       cap = metric('descriptionMaxWidthMd');
     }
 
@@ -76,6 +82,8 @@ export default function TableContainer (ctx) {
       key: 'description',
       style: [ctx.textPresentation(ctx.typeStyle('data_table_description')), { color: ctx.color('data_table_description'), maxWidth: cap }]
     }, description));
+
+    // Return the container with the header and the children
     return React.createElement(View, {
       dataSet: { part: 'container' },
       testID: props.testID,
@@ -84,7 +92,10 @@ export default function TableContainer (ctx) {
 
   }
 
+  // Name the component for the inspector
   TableContainerComponent.displayName = 'TableContainer';
+
+  // Return the component
   return TableContainerComponent;
 
 }

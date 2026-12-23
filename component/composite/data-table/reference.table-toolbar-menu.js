@@ -12,6 +12,8 @@ export default Object.freeze({
   reopen: menuReopen(['open']),
   body: Object.freeze({ width: 800 }),
   mount: function (React, upstream, props) {
+
+    // Return the upstream table of this state
     return mountTable(React, upstream, props.table);
   },
   parts: partsOf(['container', 'toolbar', 'toolbarContent', 'toolbarSearch', 'toolbarMenu', 'toolbarMenuIcon', 'toolbarButton', 'toolbarMenuPanel', 'toolbarMenuItems'])

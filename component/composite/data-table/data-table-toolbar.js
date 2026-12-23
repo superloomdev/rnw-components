@@ -51,6 +51,7 @@ The toolbar size a prop names, `lg` by default (md and xl draw lg).
 *********************************************************************/
 export function toolbarSizeOf (value) {
 
+  // Return the size, or the large one for an unknown value
   return TOOLBAR_SIZES.includes(value) ? value : 'lg';
 
 }
@@ -66,6 +67,7 @@ The toolbar's height for a size.
 *********************************************************************/
 export function toolbarHeight (metric, size) {
 
+  // Return the height metric that has the name of the size
   return metric('toolbarHeight' + size.charAt(0).toUpperCase() + size.slice(1));
 
 }
@@ -81,6 +83,7 @@ The batch bar's button.
 *********************************************************************/
 export function createBatchButton (ctx) {
 
+  // Bind the injected React, the utilities, the host elements and the behaviors
   const React = ctx.React;
   const Utils = ctx.Utils;
   const { Pressable, Text, View } = ctx.ReactNative;
@@ -136,6 +139,8 @@ export function createBatchButton (ctx) {
       pointerEvents: 'none',
       style: { borderColor: state.focused === true ? ctx.color('data_table_batch_focus') : 'transparent', borderWidth: metric('batchFocusWidth'), bottom: -edge, end: -edge, position: 'absolute', start: -edge, top: -edge }
     });
+
+    // Return the button with its focus ring
     return React.createElement(Pressable, Object.assign({}, interaction.rootProps, {
       dataSet: { part: Utils.isString(props.part) ? props.part : 'action' },
       role: 'button',
@@ -163,7 +168,10 @@ export function createBatchButton (ctx) {
 
   }
 
+  // Name the component for the inspector
   BatchButton.displayName = 'BatchButton';
+
+  // Return the button component
   return BatchButton;
 
 }

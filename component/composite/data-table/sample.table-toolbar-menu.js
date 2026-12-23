@@ -23,7 +23,10 @@ One state of the member.
 *********************************************************************/
 function menu (label, props, size, frame) {
 
+  // Build the content of the toolbar with this menu
   const content = Object.freeze({ button: 'Add new', menu: MENU, menuOpen: props.open === true, search: 'persistent' });
+
+  // Return the state of the menu in its toolbar
   return memberState(label, Object.assign({ actions: MENU }, props), toolbarTable(size, content, null), [['TableToolbar', size === undefined ? {} : { size: size }], ['TableToolbarContent', AROUND]], frame);
 
 }

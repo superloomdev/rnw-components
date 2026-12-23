@@ -21,11 +21,13 @@ One frozen state: a body in a table with these props.
 *********************************************************************/
 function state (label, props, table, wrappers) {
 
+  // Return the state with its upstream table and its wrappers
   return Object.freeze({
     label: label,
     props: Object.freeze(props),
     referenceProps: Object.freeze({ table: Object.freeze(table) }),
     wrappers: Object.freeze([CONTAINER].concat(wrappers.map(function (wrapper) {
+      // Return the wrapper with its properties
       return Object.freeze({ component: wrapper[0], props: Object.freeze(wrapper[1]), reference: false });
     })))
   });
@@ -41,6 +43,7 @@ One state of the member.
 *********************************************************************/
 function body (label, rows, table) {
 
+  // Return the state of a body in its table
   return state(label, { rows: rows }, Object.assign({ columns: COLUMNS, rows: rows }, table), [['Table', Object.assign({ columns: COLUMNS }, table)]]);
 
 }

@@ -19,6 +19,7 @@ TableBatchAction factory.
 *********************************************************************/
 export default function TableBatchAction (ctx) {
 
+  // Bind the injected React, the utilities, the shared contexts and the shared parts
   const React = ctx.React;
   const Utils = ctx.Utils;
   const ToolbarContext = createToolbarContext(ctx);
@@ -34,11 +35,16 @@ export default function TableBatchAction (ctx) {
   *********************************************************************/
   function TableBatchActionComponent (props) {
 
+    // Read the size of the toolbar
     const toolbar = React.useContext(ToolbarContext);
+
+    // Return the batch button with its icon and its label
     return React.createElement(BatchButton, {
       icon: Utils.isString(props.icon) ? props.icon : 'add_filled',
       label: String(props.children),
       metric: function (name) {
+
+        // Return the metric of this component
         return ctx.metric('TableBatchAction', name);
       },
       onPress: props.onPress,
@@ -48,7 +54,10 @@ export default function TableBatchAction (ctx) {
 
   }
 
+  // Name the component for the inspector
   TableBatchActionComponent.displayName = 'TableBatchAction';
+
+  // Return the component
   return TableBatchActionComponent;
 
 }

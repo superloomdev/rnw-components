@@ -27,6 +27,7 @@ TableBatchActions factory.
 *********************************************************************/
 export default function TableBatchActions (ctx) {
 
+  // Bind the injected React, the utilities, the host elements, the shared contexts and the shared parts
   const React = ctx.React;
   const Utils = ctx.Utils;
   const { Text, View } = ctx.ReactNative;
@@ -45,10 +46,16 @@ export default function TableBatchActions (ctx) {
 
     // Drawn only while shown
     const toolbar = React.useContext(ToolbarContext);
+
+    // Draw nothing while the bar does not show
     if (props.shouldShowBatchActions !== true) {
       return null;
     }
+
+    // Read the height, the type and the color of the label
     const metric = function (name) {
+
+      // Return the metric of this component
       return ctx.metric('TableBatchActions', name);
     };
     const height = toolbarHeight(metric, toolbar.size);
@@ -82,6 +89,8 @@ export default function TableBatchActions (ctx) {
     const list = given !== null
       ? React.cloneElement(given, { actions: given.props.actions !== undefined ? given.props.actions : props.actions, key: 'list', trailing: cancel })
       : React.createElement(ctx.Registry.TableActionList, { actions: props.actions, key: 'list', trailing: cancel }, children);
+
+    // Return the bar with its summary and its actions
     return React.createElement(View, {
       dataSet: { part: 'batch' },
       testID: props.testID,
@@ -101,7 +110,10 @@ export default function TableBatchActions (ctx) {
 
   }
 
+  // Name the component for the inspector
   TableBatchActionsComponent.displayName = 'TableBatchActions';
+
+  // Return the component
   return TableBatchActionsComponent;
 
 }

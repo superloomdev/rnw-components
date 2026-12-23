@@ -18,6 +18,7 @@ One state of the member.
 *********************************************************************/
 function list (label, size) {
 
+  // Return the state of an action list in its toolbar
   return memberState(label, { actions: BATCH_ACTIONS }, toolbarTable(size, CONTENT, { selected: 2 }),
     [['TableToolbar', size === undefined ? { content: CONTENT } : { content: CONTENT, size: size }], ['TableBatchActions', batchProps(2, false, undefined)]]);
 

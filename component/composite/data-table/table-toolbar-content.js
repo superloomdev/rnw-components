@@ -22,6 +22,7 @@ TableToolbarContent factory.
 *********************************************************************/
 export default function TableToolbarContent (ctx) {
 
+  // Bind the injected React, the utilities, the host elements and the shared contexts
   const React = ctx.React;
   const Utils = ctx.Utils;
   const { View } = ctx.ReactNative;
@@ -45,6 +46,8 @@ export default function TableToolbarContent (ctx) {
       : null;
     const menu = Utils.isArray(props.menu) ? React.createElement(R.TableToolbarMenu, { actions: props.menu, key: 'menu', open: props.menuOpen === true }) : null;
     const button = Utils.isString(props.button) ? React.createElement(R.Button, { key: 'button', kind: 'primary', size: toolbar.size }, props.button) : null;
+
+    // Return the content, hidden from assistive technology while the batch bar shows
     return React.createElement(View, {
       'aria-hidden': toolbar.batch ? true : undefined,
       dataSet: { part: 'toolbarContent' },
@@ -54,6 +57,7 @@ export default function TableToolbarContent (ctx) {
         flexDirection: 'row',
         flexGrow: 1,
         height: toolbarHeight(function (name) {
+          // Return the metric of this component
           return ctx.metric('TableToolbarContent', name);
         }, toolbar.size),
         justifyContent: 'flex-end'
@@ -62,7 +66,10 @@ export default function TableToolbarContent (ctx) {
 
   }
 
+  // Name the component for the inspector
   TableToolbarContentComponent.displayName = 'TableToolbarContent';
+
+  // Return the component
   return TableToolbarContentComponent;
 
 }

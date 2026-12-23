@@ -9,6 +9,7 @@
 export const FRAME = Object.freeze({ width: 800 });
 
 const HEADERS = Object.freeze(['Name', 'Port', 'Status'].map(function (header) {
+  // Return the header with its label
   return Object.freeze({ header: header });
 }));
 const BARE = Object.freeze({ showHeader: false, showToolbar: false });

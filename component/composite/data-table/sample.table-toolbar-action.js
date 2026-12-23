@@ -21,6 +21,7 @@ One state of the member.
 *********************************************************************/
 function action (label, size) {
 
+  // Return the state of the first action in an open menu
   return memberState(label, { children: MENU[0] }, toolbarTable(size, CONTENT, null),
     [['TableToolbar', size === undefined ? {} : { size: size }], ['TableToolbarContent', AROUND], ['TableToolbarMenu', { actions: MENU.slice(1), open: true }]], OPEN_FRAME);
 

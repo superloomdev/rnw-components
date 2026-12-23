@@ -23,6 +23,7 @@ One state of the member.
 *********************************************************************/
 function selectRow (label, props, table) {
 
+  // Read the kind of the control and build the record of the row
   const selection = props.radio === true ? 'radio' : 'checkbox';
   const checked = props.checked === true;
   const expandable = table.expandable === true;
@@ -32,6 +33,8 @@ function selectRow (label, props, table) {
   const parent = expandable
     ? ['TableExpandRow', { accessibilityLabel: 'Expand row', cells: ROWS[0].cells, isExpanded: table.isExpanded === true, isSelected: checked }]
     : ['TableRow', { cells: ROWS[0].cells, isSelected: checked }];
+
+  // Return the state of the control in its row
   return memberState(label, Object.assign({ accessibilityLabel: 'Select row' }, props), data,
     [['Table', Object.assign({ columns: COLUMNS, expandable: expandable, selectAll: { checked: checked, indeterminate: false }, selection: selection }, size)], ['TableBody', {}], parent]);
 

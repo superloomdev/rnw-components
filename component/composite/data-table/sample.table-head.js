@@ -20,11 +20,13 @@ One frozen state: a head in a table with these props.
 *********************************************************************/
 function state (label, props, table, wrappers) {
 
+  // Return the state with its upstream table and its wrappers
   return Object.freeze({
     label: label,
     props: Object.freeze(props),
     referenceProps: Object.freeze({ table: Object.freeze(table) }),
     wrappers: Object.freeze([CONTAINER].concat(wrappers.map(function (wrapper) {
+      // Return the wrapper with its properties
       return Object.freeze({ component: wrapper[0], props: Object.freeze(wrapper[1]), reference: false });
     })))
   });
@@ -36,6 +38,7 @@ A state of a head.
 *********************************************************************/
 function head (label, table) {
 
+  // Return the state of a head in its table
   return state(label, { columns: COLUMNS }, Object.assign({ columns: COLUMNS, rows: ROWS }, table), [['Table', Object.assign({ rows: ROWS }, table)]]);
 
 }

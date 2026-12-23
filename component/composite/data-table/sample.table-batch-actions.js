@@ -21,6 +21,7 @@ One state of the member.
 *********************************************************************/
 function bar (label, selected, selectAll, size) {
 
+  // Return the state of a batch bar in its toolbar
   return memberState(label, batchProps(selected, selectAll, BATCH_ACTIONS), toolbarTable(size, CONTENT, { selectAll: selectAll, selected: selected }),
     [['TableToolbar', size === undefined ? { content: CONTENT } : { content: CONTENT, size: size }]]);
 

@@ -27,6 +27,7 @@ Table factory.
 *********************************************************************/
 export default function Table (ctx) {
 
+  // Bind the injected React, the utilities, the host elements and the shared contexts
   const React = ctx.React;
   const Utils = ctx.Utils;
   const { ScrollView, View } = ctx.ReactNative;
@@ -48,43 +49,70 @@ export default function Table (ctx) {
 
     // A cell hands in its column's widths, or withdraws them
     const report = React.useCallback(function (key, entry) {
+      // Change the measures with this report
       setMeasures(function (previous) {
+        // Read the last report of the cell
         const before = previous[key];
+
+        // Remove the widths of a cell that went away
         if (entry === null) {
+          // Keep the state when the cell had no report
           if (before === undefined) {
             return previous;
           }
+
+          // Copy the measures without this cell
           const next = Object.assign({}, previous);
           delete next[key];
+
+          // Return the measures that are left
           return next;
         }
+
+        // Keep the state when nothing changed
         if (before !== undefined && before.column === entry.column && before.fixed === entry.fixed && before.min === entry.min && before.max === entry.max && before.selection === entry.selection) {
           return previous;
         }
+
+        // Return the measures with the new report
         return Object.assign({}, previous, { [key]: entry });
       });
     }, []);
 
     // The columns: the widest cell of each; a fixed column is its width
     const entries = Object.keys(measures).map(function (key) {
+      // Return the report of this cell
       return measures[key];
     });
     const count = entries.reduce(function (most, entry) {
+      // Return the larger column count
       return Math.max(most, entry.column + 1);
     }, 0);
     const columns = [];
+
+    // Start each column with no width
     for (let index = 0; index < count; index = index + 1) {
       columns.push({ fixed: null, max: 0, min: 0 });
     }
+
+    // Widen each column to its cells
     for (const entry of entries) {
+      // Read the column of the cell
       const column = columns[entry.column];
+
+      // Keep the largest fixed width
       if (entry.fixed !== null) {
         column.fixed = Math.max(column.fixed === null ? 0 : column.fixed, entry.fixed);
       }
+
+      // Keep the largest measured widths
       column.min = Math.max(column.min, entry.min);
       column.max = Math.max(column.max, entry.max);
     }
+
+    // Add the smallest widths of the columns
     const minimum = columns.reduce(function (total, column) {
+      // Return the sum with this column
       return total + column.min;
     }, 0);
     // Past the columns' min-content widths the table keeps them and scrolls
@@ -97,14 +125,18 @@ export default function Table (ctx) {
     const table = {
       report: report,
       selection: entries.some(function (entry) {
+        // Return true for a cell of the selection
         return entry.selection === true;
       }),
       size: sizeOf(props.size),
       sortable: props.isSortable === true,
       spanWidth: widths === null ? null : widths.reduce(function (total, value) {
+        // Return the sum with this width
         return total + value;
       }, 0),
       widthOf: function (column) {
+
+        // Return the width of the column, or none before the measure
         return widths === null || widths[column] === undefined ? null : widths[column];
       },
       zebra: props.useZebraStyles === true
@@ -116,6 +148,7 @@ export default function Table (ctx) {
     const selection = props.selection === 'checkbox' || props.selection === 'radio' ? props.selection : null;
     const dataRows = Utils.isArray(props.rows) ? props.rows.filter(Utils.isObject) : [];
     const checked = dataRows.filter(function (row) {
+      // Keep only the selected rows
       return row.isSelected === true;
     }).length;
     const head = Utils.isArray(props.columns) ? React.createElement(ctx.Registry.TableHead, {
@@ -129,11 +162,17 @@ export default function Table (ctx) {
 
     // Measure the room: the columns share it
     const onLayout = function (event) {
+
+      // Read the measured width of the table
       const next = event.nativeEvent.layout.width;
+
+      // Keep the width only when it changed
       if (next !== width) {
         setWidth(next);
       }
     };
+
+    // Return the scrolling table with its data shared by its parts
     return React.createElement(TableContext.Provider, { value: table },
       React.createElement(ScrollView, {
         contentContainerStyle: { minWidth: '100%' },
@@ -151,7 +190,10 @@ export default function Table (ctx) {
 
   }
 
+  // Name the component for the inspector
   TableComponent.displayName = 'Table';
+
+  // Return the component
   return TableComponent;
 
 }

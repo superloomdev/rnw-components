@@ -32,6 +32,7 @@ The batch bar's props for a count of selected rows.
 *********************************************************************/
 export function batchProps (selected, selectAll, actions) {
 
+  // Return the properties of a batch bar that shows
   return Object.freeze(Object.assign({ actions: actions, shouldShowBatchActions: true, totalCount: 3, totalSelected: selected }, selectAll ? { onSelectAll: function () {} } : {}));
 
 }
@@ -48,6 +49,7 @@ The reference's toolbar data for a state.
 *********************************************************************/
 export function toolbarTable (size, content, batch) {
 
+  // Return the upstream table with its toolbar
   return Object.freeze({
     toolbar: Object.freeze({
       batch: batch === null ? null : Object.freeze({ actions: BATCH_ACTIONS, selectAll: batch.selectAll === true, totalCount: 3, totalSelected: batch.selected }),
@@ -72,11 +74,13 @@ One frozen state of a toolbar member.
 *********************************************************************/
 export function memberState (label, props, table, wrappers, frame) {
 
+  // Return the state with its upstream table, its wrappers and its frame
   return Object.freeze(Object.assign({
     label: label,
     props: Object.freeze(props),
     referenceProps: Object.freeze({ table: table }),
     wrappers: Object.freeze([CONTAINER].concat(wrappers.map(function (wrapper) {
+      // Return the wrapper with its properties
       return Object.freeze({ component: wrapper[0], props: Object.freeze(wrapper[1]), reference: false });
     })))
   }, frame === undefined ? {} : { frame: frame }));

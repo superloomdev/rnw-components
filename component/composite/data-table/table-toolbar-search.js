@@ -25,6 +25,7 @@ TableToolbarSearch factory.
 *********************************************************************/
 export default function TableToolbarSearch (ctx) {
 
+  // Bind the injected React, the utilities, the host elements, the behaviors and the toolbar context
   const React = ctx.React;
   const Utils = ctx.Utils;
   const { Pressable, View } = ctx.ReactNative;
@@ -51,13 +52,19 @@ export default function TableToolbarSearch (ctx) {
     const focusRequest = React.useRef(false);
     const onExpand = props.onExpand;
     const change = function (next) {
+
+      // Keep the new state of the search
       setExpanded(next);
+
+      // Tell the parent about the new state
       if (typeof onExpand === 'function') {
         onExpand(next);
       }
     };
     const trigger = useInteractionState({
       onPress: function () {
+
+        // Ask for the focus and open the search
         focusRequest.current = true;
         change(true);
       }
@@ -65,16 +72,21 @@ export default function TableToolbarSearch (ctx) {
 
     // The field mounts on open; focus it after a press
     React.useEffect(function () {
+      // Focus the field after a press opened it
       if (open && focusRequest.current === true) {
         focusRequest.current = false;
         focusNode(inputRef.current);
       }
     }, [open]);
     const metric = function (name) {
+
+      // Return the metric of this component
       return ctx.metric('TableToolbarSearch', name);
     };
     const height = toolbarHeight(metric, toolbar.size);
     const label = Utils.isString(props.label) ? props.label : 'Filter table';
+
+    // Draw the icon button while the search is closed
     if (!open) {
       const state = trigger.state;
       return React.createElement(View, { dataSet: { part: 'toolbarSearch' }, style: { flexShrink: 0, height: height, width: height } },
@@ -107,9 +119,13 @@ export default function TableToolbarSearch (ctx) {
     const collapse = persistent ? {} : {
       expanded: true,
       onCollapseRequest: function () {
+
+        // Close the search
         change(false);
       }
     };
+
+    // Return the open search field
     return React.createElement(View, { dataSet: { part: 'toolbarSearch' }, style: { flexBasis: 0, flexGrow: 1, flexShrink: 1, minWidth: 0 } },
       React.createElement(ctx.Registry.Search, Object.assign({
         borderLeaf: null,
@@ -125,7 +141,10 @@ export default function TableToolbarSearch (ctx) {
 
   }
 
+  // Name the component for the inspector
   TableToolbarSearchComponent.displayName = 'TableToolbarSearch';
+
+  // Return the component
   return TableToolbarSearchComponent;
 
 }

@@ -73,6 +73,7 @@ The reopen rule of the states that hold the toolbar menu open.
 *********************************************************************/
 export function menuReopen (states) {
 
+  // Return the rule that opens the menu again for these states
   return Object.freeze({
     states: Object.freeze(states),
     when: Object.freeze({ upstream: '.cds--toolbar-action__menu', ours: '[role="menu"]' }),
@@ -92,10 +93,15 @@ The parts a member's states draw.
 *********************************************************************/
 export function partsOf (names) {
 
+  // Collect the named parts
   const picked = {};
+
+  // Copy each part from the shared list
   for (const name of names) {
     picked[name] = PARTS[name];
   }
+
+  // Return the frozen parts
   return Object.freeze(picked);
 
 }
@@ -124,6 +130,7 @@ A target for some states.
 *********************************************************************/
 export function target (name, states) {
 
+  // Return the target with its states
   return Object.freeze(Object.assign({}, TARGETS[name], { states: Object.freeze(states) }));
 
 }
@@ -140,6 +147,7 @@ The upstream table for our table data.
 *********************************************************************/
 export function mountTable (React, upstream, table) {
 
+  // Read the columns, the rows and the sort
   const noop = function () {};
   const columns = Array.isArray(table.columns) ? table.columns : [];
   const rows = Array.isArray(table.rows) ? table.rows : [];
@@ -148,15 +156,22 @@ export function mountTable (React, upstream, table) {
 
   // The head row: the expand column, then the headers
   const headCells = [];
+
+  // Add the header of the expand column
   if (table.expandable === true) {
     headCells.push(React.createElement(upstream.TableExpandHeader, table.expandToggle === true
       ? { key: 'expand', 'aria-label': 'Expand all rows', enableToggle: true, isExpanded: table.expandedAll === true, onExpand: noop }
       : { key: 'expand' }));
   }
+
+  // Read the kind of the selection and count the selected rows
   const selection = table.selection === 'checkbox' || table.selection === 'radio' ? table.selection : null;
   const checked = rows.filter(function (row) {
+    // Keep only the selected rows
     return row.isSelected === true;
   }).length;
+
+  // Add the control that selects each row
   if (selection === 'checkbox') {
     headCells.push(React.createElement(upstream.TableSelectAll, {
       key: 'select',
@@ -167,10 +182,15 @@ export function mountTable (React, upstream, table) {
       onSelect: noop
     }));
   }
+
+  // Add the empty header of the radio column
   if (selection === 'radio') {
     headCells.push(React.createElement(upstream.TableHeader, { key: 'select' }));
   }
+
+  // Add one header for each column
   columns.forEach(function (label, index) {
+    // Read if this column has the sort
     const isSortHeader = sort !== null && sort.index === index;
     headCells.push(React.createElement(upstream.TableHeader, sortable
       ? { key: index, isSortable: true, isSortHeader: isSortHeader, sortDirection: isSortHeader ? sort.direction : 'NONE', onClick: noop }
@@ -192,13 +212,20 @@ export function mountTable (React, upstream, table) {
       onSelect: noop
     })];
     const cells = select.concat(row.cells.map(function (text, index) {
+      // Return the cell of this text
       return React.createElement(upstream.TableCell, { key: index }, text);
     }));
+
+    // Add a plain row when the row cannot expand
     if (typeof row.isExpanded !== 'boolean') {
       bodyRows.push(React.createElement(upstream.TableRow, { key: row.id, isSelected: row.isSelected === true }, cells));
       return;
     }
+
+    // Add the row that expands
     bodyRows.push(React.createElement(upstream.TableExpandRow, { key: row.id, 'aria-label': 'Expand row', isExpanded: row.isExpanded, isSelected: row.isSelected === true, onExpand: noop }, cells));
+
+    // Add the content row of an open row
     if (row.isExpanded && typeof row.expansion === 'string') {
       bodyRows.push(React.createElement(upstream.TableExpandedRow, { key: row.id + '-expanded', colSpan: columns.length + 1 + (selection === null ? 0 : 1) }, row.expansion));
     }
@@ -233,6 +260,7 @@ The upstream toolbar for our toolbar data (TableToolbar's props: `size`,
 *********************************************************************/
 function mountToolbar (React, upstream, bar) {
 
+  // Read the batch bar and the content of the toolbar
   const noop = function () {};
   const batch = bar.batch || null;
   const content = bar.content || {};
@@ -245,6 +273,7 @@ function mountToolbar (React, upstream, bar) {
     totalCount: batch.totalCount,
     totalSelected: batch.totalSelected
   }, (batch.actions || []).map(function (action, index) {
+    // Return the upstream action with its icon
     return React.createElement(upstream.TableBatchAction, { key: index, renderIcon: upstream.icon(action.icon), iconDescription: action.label, onClick: noop }, action.label);
   }));
   const search = content.search ? React.createElement(upstream.TableToolbarSearch, {
@@ -256,9 +285,12 @@ function mountToolbar (React, upstream, bar) {
   }) : null;
   const menu = Array.isArray(content.menu) ? React.createElement(upstream.TableToolbarMenu, Object.assign({ key: 'menu', tabIndex: hidden ? -1 : 0 }, content.menuOpen === true ? { open: true } : {}),
     content.menu.map(function (label, index) {
+      // Return the upstream menu action
       return React.createElement(upstream.TableToolbarAction, { key: index, onClick: noop }, label);
     })) : null;
   const button = typeof content.button === 'string' ? React.createElement(upstream.Button, { key: 'button', kind: 'primary', tabIndex: hidden ? -1 : 0, onClick: noop }, content.button) : null;
+
+  // Return the upstream toolbar with the batch bar and the content
   return React.createElement(upstream.TableToolbar, { key: 'toolbar', 'aria-label': 'data table toolbar', size: bar.size },
     batchElement,
     React.createElement(upstream.TableToolbarContent, { key: 'content', 'aria-hidden': hidden }, search, menu, button));
@@ -273,6 +305,8 @@ export default Object.freeze({
   // height so the cell spans its rows
   body: Object.freeze({ width: 800, height: 270, stage: true }),
   mount: function (React, upstream, props) {
+
+    // Return the upstream table of this state
     return mountTable(React, upstream, props);
   },
   parts: partsOf(['container', 'table', 'headRow', 'headers', 'headerLabels', 'sorts', 'rows', 'cells', 'labels'])

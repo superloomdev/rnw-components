@@ -11,6 +11,8 @@ export default Object.freeze({
   additionalTargets: Object.freeze([target('firstAction', ['default']), target('lastAction', ['default']), target('cancel', ['default'])]),
   body: Object.freeze({ width: 800 }),
   mount: function (React, upstream, props) {
+
+    // Return the upstream table of this state
     return mountTable(React, upstream, props.table);
   },
   parts: partsOf(['container', 'toolbar', 'batch', 'batchSummary', 'batchLabel', 'actionList', 'actions', 'actionIcons', 'cancel', 'cancelRule'])

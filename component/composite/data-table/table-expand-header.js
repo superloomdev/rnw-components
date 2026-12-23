@@ -18,6 +18,7 @@ TableExpandHeader factory.
 *********************************************************************/
 export default function TableExpandHeader (ctx) {
 
+  // Bind the injected React, the host elements, the shared contexts and the shared parts
   const React = ctx.React;
   const { View } = ctx.ReactNative;
   const TableContext = createTableContext(ctx);
@@ -38,12 +39,16 @@ export default function TableExpandHeader (ctx) {
     const table = React.useContext(TableContext);
     const place = React.useContext(CellContext);
     const metric = function (name) {
+
+      // Return the metric of this component
       return ctx.metric('TableExpandHeader', name);
     };
     const toggle = props.enableToggle === true;
     const cell = expandCell(metric, table === null ? 'lg' : table.size);
     const sizer = useColumnReport(ctx, { column: place.column, fixed: cell.width, inline: 0, report: table === null ? null : table.report, text: null });
     const button = toggle ? React.createElement(ExpandButton, { accessibilityLabel: props.accessibilityLabel, expanded: props.isExpanded === true, key: 'button', metric: metric, onPress: props.onExpand }) : null;
+
+    // Return the header cell with its button
     return React.createElement(View, {
       dataSet: { part: 'expandHeader' },
       role: 'columnheader',
@@ -53,7 +58,10 @@ export default function TableExpandHeader (ctx) {
 
   }
 
+  // Name the component for the inspector
   TableExpandHeaderComponent.displayName = 'TableExpandHeader';
+
+  // Return the component
   return TableExpandHeaderComponent;
 
 }
