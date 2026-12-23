@@ -21,6 +21,7 @@ DatePickerNative factory.
 *********************************************************************/
 export default function DatePickerNative (ctx) {
 
+  // Bind the injected React and build the drawn picker and the system picker
   const React = ctx.React;
   const Adapter = ctx.adapters.DatePicker;
   const Drawn = DatePickerWeb(ctx);
@@ -36,16 +37,23 @@ export default function DatePickerNative (ctx) {
   *********************************************************************/
   function DatePickerNativeComponent (props) {
 
+    // Read which picker the theme asks for
     const system = ctx.enum('anatomy.date_picker_widget') === 'system';
+
+    // Report a system picker that has no adapter
     if (system && System === null) {
       ctx.diagnostic({ code: 'adapter_missing', adapter: 'DatePicker', component: 'DatePicker' });
     }
+
+    // Return the system picker, or the drawn one without an adapter
     return React.createElement(system && System !== null ? System : Drawn, props);
 
   }
 
+  // Name the component for the inspector
   DatePickerNativeComponent.displayName = 'DatePickerNative';
 
+  // Return the component
   return DatePickerNativeComponent;
 
 }

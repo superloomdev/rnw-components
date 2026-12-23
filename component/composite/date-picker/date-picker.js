@@ -20,6 +20,7 @@ DatePicker factory.
 *********************************************************************/
 export default function DatePicker (ctx) {
 
+  // Bind the injected React and the component of each platform
   const React = ctx.React;
   const NativeComponent = DatePickerNative(ctx);
   const WebComponent = DatePickerWeb(ctx);
@@ -34,6 +35,7 @@ export default function DatePicker (ctx) {
   *********************************************************************/
   function DatePickerComponent (props) {
 
+    // Return the component of the running platform
     return ctx.platform.split({
       web: React.createElement(WebComponent, props),
       native: React.createElement(NativeComponent, props)
@@ -41,8 +43,10 @@ export default function DatePicker (ctx) {
 
   }
 
+  // Name the component for the inspector
   DatePickerComponent.displayName = 'DatePicker';
 
+  // Return the component
   return DatePickerComponent;
 
 }

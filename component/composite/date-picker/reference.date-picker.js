@@ -27,14 +27,22 @@ keeps the calendar open on the value's selection and month.
 *********************************************************************/
 function Stage (props) {
 
+  // Hold the stage node and keep the upstream picker open on it
   const React = props.React;
   const [stage, setStage] = React.useState(null);
   React.useEffect(function () {
+    // Wait for the stage node
     if (stage === null) {
       return undefined;
     }
+
+    // Read the upstream picker from its first field
     const pickerOf = function () {
+
+      // Find the first field
       const input = stage.querySelector('.cds--date-picker__input');
+
+      // Return the picker of the field, or none
       return input === null ? undefined : input._flatpickr;
     };
     // Escape on a field drops the calendar's `open` class without closing
@@ -42,7 +50,11 @@ function Stage (props) {
     // no-op (`flatpickr index.js:1248-1255`) and a press shows no calendar;
     // the stage closes such a picker before the next key, focus or press
     const sync = function () {
+
+      // Read the picker of the stage
       const picker = pickerOf();
+
+      // Close a picker that lost its open class
       if (picker !== undefined && picker.isOpen === true && !picker.calendarContainer.classList.contains('open')) {
         picker.close();
       }
@@ -51,17 +63,27 @@ function Stage (props) {
     document.addEventListener('focusin', sync, true);
     document.addEventListener('keyup', sync, true);
     const release = function () {
+
+      // Remove the document listeners
       document.removeEventListener('pointerdown', sync, true);
       document.removeEventListener('focusin', sync, true);
       document.removeEventListener('keyup', sync, true);
     };
+
+    // Leave a closed state with only its cleanup
     if (props.open !== true) {
       return release;
     }
+
+    // Read the dates that the state holds
     const values = Array.isArray(props.value) ? props.value : typeof props.value === 'string' ? [props.value] : null;
     const reopen = function () {
+
+      // Close a picker that lost its open class first
       sync();
       const picker = pickerOf();
+
+      // Wait until the picker exists
       if (picker === undefined) {
         return;
       }
@@ -71,11 +93,15 @@ function Stage (props) {
       if (values !== null && picker.selectedDates.length !== values.length) {
         picker.setDate(values, false, picker.config.dateFormat);
       }
+
+      // Open the picker when it is closed
       if (picker.isOpen !== true) {
         picker.open();
       }
       // The open state shows the first selected day's month, as ours does
       const first = picker.selectedDates[0];
+
+      // Turn to the month of the first date
       if (first !== undefined && (picker.currentMonth !== first.getMonth() || picker.currentYear !== first.getFullYear())) {
         picker.jumpToDate(first);
       }
@@ -85,6 +111,8 @@ function Stage (props) {
     // state is read rather than at the next tick of the interval; once
     // more on the next task, after any handler the field defers
     const turn = function () {
+
+      // Open now and one more time on the next task
       reopen();
       setTimeout(reopen, 0);
     };
@@ -92,13 +120,18 @@ function Stage (props) {
     const timer = setInterval(reopen, 200);
     stage.addEventListener('focusin', turn);
     stage.addEventListener('click', turn);
+
+    // Return the cleanup of the timer and of each listener
     return function () {
+      // Remove what the stage added
       release();
       clearInterval(timer);
       stage.removeEventListener('focusin', turn);
       stage.removeEventListener('click', turn);
     };
   }, [stage, props.open]);
+
+  // Return the stage with the picker mounted in it
   return React.createElement('div', { ref: setStage, style: { height: 100 + PCT, position: 'relative', width: 100 + PCT } },
     stage === null ? null : props.picker(stage));
 
@@ -109,14 +142,20 @@ export default Object.freeze({
   kind: 'render-web',
   body: Object.freeze({ width: 320, height: 420, stage: true }),
   mount: function (React, upstream, props) {
+
+    // Give each mount its own id
     counter = counter + 1;
     const id = counter;
     const inputs = Array.isArray(props.inputs) ? props.inputs : [];
+
+    // Return the stage that holds the picker
     return React.createElement(Stage, {
       React: React,
       open: props.open === true,
       value: props.value,
       picker: function (node) {
+
+        // Return the upstream picker, appended to the stage
         return React.createElement(upstream.DatePicker, {
           appendTo: node,
           datePickerType: props.datePickerType || 'single',
@@ -124,6 +163,7 @@ export default Object.freeze({
           short: props.short === true,
           value: props.value
         }, inputs.map(function (input, index) {
+          // Return the upstream input of this entry
           return React.createElement(upstream.DatePickerInput, {
             disabled: props.disabled === true || input.disabled === true,
             id: 'reference-date-picker-' + id + '-' + index,

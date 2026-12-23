@@ -21,6 +21,7 @@ DatePickerSkeleton factory.
 *********************************************************************/
 export default function DatePickerSkeleton (ctx) {
 
+  // Bind the injected React and the host elements
   const React = ctx.React;
   const { View } = ctx.ReactNative;
 
@@ -38,6 +39,7 @@ export default function DatePickerSkeleton (ctx) {
   *********************************************************************/
   function drawPicker (options) {
 
+    // Return the label bar and the field bar of one picker
     return React.createElement(View, {
       dataSet: { part: 'container' },
       key: options.key,
@@ -69,6 +71,7 @@ export default function DatePickerSkeleton (ctx) {
   *********************************************************************/
   function DatePickerSkeletonComponent (props) {
 
+    // Draw two fields for a range, or one
     const range = props.range === true;
     const width = ctx.metric('DatePickerSkeleton', range === true ? 'widthRange' : 'width');
     const containers = range === true
@@ -76,6 +79,7 @@ export default function DatePickerSkeleton (ctx) {
         drawPicker({ hideLabel: props.hideLabel, key: 'end', width: width })]
       : [drawPicker({ hideLabel: props.hideLabel, key: 'single', width: width })];
 
+    // Return the fields, hidden from assistive technology
     return React.createElement(View, {
       accessibilityElementsHidden: true,
       dataSet: { part: 'root' },
@@ -85,8 +89,10 @@ export default function DatePickerSkeleton (ctx) {
 
   }
 
+  // Name the component for the inspector
   DatePickerSkeletonComponent.displayName = 'DatePickerSkeleton';
 
+  // Return the component
   return DatePickerSkeletonComponent;
 
 }

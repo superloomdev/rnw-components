@@ -26,6 +26,7 @@ DatePickerInput factory.
 *********************************************************************/
 export default function DatePickerInput (ctx) {
 
+  // Bind the injected React, the utilities, the host elements, the behaviors, the shared parts and the shared contexts
   const React = ctx.React;
   const Utils = ctx.Utils;
   const { View } = ctx.ReactNative;
@@ -46,6 +47,7 @@ export default function DatePickerInput (ctx) {
   *********************************************************************/
   function DatePickerInputComponent (props) {
 
+    // Read the picker around the input and the seat of the input
     const picker = React.useContext(DatePickerContext);
     const index = Utils.isNumber(props.pickerIndex) ? props.pickerIndex : 0;
     const parented = Utils.isFunction(picker.setText);
@@ -55,10 +57,16 @@ export default function DatePickerInput (ctx) {
     const field = useTextField(parented ? Object.assign({}, props, {
       disabled: props.disabled === true || picker.disabled === true,
       onChangeText: function (text) {
+
+        // Pass the text to the picker
         picker.setText(index, text);
       },
       onFocus: function (event) {
+
+        // Open the calendar with the focus
         picker.setOpen(true);
+
+        // Tell the parent about the focus
         if (Utils.isFunction(props.onFocus)) {
           props.onFocus(event);
         }
@@ -79,6 +87,7 @@ export default function DatePickerInput (ctx) {
       : type === 'range' ? 'widthRange' : 'width';
     const width = ctx.metric('DatePickerInput', widthKey);
 
+    // Read the height, the surface and the look of the field
     const height = ctx.metric('DatePickerInput', SIZES[props.size] || 'height');
     const surface = Utils.isString(props.surface) ? props.surface
       : Utils.isString(ctx.config.FIELD_SURFACE) ? ctx.config.FIELD_SURFACE : 'background';
@@ -132,6 +141,8 @@ export default function DatePickerInput (ctx) {
         disabled: state.disabled === true || picker['isReadOnly'] === true,
         mode: 'date',
         onChange: function (event, next) {
+
+          // Pass only a real date to the picker
           if (next instanceof Date) {
             picker.selectDate(index, { year: next.getFullYear(), month: next.getMonth(), day: next.getDate() });
           }
@@ -140,11 +151,16 @@ export default function DatePickerInput (ctx) {
         value: date === null ? new Date() : new Date(date.year, date.month, date.day)
       }));
 
+    // Return the field with its calendar icon and its picker
     return renderField({
       field: field,
       inputProps: parented ? {
         onKeyPress: function (event) {
+
+          // Read the key of the event
           const key = event.key !== undefined ? event.key : (event.nativeEvent || {}).key;
+
+          // Open the calendar with the down arrow
           if (key === 'ArrowDown') {
             picker.setOpen(true);
           }
@@ -168,8 +184,10 @@ export default function DatePickerInput (ctx) {
 
   }
 
+  // Name the component for the inspector
   DatePickerInputComponent.displayName = 'DatePickerInput';
 
+  // Return the component
   return DatePickerInputComponent;
 
 }

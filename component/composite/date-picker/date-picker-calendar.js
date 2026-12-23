@@ -36,7 +36,10 @@ day may run past either end of the month.
 *********************************************************************/
 export function makeDate (year, month, day) {
 
+  // Let the date object carry a day outside its month
   const date = new Date(year, month, day);
+
+  // Return the date in its real month
   return { year: date.getFullYear(), month: date.getMonth(), day: date.getDate() };
 
 }
@@ -52,6 +55,7 @@ Order two calendar dates.
 *********************************************************************/
 export function compareDates (a, b) {
 
+  // Return the first difference: the year, the month or the day
   return (a.year - b.year) || (a.month - b.month) || (a.day - b.day);
 
 }
@@ -66,11 +70,13 @@ Calendar factory.
 *********************************************************************/
 export default function createDatePickerCalendar (ctx) {
 
+  // Bind the injected React, the utilities, the host elements and the behaviors
   const React = ctx.React;
   const Utils = ctx.Utils;
   const { Pressable, Text, View } = ctx.ReactNative;
   const { focusNode } = ctx.behaviors;
 
+  // Map each arrow key to its step in days
   const KEY_STEPS = Object.freeze({ ArrowLeft: -1, ArrowRight: 1, ArrowUp: -DAYS_PER_WEEK, ArrowDown: DAYS_PER_WEEK });
 
 
@@ -82,6 +88,8 @@ export default function createDatePickerCalendar (ctx) {
   @return {String} - `year-month-day`
   *********************************************************************/
   function keyOf (date) {
+
+    // Return the key of the date
     return date.year + '-' + date.month + '-' + date.day;
   }
 
@@ -96,6 +104,8 @@ export default function createDatePickerCalendar (ctx) {
   @return {Boolean} - True when the date cannot be selected
   *********************************************************************/
   function outOfBounds (date, min, max) {
+
+    // Return true before the first allowed day or after the last one
     return (Utils.isObject(min) && compareDates(date, min) < 0) || (Utils.isObject(max) && compareDates(date, max) > 0);
   }
 
@@ -120,6 +130,7 @@ export default function createDatePickerCalendar (ctx) {
   *********************************************************************/
   function Calendar (props) {
 
+    // Read the locale, the shown month and the selection
     const locale = Object.assign({}, DEFAULT_LOCALE, Utils.isObject(props.locale) ? props.locale : {});
     const view = props.view;
     const selection = props.selection;
@@ -129,6 +140,8 @@ export default function createDatePickerCalendar (ctx) {
 
     // The tab stop: the selected day when it is shown, else today, else the first
     const shown = function (date) {
+
+      // Return true for a date of the shown month
       return date !== null && date.year === view.year && date.month === view.month;
     };
     const initial = shown(start) ? start : shown(today) ? today : makeDate(view.year, view.month, 1);
@@ -139,6 +152,7 @@ export default function createDatePickerCalendar (ctx) {
 
     // Focus follows a keyboard move once the new day is drawn
     React.useEffect(function () {
+      // Focus the new day after a move
       if (moved.current === true) {
         moved.current = false;
         focusNode(nodes.current[keyOf(activeDate)]);
@@ -147,31 +161,47 @@ export default function createDatePickerCalendar (ctx) {
 
     // Move the tab stop, turning the month when the day leaves it
     const moveTo = function (date) {
+
+      // Turn to the month that has the date
       if (date.year * 12 + date.month < view.year * 12 + view.month) {
         props.onPrevious();
       } else if (date.year * 12 + date.month > view.year * 12 + view.month) {
+        // A later month turns forward
         props.onNext();
       }
+
+      // Keep the date as the tab stop
       moved.current = true;
       setActive(date);
     };
 
+    // Move the tab stop with the keyboard
     const onKeyDown = function (event) {
+
+      // Read the key of the event
       const key = event.key !== undefined ? event.key : (event.nativeEvent || {}).key;
       let next = null;
+
+      // Find the date that the key moves to
       if (KEY_STEPS[key] !== undefined) {
         next = makeDate(activeDate.year, activeDate.month, activeDate.day + KEY_STEPS[key]);
       } else if (key === 'PageUp' || key === 'PageDown') {
+        // A page key moves one month and keeps the day inside it
         const step = key === 'PageUp' ? -1 : 1;
         const last = new Date(activeDate.year, activeDate.month + step + 1, 0).getDate();
         next = makeDate(activeDate.year, activeDate.month + step, Math.min(activeDate.day, last));
       } else if (key === 'Home' || key === 'End') {
+        // Home and End move to the ends of the week
         const weekday = (new Date(activeDate.year, activeDate.month, activeDate.day).getDay() - locale.firstDayOfWeek + DAYS_PER_WEEK) % DAYS_PER_WEEK;
         next = makeDate(activeDate.year, activeDate.month, activeDate.day + (key === 'Home' ? -weekday : DAYS_PER_WEEK - 1 - weekday));
       } else if (key === 'Escape' && Utils.isFunction(props.onEscape)) {
+        // Escape closes the calendar
         props.onEscape();
       }
+
+      // Move only when the key has a date
       if (next !== null) {
+        // Stop the default action of the browser
         if (typeof event.preventDefault === 'function') {
           event.preventDefault();
         }
@@ -182,20 +212,30 @@ export default function createDatePickerCalendar (ctx) {
     // The 42 days from the week holding the first of the month
     const lead = (new Date(view.year, view.month, 1).getDay() - locale.firstDayOfWeek + DAYS_PER_WEEK) % DAYS_PER_WEEK;
     const weeks = [];
+
+    // Build each week of the grid
     for (let w = 0; w < WEEKS; w = w + 1) {
+      // Collect the days of the week
       const days = [];
+
+      // Add each day, also those of the months around it
       for (let d = 0; d < DAYS_PER_WEEK; d = d + 1) {
         days.push(makeDate(view.year, view.month, 1 - lead + w * DAYS_PER_WEEK + d));
       }
+
+      // Keep the week
       weeks.push(days);
     }
 
+    // Read the sizes of the days and of the month arrows
     const daySize = ctx.metric('DatePicker', 'daySize');
     const navSize = ctx.metric('DatePicker', 'navSize');
     const iconSize = ctx.metric('DatePicker', 'navIconSize');
 
     // One day cell: its part name says its state, as the reference's classes do
     const renderDay = function (date) {
+
+      // Read the state of the day
       const outside = !shown(date);
       const disabled = outOfBounds(date, props.minDate, props.maxDate);
       const isStart = start !== null && compareDates(date, start) === 0;
@@ -209,6 +249,8 @@ export default function createDatePickerCalendar (ctx) {
         : selected ? 'date_picker_day_label_selected'
           : isToday ? 'date_picker_day_label_today'
             : outside ? 'date_picker_day_label_outside' : 'date_picker_label';
+
+      // Return the day as a grid cell
       return React.createElement(Pressable, {
         'aria-disabled': disabled ? true : undefined,
         'aria-label': locale.months[date.month] + ' ' + date.day + ', ' + date.year,
@@ -217,21 +259,31 @@ export default function createDatePickerCalendar (ctx) {
         disabled: disabled,
         key: keyOf(date),
         onFocus: function () {
+
+          // Keep a focused day as the tab stop
           if (!isActive) {
             setActive(date);
           }
         },
         onPress: function () {
+
+          // Select the day
           props.onSelect(date);
         },
         ref: function (node) {
+
+          // Keep the node of the day for a later focus
           nodes.current[keyOf(date)] = node;
         },
         role: 'gridcell',
         style: function (state) {
+
+          // Draw the focus ring of a selected day or of a plain day
           const focus = selected
             ? ctx.focusRing('field', state, 0, { ringLeaf: 'date_picker_day_focus_selected', width: ctx.metric('DatePicker', 'dayFocusWidthSelected'), offset: -ctx.metric('DatePicker', 'dayFocusInsetSelected') })
             : ctx.focusRing('field', state, 0, { ringLeaf: 'date_picker_day_focus' });
+
+          // Return the style of the day in its state
           return [{
             alignItems: 'center',
             backgroundColor: selected ? ctx.color('date_picker_day_container_selected')
@@ -264,6 +316,8 @@ export default function createDatePickerCalendar (ctx) {
 
     // A month arrow: the press target, the hover fill and the glyph
     const renderNav = function (part, icon, onPress, label) {
+
+      // Return the arrow button with its glyph
       return React.createElement(Pressable, {
         'aria-label': label,
         dataSet: { part: part },
@@ -271,6 +325,8 @@ export default function createDatePickerCalendar (ctx) {
         onPress: onPress,
         role: 'button',
         style: function (state) {
+
+          // Return the style of the arrow, filled while hovered
           return [{
             alignItems: 'center',
             backgroundColor: state.hovered === true ? ctx.color('date_picker_container_hover') : 'transparent',
@@ -282,6 +338,7 @@ export default function createDatePickerCalendar (ctx) {
       }, React.createElement(ctx.Registry.Icon, { color: 'date_picker_nav_icon', name: icon, size: iconSize }));
     };
 
+    // Read the type of the month name
     const headerType = ctx.typeStyle('date_picker_month');
 
     // The calendar stacks its rows and centers them in its fixed box, as
@@ -321,6 +378,7 @@ export default function createDatePickerCalendar (ctx) {
       dataSet: { part: 'weekdays' },
       style: { alignItems: 'center', alignSelf: 'stretch', flexDirection: 'row', height: ctx.metric('DatePicker', 'weekdayHeight') }
     }, locale.weekdays.map(function (name, index) {
+      // Return the name of this weekday, from the first day of the week
       return React.createElement(Text, {
         dataSet: { part: 'weekday' },
         key: index,
@@ -334,6 +392,7 @@ export default function createDatePickerCalendar (ctx) {
       role: 'grid',
       style: { alignSelf: 'stretch', height: ctx.metric('DatePicker', 'daysHeight') }
     }, weeks.map(function (days, index) {
+      // Return the row of this week
       return React.createElement(View, {
         key: index,
         role: 'row',
@@ -343,6 +402,7 @@ export default function createDatePickerCalendar (ctx) {
 
   }
 
+  // Return the calendar component
   return Calendar;
 
 }

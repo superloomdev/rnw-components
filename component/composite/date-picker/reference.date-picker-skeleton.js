@@ -8,6 +8,8 @@ export default Object.freeze({
   kind: 'render-web',
   body: Object.freeze({ width: 320 }),
   mount: function (React, upstream, props) {
+
+    // Return the upstream skeleton with the same flags
     return React.createElement(upstream.DatePickerSkeleton, {
       hideLabel: props.hideLabel === true,
       range: props.range === true
