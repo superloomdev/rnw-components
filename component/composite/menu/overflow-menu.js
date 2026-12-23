@@ -21,11 +21,13 @@ OverflowMenu factory.
 *********************************************************************/
 export default function OverflowMenu (ctx) {
 
+  // Bind the injected React, the utilities, the host elements and the behaviors
   const React = ctx.React;
   const Utils = ctx.Utils;
   const { View } = ctx.ReactNative;
   const { focusNode, getActiveElement, nodeContains, queryNode, useA11yId, useAnchoredPosition, useMenuCollection, useMenuPosition, useOverlay, usePopoverDismiss } = ctx.behaviors;
 
+  // Declare the sizes and the direction of each arrow key
   const SIZES = Object.freeze(['xs', 'sm', 'md', 'lg']);
   const DIRECTIONS = Object.freeze({ ArrowDown: 'next', ArrowUp: 'previous' });
 
@@ -48,6 +50,7 @@ export default function OverflowMenu (ctx) {
     const [open, setOpen] = React.useState(props.open === true);
     const openPropRef = React.useRef(props.open);
     React.useEffect(function () {
+      // Follow the open property only when it changed
       if (props.open !== openPropRef.current) {
         openPropRef.current = props.open;
         setOpen(props.open === true);
@@ -70,20 +73,32 @@ export default function OverflowMenu (ctx) {
     // The close: an Escape returns the focus to the trigger; every other
     // cause lets it proceed (Tab, outside press, a chosen option)
     const close = function (event) {
+
+      // Leave when the menu is closed already
       if (!openRef.current) {
         return;
       }
+
+      // Close the menu
       openRef.current = false;
       setOpen(false);
+
+      // Tell the parent that it closed
       if (typeof props.onClose === 'function') {
         props.onClose();
       }
+
+      // Focus the trigger after Escape
       if (event !== undefined && event !== null && event.key === 'Escape' && containerRef.current !== null) {
         focusNode(queryNode(containerRef.current, 'button'));
       }
     };
     const requestClose = function () {
+
+      // Close the menu
       close();
+
+      // Focus the trigger
       if (containerRef.current !== null) {
         focusNode(queryNode(containerRef.current, 'button'));
       }
@@ -94,6 +109,7 @@ export default function OverflowMenu (ctx) {
     // is)
     const anchored = useAnchoredPosition({ anchor: containerRef, offset: 0, placement: direction, track: open });
     React.useEffect(function () {
+      // Measure the anchor when the menu opens
       if (open) {
         anchored.measure();
       }
@@ -118,19 +134,27 @@ export default function OverflowMenu (ctx) {
     // option
     const collection = useMenuCollection({
       onRequestClose: function (event) {
+
         // Upstream OverflowMenu exempts the trigger from the focus-leave
         // close: focus moving to it leaves the panel open
         const next = event !== undefined && event !== null ? event.relatedTarget : null;
+
+        // Keep the menu open when the focus moved to the trigger
         if (next !== null && next !== undefined && nodeContains(containerRef.current, next)) {
           return;
         }
+
+        // Close the menu when the focus moved elsewhere
         close(event);
       },
       rootRef: panelRef
     });
     React.useEffect(function () {
+      // Place the panel when the menu opens
       if (open) {
         positioned.measure();
+
+        // Focus the first option when the focus is outside the panel
         if (panelRef.current !== null && !nodeContains(panelRef.current, getActiveElement())) {
           collection.focusItem('first', null);
         }
@@ -139,6 +163,7 @@ export default function OverflowMenu (ctx) {
     // A composing parent's underline tracks the trigger's focus: the
     // View's onFocus prop does not reach the DOM, so native listeners do
     React.useEffect(function () {
+      // Read the node of the trigger
       const node = containerRef.current;
       // A native host's ref takes no DOM listeners: the underline then
       // tracks nothing and stays quiet
@@ -146,25 +171,38 @@ export default function OverflowMenu (ctx) {
           typeof node.addEventListener !== 'function' || typeof node.removeEventListener !== 'function') {
         return undefined;
       }
+
+      // Track the focus and the pointer of the trigger
       const onIn = function () {
+
+        // Keep that the trigger has the focus
         setTriggerFocused(true);
       };
       const onOut = function (event) {
+
+        // Clear the focus only when it left the trigger
         if (event.relatedTarget === null || event.relatedTarget === undefined || !nodeContains(node, event.relatedTarget)) {
           setTriggerFocused(false);
         }
       };
       const onOver = function () {
+
+        // Keep that the pointer is over the trigger
         setTriggerHovered(true);
       };
       const onOut_ = function () {
+
+        // Keep that the pointer left the trigger
         setTriggerHovered(false);
       };
       node.addEventListener('focusin', onIn);
       node.addEventListener('focusout', onOut);
       node.addEventListener('mouseover', onOver);
       node.addEventListener('mouseout', onOut_);
+
+      // Return the cleanup of the listeners
       return function () {
+        // Remove each listener
         node.removeEventListener('focusin', onIn);
         node.removeEventListener('focusout', onOut);
         node.removeEventListener('mouseover', onOver);
@@ -181,15 +219,24 @@ export default function OverflowMenu (ctx) {
     // Arrows rove over the enabled options; Escape and Tab close through
     // the collection
     const onKeyDown = function (event) {
+
+      // Read the direction of the key
       const direction = DIRECTIONS[event.key];
+
+      // Leave the other keys to the collection
       if (direction === undefined) {
         collection.containerProps.onKeyDown(event);
         return;
       }
+
+      // Stop the default action of the browser
       if (typeof event.preventDefault === 'function') {
         event.preventDefault();
       }
+
+      // Find the focused option and move from it
       const focused = collection.state.items.find(function (entry) {
+        // Return true for the option that has the focus
         return entry.ref.current === event.target;
       });
       collection.focusItem(direction, focused === undefined ? null : focused.ref);
@@ -253,6 +300,7 @@ export default function OverflowMenu (ctx) {
       }
     }),
     items.map(function (item, index) {
+      // Return the option of this entry
       return React.createElement(ctx.Registry.OverflowMenuItem, {
         danger: item.danger === true,
         disabled: item.disabled === true,
@@ -268,15 +316,19 @@ export default function OverflowMenu (ctx) {
       });
     })) : null;
 
+    // Show the panel in the overlay host when there is one
     const overlay = useOverlay({
       isOpen: panel !== null,
       name: 'OverflowMenu',
       onClose: close,
       render: function () {
+
+        // Return the panel for the overlay host
         return panel;
       }
     });
 
+    // Return the trigger with its panel
     return React.createElement(View, {
       ref: containerRef,
       testID: props.testID,
@@ -307,16 +359,24 @@ export default function OverflowMenu (ctx) {
       label: props.iconDescription === undefined ? 'Options' : props.iconDescription,
       // Escape closes an open menu from the trigger too: the panel takes focus a frame after it opens (upstream closes from the menu's keydown, OverflowMenu.js:183-195)
       onKeyDown: function (event) {
+
+        // Close an open menu with Escape
         if (openRef.current === true && event.key === 'Escape') {
           close(event);
         }
       },
       onPress: function () {
+
+        // A press on an open menu closes it
         if (open) {
           close();
           return;
         }
+
+        // Open the menu
         setOpen(true);
+
+        // Tell the parent that it opened
         if (typeof props.onOpen === 'function') {
           props.onOpen();
         }
@@ -342,8 +402,10 @@ export default function OverflowMenu (ctx) {
 
   }
 
+  // Name the component for the inspector
   OverflowMenuComponent.displayName = 'OverflowMenu';
 
+  // Return the component
   return OverflowMenuComponent;
 
 }

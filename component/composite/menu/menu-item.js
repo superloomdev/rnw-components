@@ -18,6 +18,7 @@ MenuItem factory.
 *********************************************************************/
 export default function MenuItem (ctx) {
 
+  // Bind the injected React, the utilities, the host elements and the behaviors
   const React = ctx.React;
   const Utils = ctx.Utils;
   const { Pressable, Text, View } = ctx.ReactNative;
@@ -44,9 +45,12 @@ export default function MenuItem (ctx) {
     const [pressed, setPressed] = React.useState(false);
     const [focused, setFocused] = React.useState(false);
     React.useEffect(function () {
+      // Register the item in the collection of the menu
       if (typeof props.registerItem === 'function') {
         return props.registerItem({ ref: ref, disabled: disabled });
       }
+
+      // Register nothing outside a menu
       return undefined;
     }, [props.registerItem, disabled]);
 
@@ -58,15 +62,23 @@ export default function MenuItem (ctx) {
     const state = { disabled: disabled, hovered: active && !danger, highlighted: focused, selected: item.selected === true };
     const list = props.list !== undefined ? props.list : {
       item: function () {
+
+        // Add no style outside a list
         return {};
       },
       label: function () {
+
+        // Return the type of a list item
         return ctx.typeStyle('list_item');
       },
       labelLeaf: function () {
+
+        // Return the label color of a list item
         return 'list_item_label';
       },
       option: function () {
+
+        // Return the inline padding of an option
         return { paddingHorizontal: ctx.metric('MenuItem', 'optionPaddingInline') };
       },
       mark: 'shown'
@@ -78,15 +90,23 @@ export default function MenuItem (ctx) {
     const itemFill = !disabled && danger && dangerActive ? 'menu_item_danger_container_hover' : null;
     const iconLeaf = disabled ? 'menu_item_icon_disabled' : dangerActive && danger ? 'menu_item_icon_hover' : active ? 'menu_item_icon_hover' : 'menu_item_icon';
     const itemStyle = Object.assign({}, list.item(state));
+
+    // Fill a selected item
     if (item.selected === true) {
       itemStyle.backgroundColor = ctx.color('menu_item_container_selected');
     }
+
+    // Fill a danger item while it reacts
     if (itemFill !== null) {
       itemStyle.backgroundColor = ctx.color(itemFill);
     }
+
+    // Draw the inset ring of a focused danger item
     if (!disabled && danger && focused) {
       itemStyle.boxShadow = 'inset 0 0 0 ' + ctx.metric('MenuItem', 'dangerInsetWidth') + 'px ' + ctx.color('menu_item_danger_focus_inset');
     }
+
+    // Read the seats that the menu shares
     const seats = props.seats || {};
 
     // A submenu item: the caret in the shortcut seat, hover opens after
@@ -96,21 +116,29 @@ export default function MenuItem (ctx) {
     const closeTimer = React.useRef(null);
     const anchored = useAnchoredPosition({ anchor: faceRef, offset: 0, placement: 'right', track: submenuOpen });
     const openSub = function () {
+
+      // Cancel the timer that runs
       clearTimeout(submenuTimer.current);
       submenuTimer.current = setTimeout(function () {
+        // Open the submenu after the delay
         setSubmenuOpen(true);
       }, ctx.metric('MenuItem', 'submenuDelay'));
     };
     const closeSub = function () {
+
+      // Cancel the timer and close the submenu
       clearTimeout(submenuTimer.current);
       setSubmenuOpen(false);
     };
     React.useEffect(function () {
+      // Return the cleanup of the timer
       return function () {
+        // Cancel the timer
         clearTimeout(submenuTimer.current);
       };
     }, []);
     React.useEffect(function () {
+      // Measure the anchor when the submenu opens
       if (submenuOpen) {
         anchored.measure();
       }
@@ -119,6 +147,7 @@ export default function MenuItem (ctx) {
     // Stable identities for the submenu's placement props: a fresh array
     // every render would re-arm the positioner each pass
     const subX = React.useMemo(function () {
+      // Return the place at the end of the item and the one at its start
       return anchor === null ? null : [anchor.x + anchor.width + ctx.metric('MenuItem', 'submenuOffsetEnd'), anchor.x - ctx.metric('MenuItem', 'submenuOffsetStart')];
     }, [anchor]);
     const subY = anchor === null ? null : anchor.y + ctx.metric('MenuItem', 'submenuOffsetBlock');
@@ -136,10 +165,15 @@ export default function MenuItem (ctx) {
       disabled: disabled,
       tabIndex: -1,
       onKeyDown: function (event) {
+
+        // Leave when the item has no submenu
         if (!hasSub || event.key === undefined) {
           return;
         }
+
+        // Open the submenu with the arrow, Enter or the space key
         if (event.key === 'ArrowRight' || event.key === 'Enter' || event.key === ' ') {
+          // Stop the default action of the browser
           if (typeof event.preventDefault === 'function') {
             event.preventDefault();
           }
@@ -147,42 +181,64 @@ export default function MenuItem (ctx) {
         }
       },
       onPress: disabled ? undefined : function () {
+        // A press on an item with a submenu opens it
         if (hasSub) {
           setSubmenuOpen(true);
           return;
         }
+
+        // Tell the menu which item was chosen
         if (typeof props.onChoose === 'function') {
           props.onChoose(item);
         }
       },
       onPressIn: function () {
+
+        // Keep that the press started
         setPressed(true);
       },
       onPressOut: function () {
+
+        // Keep that the press ended
         setPressed(false);
       },
       onPointerEnter: function () {
+
+        // Keep that the pointer is over the item
         setHovered(true);
+
+        // Open the submenu of the item
         if (hasSub) {
           openSub();
         }
       },
       onPointerLeave: function () {
+
+        // Keep that the pointer left the item
         setHovered(false);
+
+        // Close the submenu after a short delay
         if (hasSub) {
           closeTimer.current = setTimeout(function () {
+            // Close the submenu
             setSubmenuOpen(false);
           }, 100);
         }
       },
       onFocus: function () {
+
+        // Keep that it has the focus
         setFocused(true);
       },
       onBlur: function () {
+
+        // Keep that it lost the focus
         setFocused(false);
       },
       style: ctx.pressTarget(faceSize)
     });
+
+    // Return the item with its seats and its submenu
     return React.createElement(View, {
       ref: itemRef,
       style: { position: 'relative' }
@@ -218,13 +274,20 @@ export default function MenuItem (ctx) {
         }, item.shortcut)),
     hasSub === true && submenuOpen === true && anchor !== null ? React.createElement(View, {
       onKeyDown: function (event) {
+
+        // Close only this level with the left arrow
         if (event.key === 'ArrowLeft') {
+          // Stop the default action of the browser
           if (typeof event.preventDefault === 'function') {
             event.preventDefault();
           }
+
+          // Keep the key from the parent menu
           if (typeof event.stopPropagation === 'function') {
             event.stopPropagation();
           }
+
+          // Close the submenu and focus its item
           closeSub();
           focusNode(ref.current);
         } else if (event.key === 'Escape') {
@@ -233,15 +296,22 @@ export default function MenuItem (ctx) {
           if (typeof event.stopPropagation === 'function') {
             event.stopPropagation();
           }
+
+          // Close the submenu and focus its item
           closeSub();
           focusNode(ref.current);
         }
       },
       onPointerEnter: function () {
+
+        // Keep the submenu open while the pointer is over it
         clearTimeout(closeTimer.current);
       },
       onPointerLeave: function () {
+
+        // Close the submenu after a short delay
         closeTimer.current = setTimeout(function () {
+          // Close the submenu
           setSubmenuOpen(false);
         }, 100);
       }
@@ -255,12 +325,15 @@ export default function MenuItem (ctx) {
       x: subX,
       y: subY,
       onChange: function (chosen) {
+
         // A leaf choice inside the submenu closes the root
         if (typeof props.onChoose === 'function') {
           props.onChoose(chosen);
         }
       },
       onClose: function () {
+
+        // Close the submenu and focus its item
         setSubmenuOpen(false);
         focusNode(ref.current);
       }
@@ -270,8 +343,10 @@ export default function MenuItem (ctx) {
 
   }
 
+  // Name the component for the inspector
   MenuItemComponent.displayName = 'MenuItem';
 
+  // Return the component
   return MenuItemComponent;
 
 }

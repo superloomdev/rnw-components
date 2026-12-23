@@ -9,14 +9,22 @@ export default Object.freeze({
   kind: 'render-web',
   interactions: Object.freeze(['hover', 'focus', 'pressed']),
   mount: function (React, upstream, props) {
+
+    // Read the items, or none
     const items = Array.isArray(props.items) ? props.items : [];
 
+    // Mount the button in a node that also holds its menu
     function Host () {
+
+      // Hold the node of the menu
       const host = React.useRef(null);
       const [target, setTarget] = React.useState(null);
       React.useEffect(function () {
+        // Keep the node after the mount
         setTarget(host.current);
       }, []);
+
+      // Return the node, with the button when the node is there
       return React.createElement('div', { ref: host, style: { display: 'inline-block', position: 'relative' } },
         target === null ? null : React.createElement(upstream.MenuButton, {
           disabled: props.disabled === true,
@@ -26,10 +34,12 @@ export default Object.freeze({
           menuTarget: target,
           size: props.size
         }, items.map(function (item, index) {
+          // Return the upstream item of this entry
           return React.createElement(upstream.MenuItem, { key: index, label: item.label });
         })));
     }
 
+    // Return the host of the button
     return React.createElement(Host, null);
   },
   // The element a person hovers, presses and focuses: the trigger

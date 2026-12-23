@@ -14,6 +14,7 @@ MenuItemGroup factory.
 *********************************************************************/
 export default function MenuItemGroup (ctx) {
 
+  // Bind the injected React and the host elements
   const React = ctx.React;
   const { View } = ctx.ReactNative;
 
@@ -30,9 +31,11 @@ export default function MenuItemGroup (ctx) {
     // The group's items compose as children inside a Menu; standalone the
     // `items` data draws the members the same way
     const items = Array.isArray(props.items) ? props.items.map(function (item, index) {
+      // Return the menu item of this entry
       return React.createElement(ctx.Registry.MenuItem, { item: item, key: index });
     }) : props.children;
 
+    // Return the group with its label
     return React.createElement(View, {
       accessibilityLabel: props.label,
       role: 'group'
@@ -40,8 +43,10 @@ export default function MenuItemGroup (ctx) {
 
   }
 
+  // Name the component for the inspector
   MenuItemGroupComponent.displayName = 'MenuItemGroup';
 
+  // Return the component
   return MenuItemGroupComponent;
 
 }

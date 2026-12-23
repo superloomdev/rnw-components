@@ -18,11 +18,13 @@ MenuButton factory.
 *********************************************************************/
 export default function MenuButton (ctx) {
 
+  // Bind the injected React, the utilities, the host elements and the behaviors
   const React = ctx.React;
   const Utils = ctx.Utils;
   const { View } = ctx.ReactNative;
   const { focusNode, queryNode, useA11yId, useAnchoredPosition } = ctx.behaviors;
 
+  // Declare the sizes, the kinds and the menu alignments
   const SIZES = Object.freeze(['xs', 'sm', 'md', 'lg']);
   const KINDS = Object.freeze(['primary', 'tertiary', 'ghost']);
   const ALIGNMENTS = Object.freeze(['top', 'top-start', 'top-end', 'bottom', 'bottom-start', 'bottom-end']);
@@ -46,11 +48,17 @@ export default function MenuButton (ctx) {
     const [open, setOpen] = React.useState(props.open === true);
     const openPropRef = React.useRef(props.open);
     React.useEffect(function () {
+      // Follow the open property only when it changed
       if (props.open !== openPropRef.current) {
+        // Keep the new value of the property
         openPropRef.current = props.open;
+
+        // Measure the anchor when the parent opens the menu
         if (props.open === true) {
           anchored.measure();
         }
+
+        // Take the state of the parent
         setOpen(props.open === true);
       }
     }, [props.open]);
@@ -60,6 +68,7 @@ export default function MenuButton (ctx) {
     // The menu opens at the trigger's edge: the measured anchor is the
     // pressable itself, not the stretched container
     React.useEffect(function () {
+      // Find the button inside the container
       triggerRef.current = containerRef.current !== null && typeof containerRef.current.querySelector === 'function' ? queryNode(containerRef.current, 'button') : containerRef.current;
     }, []);
 
@@ -67,6 +76,7 @@ export default function MenuButton (ctx) {
     // space each time the menu opens (and on scroll and resize while it is)
     const anchored = useAnchoredPosition({ anchor: triggerRef, offset: 0, placement: 'bottom', track: open });
     React.useEffect(function () {
+      // Measure the anchor when the menu opens
       if (open) {
         anchored.measure();
       }
@@ -78,11 +88,17 @@ export default function MenuButton (ctx) {
     const openRef = React.useRef(open);
     openRef.current = open;
     const close = function () {
+
+      // Leave when the menu is closed already
       if (!openRef.current) {
         return;
       }
+
+      // Close the menu
       openRef.current = false;
       setOpen(false);
+
+      // Tell the parent that it closed
       if (typeof props.onClose === 'function') {
         props.onClose();
       }
@@ -108,11 +124,15 @@ export default function MenuButton (ctx) {
       x: [anchor.x, anchor.x + anchor.width],
       y: [anchor.y, anchor.y + anchor.height],
       onChange: function (entry) {
+
+        // Tell the parent about the change
         if (typeof props.onChange === 'function') {
           props.onChange(entry);
         }
       },
       onClose: function () {
+
+        // Close the menu and focus the trigger
         close();
         focusNode(queryNode(containerRef.current, 'button'));
       },
@@ -130,17 +150,25 @@ export default function MenuButton (ctx) {
       kind: kind,
       minWidth: kind === 'ghost' ? undefined : Utils.isNumber(props.minWidth) ? props.minWidth : ctx.metric('MenuButton', 'minWidth'),
       onMouseDown: function (event) {
+
+        // Keep the focus in the menu during a press
         if (event !== undefined && event !== null && typeof event.preventDefault === 'function') {
           event.preventDefault();
         }
       },
       onPress: function () {
+
+        // A press on an open menu closes it
         if (open) {
           close();
           return;
         }
+
+        // Measure the anchor and open the menu
         anchored.measure();
         setOpen(true);
+
+        // Tell the parent that it opened
         if (typeof props.onOpen === 'function') {
           props.onOpen();
         }
@@ -150,8 +178,10 @@ export default function MenuButton (ctx) {
 
   }
 
+  // Name the component for the inspector
   MenuButtonComponent.displayName = 'MenuButton';
 
+  // Return the component
   return MenuButtonComponent;
 
 }

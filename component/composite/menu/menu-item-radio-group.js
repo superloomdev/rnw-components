@@ -14,6 +14,7 @@ MenuItemRadioGroup factory.
 *********************************************************************/
 export default function MenuItemRadioGroup (ctx) {
 
+  // Bind the injected React and the host elements
   const React = ctx.React;
   const { View } = ctx.ReactNative;
 
@@ -30,7 +31,10 @@ export default function MenuItemRadioGroup (ctx) {
     // The group's options compose as children inside a Menu; standalone the
     // `items` data draws one `menuitemradio` each, `selectedItem` marked
     const items = Array.isArray(props.items) ? props.items.map(function (entry, index) {
+      // Read the entry, which can be a plain label
       const item = typeof entry === 'string' ? { label: entry } : entry;
+
+      // Return the radio item, marked when it is the selected one
       return React.createElement(ctx.Registry.MenuItem, {
         item: Object.assign({ radio: true, selected: props.selectedItem !== undefined ? item.label === props.selectedItem : item.selected === true }, item),
         key: index,
@@ -38,6 +42,7 @@ export default function MenuItemRadioGroup (ctx) {
       });
     }) : props.children;
 
+    // Return the group with its label
     return React.createElement(View, {
       accessibilityLabel: props.label,
       role: 'group'
@@ -45,8 +50,10 @@ export default function MenuItemRadioGroup (ctx) {
 
   }
 
+  // Name the component for the inspector
   MenuItemRadioGroupComponent.displayName = 'MenuItemRadioGroup';
 
+  // Return the component
   return MenuItemRadioGroupComponent;
 
 }

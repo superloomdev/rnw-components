@@ -13,6 +13,7 @@ MenuItemDivider factory.
 *********************************************************************/
 export default function MenuItemDivider (ctx) {
 
+  // Bind the injected React and the host elements
   const React = ctx.React;
   const { View } = ctx.ReactNative;
 
@@ -26,6 +27,7 @@ export default function MenuItemDivider (ctx) {
   *********************************************************************/
   function MenuItemDividerComponent () {
 
+    // Return the divider line
     return React.createElement(View, {
       role: 'separator',
       style: {
@@ -37,8 +39,10 @@ export default function MenuItemDivider (ctx) {
 
   }
 
+  // Name the component for the inspector
   MenuItemDividerComponent.displayName = 'MenuItemDivider';
 
+  // Return the component
   return MenuItemDividerComponent;
 
 }

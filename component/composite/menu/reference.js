@@ -11,24 +11,39 @@ export default Object.freeze({
   kind: 'render-web',
   interactions: Object.freeze(['hover', 'focus', 'pressed']),
   mount: function (React, upstream, props) {
+
+    // Read the items, or none
     const items = Array.isArray(props.items) ? props.items : [];
 
+    // Build the upstream element of an entry
     function entry (item, index) {
+
+      // Return the upstream divider
       if (item.divider === true) {
         return React.createElement(upstream.MenuItemDivider, { key: index });
       }
+
+      // Return the upstream group with its items
       if (item.group !== undefined) {
         return React.createElement(upstream.MenuItemGroup, { key: index, label: item.group }, item.items.map(entry));
       }
+
+      // Return the upstream radio group with its items
       if (item.radioGroup !== undefined) {
         return React.createElement(upstream.MenuItemRadioGroup, { key: index, label: item.radioGroup, items: item.items, selectedItem: item.selectedItem });
       }
+
+      // Return the upstream item that can be selected
       if (item.selected !== undefined) {
         return React.createElement(upstream.MenuItemSelectable, { key: index, label: item.label, selected: item.selected === true });
       }
+
+      // Return the upstream item with its submenu
       if (Array.isArray(item.items)) {
         return React.createElement(upstream.MenuItem, { key: index, label: item.label }, item.items.map(entry));
       }
+
+      // Return the upstream item
       return React.createElement(upstream.MenuItem, {
         disabled: item.disabled === true,
         key: index,
@@ -39,11 +54,14 @@ export default Object.freeze({
       });
     }
 
+    // Return the upstream menu, always open
     return React.createElement(upstream.Menu, {
       backgroundToken: props.backgroundToken,
       border: props.border === true,
       label: props.accessibilityLabel,
       onClose: function () {
+
+        // Keep the menu open
         return undefined;
       },
       open: true,

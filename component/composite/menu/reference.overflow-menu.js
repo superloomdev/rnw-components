@@ -11,7 +11,11 @@ export default Object.freeze({
   kind: 'render-web',
   interactions: Object.freeze(['hover', 'focus', 'pressed']),
   mount: function (React, upstream, props) {
+
+    // Read the items, or none
     const items = Array.isArray(props.items) ? props.items : [];
+
+    // Return the upstream menu in a container that holds its panel
     return React.createElement('div', { 'data-floating-menu-container': true, style: { position: 'relative' } },
       React.createElement(upstream.OverflowMenu, {
         direction: props.direction,
@@ -21,6 +25,7 @@ export default Object.freeze({
         size: props.size,
         'aria-label': props.accessibilityLabel
       }, items.map(function (item, index) {
+        // Return the upstream option of this entry
         return React.createElement(upstream.OverflowMenuItem, {
           disabled: item.disabled === true,
           hasDivider: item.divider === true,

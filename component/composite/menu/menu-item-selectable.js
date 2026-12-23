@@ -15,6 +15,7 @@ MenuItemSelectable factory.
 *********************************************************************/
 export default function MenuItemSelectable (ctx) {
 
+  // Bind the injected React and the menu item
   const React = ctx.React;
   const Impl = MenuItem(ctx);
 
@@ -28,14 +29,17 @@ export default function MenuItemSelectable (ctx) {
   *********************************************************************/
   function MenuItemSelectableComponent (props) {
 
+    // Return the menu item with its selected state
     return React.createElement(Impl, Object.assign({}, props, {
       item: props.item !== undefined ? props.item : Object.assign({}, props, { selected: props.selected === true })
     }));
 
   }
 
+  // Name the component for the inspector
   MenuItemSelectableComponent.displayName = 'MenuItemSelectable';
 
+  // Return the component
   return MenuItemSelectableComponent;
 
 }

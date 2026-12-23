@@ -23,6 +23,7 @@ Menu factory.
 *********************************************************************/
 export default function Menu (ctx) {
 
+  // Bind the injected React, the utilities, the host elements and the behaviors
   const React = ctx.React;
   const Utils = ctx.Utils;
   const { View } = ctx.ReactNative;
@@ -50,10 +51,12 @@ export default function Menu (ctx) {
     // where `anatomy.menu_icon_seat` says `item` the seat draws only for an
     // item carrying an icon of its own
     const selectable = items.some(function anySelectable (item) {
+      // Return true for an item, or a group with an item, that can be selected
       return item.selected !== undefined || item.radioGroup !== undefined ||
         (item.group !== undefined && Utils.isArray(item.items) && item.items.some(anySelectable));
     });
     const icons = items.some(function (item) {
+      // Return true for an item with an icon
       return item.icon !== undefined;
     });
     const iconsShared = ctx.enum('anatomy.menu_icon_seat') === 'shared';
@@ -93,6 +96,7 @@ export default function Menu (ctx) {
     });
     const focusedForOpen = React.useRef(false);
     React.useEffect(function () {
+      // Measure the menu when it opens
       if (open) {
         focusedForOpen.current = false;
         positioned.measure();
@@ -100,12 +104,18 @@ export default function Menu (ctx) {
     }, [open, positioned.measure]);
     // The surface takes the focus the commit its items mount (upstream Menu.js:82 focuses as it opens); a hosted surface mounts a pass after open
     React.useLayoutEffect(function () {
+      // Move the focus one time for each opening
       if (open !== true || focusedForOpen.current === true) {
         return;
       }
+
+      // Find the first item that is not disabled
       const enabled = collection.state.items.find(function (entry) {
+        // Return true for an item that is not disabled
         return entry.disabled !== true;
       });
+
+      // Focus the first item when there is one
       if (enabled !== undefined) {
         focusedForOpen.current = true;
         collection.focusItem('first', null);
@@ -120,17 +130,27 @@ export default function Menu (ctx) {
 
     // Arrows rove the enabled items; Escape and Tab close through the collection
     const onKeyDown = function (event) {
+
+      // Read the direction of the key
       const direction = DIRECTIONS[event.key];
+
+      // Leave the other keys to the collection
       if (direction === undefined) {
+        // Leave Escape to the dismiss behavior
         if (event.key !== 'Escape') {
           collection.containerProps.onKeyDown(event);
         }
         return;
       }
+
+      // Stop the default action of the browser
       if (typeof event.preventDefault === 'function') {
         event.preventDefault();
       }
+
+      // Find the focused item and move from it
       const focused = collection.state.items.find(function (entry) {
+        // Return true for the item that has the focus
         return entry.ref.current === event.target;
       });
       collection.focusItem(direction, focused === undefined ? null : focused.ref);
@@ -143,14 +163,19 @@ export default function Menu (ctx) {
     // platform) and floored at the icon-menu minimum when any item
     // carries an icon
     const onChooseItem = function (chosen) {
+
+      // Tell the parent about the change
       if (typeof props.onChange === 'function') {
         props.onChange(chosen);
       }
+
+      // Ask the parent to close the menu
       if (typeof props.onClose === 'function') {
         props.onClose();
       }
     };
 
+    // Build the surface with its items
     const surface = React.createElement(View, {
       ref: menuRef,
       // Laying the surface out is what measures it: inside a host the
@@ -159,6 +184,8 @@ export default function Menu (ctx) {
       onLayout: positioned.measure,
       accessibilityLabel: props.accessibilityLabel,
       onBlur: function (event) {
+
+        // Let the dismiss behavior and the collection read the blur
         dismiss.rootProps.onBlur(event);
         collection.containerProps.onBlur(event);
       },
@@ -180,12 +207,16 @@ export default function Menu (ctx) {
       }],
       testID: props.testID
     }, items.map(function (item, index) {
+      // Draw a divider
       if (item.divider === true) {
         return React.createElement(ctx.Registry.MenuItemDivider, { key: index });
       }
+
+      // Draw a group with its label
       if (item.group !== undefined && Utils.isArray(item.items)) {
         return React.createElement(ctx.Registry.MenuItemGroup, { key: index, label: item.group },
           item.items.map(function (sub, subIndex) {
+            // Return the menu item of this entry
             return React.createElement(ctx.Registry.MenuItem, {
               icons: icons,
               iconsShared: iconsShared,
@@ -199,10 +230,15 @@ export default function Menu (ctx) {
             });
           }));
       }
+
+      // Draw a radio group with its label
       if (item.radioGroup !== undefined && Utils.isArray(item.items)) {
         return React.createElement(ctx.Registry.MenuItemRadioGroup, { key: index, label: item.radioGroup },
           item.items.map(function (sub, subIndex) {
+            // Read the entry, which can be a plain label
             const subItem = Utils.isString(sub) ? { label: sub } : sub;
+
+            // Return the radio item, marked when it is the selected one
             return React.createElement(ctx.Registry.MenuItem, {
               icons: icons,
               iconsShared: iconsShared,
@@ -216,6 +252,8 @@ export default function Menu (ctx) {
             });
           }));
       }
+
+      // Draw an item that can be selected
       if (item.selected !== undefined) {
         return React.createElement(ctx.Registry.MenuItemSelectable, {
           icons: icons,
@@ -229,6 +267,8 @@ export default function Menu (ctx) {
           registerItem: collection.registerItem
         });
       }
+
+      // Return a plain item
       return React.createElement(ctx.Registry.MenuItem, {
         first: index === 0,
         icons: icons,
@@ -249,20 +289,26 @@ export default function Menu (ctx) {
       name: 'Menu',
       onClose: props.onClose,
       render: function () {
+
+        // Return the surface for the overlay host
         return surface;
       }
     });
 
+    // Draw nothing while the menu is closed
     if (!open) {
       return null;
     }
 
+    // Return the surface in place without an overlay host
     return overlay.hosted ? null : surface;
 
   }
 
+  // Name the component for the inspector
   MenuComponent.displayName = 'Menu';
 
+  // Return the component
   return MenuComponent;
 
 }

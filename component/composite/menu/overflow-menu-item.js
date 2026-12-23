@@ -19,6 +19,7 @@ OverflowMenuItem factory.
 *********************************************************************/
 export default function OverflowMenuItem (ctx) {
 
+  // Bind the injected React, the utilities and the host elements
   const React = ctx.React;
   const Utils = ctx.Utils;
   const { Pressable, Text, View } = ctx.ReactNative;
@@ -42,9 +43,12 @@ export default function OverflowMenuItem (ctx) {
     const [focused, setFocused] = React.useState(false);
     const [pressed, setPressed] = React.useState(false);
     React.useEffect(function () {
+      // Register the option in the collection of the menu
       if (typeof props.registerItem === 'function') {
         return props.registerItem({ ref: ref, disabled: disabled });
       }
+
+      // Register nothing outside a menu
       return undefined;
     }, [props.registerItem, disabled]);
 
@@ -90,29 +94,44 @@ export default function OverflowMenuItem (ctx) {
       href: props.href,
       tabIndex: -1,
       onPress: disabled ? undefined : function () {
+        // Tell the parent about the chosen option
         if (typeof props.onPress === 'function') {
           props.onPress(props);
         }
+
+        // Ask the menu to close
         if (typeof props.onRequestClose === 'function') {
           props.onRequestClose();
         }
       },
       onPressIn: function () {
+
+        // Keep that the press started
         setPressed(true);
       },
       onPressOut: function () {
+
+        // Keep that the press ended
         setPressed(false);
       },
       onPointerEnter: function () {
+
+        // Keep that the pointer is over it
         setHovered(true);
       },
       onPointerLeave: function () {
+
+        // Keep that the pointer left it
         setHovered(false);
       },
       onFocus: function () {
+
+        // Keep that it has the focus
         setFocused(true);
       },
       onBlur: function () {
+
+        // Keep that it lost the focus
         setFocused(false);
       },
       style: buttonStyle,
@@ -128,8 +147,10 @@ export default function OverflowMenuItem (ctx) {
 
   }
 
+  // Name the component for the inspector
   OverflowMenuItemComponent.displayName = 'OverflowMenuItem';
 
+  // Return the component
   return OverflowMenuItemComponent;
 
 }
