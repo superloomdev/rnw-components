@@ -18,10 +18,13 @@ export default Object.freeze({
   // frame zero, or the rotated box measures larger than the square
   pauseAnimations: true,
   mount: function (React, upstream, props) {
+
     // The stopped and overlayed forms are not measured
     if (props.active === false || props.withOverlay !== false) {
       return null;
     }
+
+    // Return the upstream spinner with the same size and name
     return React.createElement(upstream.Loading, {
       active: true,
       description: typeof props.description === 'string' ? props.description : undefined,

@@ -6,7 +6,11 @@
 export default Object.freeze({
   kind: 'render-web',
   mount: function (React, upstream, props) {
+
+    // Tell if the caller named a size
     const sized = props.width !== undefined || props.height !== undefined;
+
+    // Return the upstream placeholder at that size
     return React.createElement(upstream.SkeletonPlaceholder, {
       style: sized ? { width: props.width, height: props.height } : undefined
     });

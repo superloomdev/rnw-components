@@ -15,6 +15,7 @@ Text factory.
 *********************************************************************/
 export default function Text (ctx) {
 
+  // Bind the injected React, the utilities and the host elements
   const React = ctx.React;
   const Utils = ctx.Utils;
   const NativeText = ctx.ReactNative.Text;
@@ -56,8 +57,10 @@ export default function Text (ctx) {
 
   }
 
+  // Name the component for the inspector
   TextComponent.displayName = 'Text';
 
+  // Return the component
   return TextComponent;
 
 }

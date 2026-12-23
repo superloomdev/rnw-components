@@ -79,6 +79,7 @@ Loading factory.
 *********************************************************************/
 export default function Loading (ctx) {
 
+  // Bind the injected React, the utilities, the host elements, the drawing elements and the behaviors
   const React = ctx.React;
   const Utils = ctx.Utils;
   const { View } = ctx.ReactNative;
@@ -102,6 +103,7 @@ export default function Loading (ctx) {
     const description = Utils.isString(props.description) && !Utils.isEmptyString(props.description) ? props.description : 'loading';
     const reduced = useReducedMotion().state.reducedMotion;
 
+    // Read the geometry and the motion of the drawing
     const size = ctx.metric('Loading', small ? 'sizeSmall' : 'size');
     const viewBox = ctx.metric('Loading', 'viewBox');
     const strokeWidth = ctx.metric('Loading', small ? 'strokeWidthSmall' : 'strokeWidth') * viewBox / size;
@@ -117,14 +119,19 @@ export default function Loading (ctx) {
     // nothing, as the upstream stop rule's end state draws nothing
     const [gone, setGone] = React.useState(false);
     React.useEffect(function () {
+      // Wait only for a spinner that went inactive
       if (active === false) {
         const timer = setTimeout(function () {
+          // Drop the node when the arc is shut
           setGone(true);
         }, stopDuration);
         return function () {
+          // Stop the timer when the spinner starts again
           clearTimeout(timer);
         };
       }
+
+      // Return no cleanup while the spinner is active
       return undefined;
     }, [active]);
 
@@ -141,7 +148,10 @@ export default function Loading (ctx) {
     // shapes compile them; a still arc (native, reduced motion) takes the
     // attribute offset, shut while inactive
     const strokeStyle = {};
+
+    // Close the arc while the spinner stops
     if (!active && animated) {
+      // Run the stroke from its resting offset to the shut one
       strokeStyle.animationDuration = stopDuration + 'ms';
       strokeStyle.animationFillMode = 'forwards';
       strokeStyle.animationKeyframes = [{ [0 + PCT]: { strokeDashoffset: offset }, [100 + PCT]: { strokeDashoffset: circumference } }];
@@ -159,6 +169,8 @@ export default function Loading (ctx) {
     const arcCycle = ctx.metric('Loading', 'arcCycle');
     const arcEasing = 'cubic-bezier(' + ctx.metric('Loading', 'arcEasing').join(', ') + ')';
     const arcBox = { bottom: ctx.metric('Loading', 'arcInset'), left: ctx.metric('Loading', 'arcInset'), position: 'absolute', right: ctx.metric('Loading', 'arcInset'), top: ctx.metric('Loading', 'arcInset') };
+
+    // Paint the end of the spinner while it is inactive
     if (!active) {
       // The arc's stop: the drawing fades out over the exit pair (the
       // second system's determinate transition has no closing arc to
@@ -175,6 +187,7 @@ export default function Loading (ctx) {
         arcBox.opacity = 0;
       }
     } else if (animated) {
+      // Turn the whole drawing while it runs
       Object.assign(arcBox, {
         animationDuration: rotation,
         animationIterationCount: 'infinite',
@@ -182,7 +195,11 @@ export default function Loading (ctx) {
         animationTimingFunction: 'linear'
       });
     }
+
+    // Lay the inner box over the whole drawing
     const spinnerBox = { bottom: 0, left: 0, position: 'absolute', right: 0, top: 0 };
+
+    // Step the inner box around while the arc draws
     if (drawing) {
       Object.assign(spinnerBox, {
         animationDuration: ctx.metric('Loading', 'arcCycles') * arcCycle + 'ms',
@@ -192,7 +209,11 @@ export default function Loading (ctx) {
         animationTimingFunction: arcEasing
       });
     }
+
+    // Build one masked half of the arc
     const arcHalf = function (side) {
+
+      // Place the mask, the turned seat and the circle of this side
       const mask = side === 'left'
         ? { bottom: 0, left: 0, overflow: 'hidden', position: 'absolute', right: 50 + PCT, top: 0 }
         : { bottom: 0, left: 50 + PCT, overflow: 'hidden', position: 'absolute', right: 0, top: 0 };
@@ -213,16 +234,23 @@ export default function Loading (ctx) {
         right: 0,
         top: 0
       };
+
+      // Let the circle breathe while the arc draws
       if (drawing) {
+        // Hold the right half back by half a cycle
         if (side === 'right') {
           circle.animationDelay = '-' + arcCycle / 2 + 'ms';
         }
+
+        // Run the circle on the cycle of the arc
         circle.animationDuration = arcCycle + 'ms';
         circle.animationFillMode = 'both';
         circle.animationIterationCount = 'infinite';
         circle.animationKeyframes = EXPAND_ARC;
         circle.animationTimingFunction = arcEasing;
       }
+
+      // Return the circle in its seat behind the mask
       return React.createElement(View, { style: mask },
         React.createElement(View, { style: seat },
           React.createElement(View, { style: circle })));
@@ -299,14 +327,19 @@ export default function Loading (ctx) {
       isOpen: active && withOverlay,
       name: 'Loading',
       render: function () {
+
+        // Return the layer for the overlay host
         return scrim;
       },
       trap: true
     });
 
+    // Draw nothing when the close has ended
     if (gone === true && !active) {
       return null;
     }
+
+    // Return the bare spinner without an overlay
     if (withOverlay !== true) {
       return spinner;
     }
@@ -314,12 +347,16 @@ export default function Loading (ctx) {
     if (!active) {
       return null;
     }
+
+    // Return the layer in place when no host draws it
     return overlay.hosted ? null : scrim;
 
   }
 
+  // Name the component for the inspector
   LoadingComponent.displayName = 'Loading';
 
+  // Return the component
   return LoadingComponent;
 
 }

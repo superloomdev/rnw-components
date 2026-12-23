@@ -41,15 +41,25 @@ from [stop, opacity, scale, origin] entries.
 *********************************************************************/
 function shimmerFrames (stops) {
 
+  // Collect one frame for each stop
   const out = {};
+
+  // Turn each stop into its frame
   for (const stop of stops) {
+    // Start the frame with the scale of the stop
     const frame = { transform: 'scaleX(' + stop[2] + ')' };
+
+    // Add the opacity only where the stop sets it
     if (stop[1] !== undefined) {
       frame.opacity = stop[1];
     }
+
+    // Name the side the sweep grows from
     frame[ORIGIN] = stop[3];
     out[stop[0] + PCT] = frame;
   }
+
+  // Return the frames of the sweep
   return out;
 
 }
@@ -66,6 +76,7 @@ SkeletonPlaceholder factory.
 *********************************************************************/
 export default function SkeletonPlaceholder (ctx) {
 
+  // Bind the injected React, the utilities, the host elements and the behaviors
   const React = ctx.React;
   const Utils = ctx.Utils;
   const { View } = ctx.ReactNative;
@@ -90,6 +101,7 @@ export default function SkeletonPlaceholder (ctx) {
     const width = props.width === undefined ? size : props.width;
     const height = props.height === undefined ? size : props.height;
 
+    // Return the box with the shimmer over it
     return React.createElement(View, {
       'aria-hidden': true,
       testID: props.testID,
@@ -120,8 +132,10 @@ export default function SkeletonPlaceholder (ctx) {
 
   }
 
+  // Name the component for the inspector
   SkeletonPlaceholderComponent.displayName = 'SkeletonPlaceholder';
 
+  // Return the component
   return SkeletonPlaceholderComponent;
 
 }

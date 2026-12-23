@@ -16,10 +16,12 @@ Map a type leaf to the upstream's type name.
 *********************************************************************/
 function toUpstreamType (leaf) {
 
+  // Leave the upstream default for a missing leaf
   if (typeof leaf !== 'string') {
     return undefined;
   }
 
+  // Return the name with dashes and a separate number
   return leaf.replace(/_/g, '-').replace(/([a-z])([0-9])/g, '$1-$2');
 
 }
@@ -28,9 +30,14 @@ function toUpstreamType (leaf) {
 export default Object.freeze({
   kind: 'parse-rn',
   mount: function (React, upstream, props) {
+
+    // Map the color leaf to the upstream color
     const color = typeof props.color === 'string' ? upstream.getColor(props.color.replace(/_([a-z0-9])/g, function (match, next) {
+      // Return the letter after the underscore as a capital
       return next.toUpperCase();
     })) : undefined;
+
+    // Return the upstream text with the same type and break mode
     return React.createElement(upstream.Text, {
       text: typeof props.text === 'string' ? props.text : props.children,
       type: toUpstreamType(props.type),

@@ -19,6 +19,7 @@ Divider factory.
 *********************************************************************/
 export default function Divider (ctx) {
 
+  // Bind the injected React and the host elements
   const React = ctx.React;
   const { View } = ctx.ReactNative;
 
@@ -40,6 +41,7 @@ export default function Divider (ctx) {
     const start = props.inset === true || props.insetStart === true;
     const end = props.inset === true || props.insetEnd === true;
 
+    // Return the row that holds the line between its two indents
     return React.createElement(View, {
       role: 'separator',
       testID: props.testID,
@@ -61,8 +63,10 @@ export default function Divider (ctx) {
 
   }
 
+  // Name the component for the inspector
   DividerComponent.displayName = 'Divider';
 
+  // Return the component
   return DividerComponent;
 
 }

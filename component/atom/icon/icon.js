@@ -16,6 +16,7 @@ Icon factory.
 *********************************************************************/
 export default function Icon (ctx) {
 
+  // Bind the injected React, the utilities and the drawing elements
   const React = ctx.React;
   const Utils = ctx.Utils;
   const Svg = ctx.Svg.Svg;
@@ -47,6 +48,7 @@ export default function Icon (ctx) {
 
     // Render the paths in order
     const paths = glyph.paths.map(function (path, index) {
+      // Draw one path of the glyph
       return React.createElement(Path, {
         key: index,
         d: path.d,
@@ -69,8 +71,10 @@ export default function Icon (ctx) {
 
   }
 
+  // Name the component for the inspector
   IconComponent.displayName = 'Icon';
 
+  // Return the component
   return IconComponent;
 
 }

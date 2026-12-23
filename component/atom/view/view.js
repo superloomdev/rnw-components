@@ -16,6 +16,7 @@ View factory.
 *********************************************************************/
 export default function View (ctx) {
 
+  // Bind the injected React, the utilities and the host elements
   const React = ctx.React;
   const Utils = ctx.Utils;
   const NativeView = ctx.ReactNative.View;
@@ -37,16 +38,24 @@ export default function View (ctx) {
     if (Utils.isString(props.background)) {
       style.backgroundColor = ctx.color(props.background);
     }
+
+    // Draw a border only when its width is named
     if (Utils.isString(props.borderWidth)) {
       style.borderWidth = ctx.token('border.' + props.borderWidth);
       style.borderColor = ctx.color(Utils.isString(props.borderColor) ? props.borderColor : 'border_subtle_01');
     }
+
+    // Round the corners by the named shape
     if (Utils.isString(props.radius)) {
       style.borderRadius = ctx.token('shape.' + props.radius);
     }
+
+    // Pad the box by the named space
     if (Utils.isString(props.padding)) {
       style.padding = ctx.token('spacing.' + props.padding);
     }
+
+    // Space the children by the named gap
     if (Utils.isString(props.gap)) {
       style.gap = ctx.token('spacing.' + props.gap);
     }
@@ -59,8 +68,10 @@ export default function View (ctx) {
 
   }
 
+  // Name the component for the inspector
   ViewComponent.displayName = 'View';
 
+  // Return the component
   return ViewComponent;
 
 }
