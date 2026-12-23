@@ -22,6 +22,7 @@ Modal factory.
 *********************************************************************/
 export default function Modal (ctx) {
 
+  // Bind the injected React, the utilities, the host elements and the behaviors
   const React = ctx.React;
   const Utils = ctx.Utils;
   const { Pressable, View } = ctx.ReactNative;
@@ -56,6 +57,8 @@ export default function Modal (ctx) {
 
     // The close button asks for a close
     const requestClose = function () {
+
+      // Ask the parent to close the dialog
       if (typeof props.onClose === 'function') {
         props.onClose();
       }
@@ -149,6 +152,8 @@ export default function Modal (ctx) {
     const scrim = React.createElement(Pressable, {
       testID: 'modal-scrim',
       onPress: function (event) {
+
+        // Close the dialog with a press on the scrim
         if (event.target === event.currentTarget && props.preventCloseOnClickOutside !== true) {
           trap.onOutsidePress();
         }
@@ -167,21 +172,27 @@ export default function Modal (ctx) {
       name: 'Modal',
       onClose: requestClose,
       render: function () {
+
+        // Return the dialog for the overlay host
         return scrim;
       },
       trap: true
     });
 
+    // Draw nothing while the dialog is closed
     if (!open) {
       return null;
     }
 
+    // Draw nothing here while the overlay host draws it
     return overlay.hosted ? null : scrim;
 
   }
 
+  // Name the component for the inspector
   ModalComponent.displayName = 'Modal';
 
+  // Return the component
   return ModalComponent;
 
 }

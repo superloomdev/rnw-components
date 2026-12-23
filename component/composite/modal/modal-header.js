@@ -18,6 +18,7 @@ ModalHeader factory.
 *********************************************************************/
 export default function ModalHeader (ctx) {
 
+  // Bind the injected React, the utilities and the host elements
   const React = ctx.React;
   const Utils = ctx.Utils;
   const { ScrollView, Text, View } = ctx.ReactNative;
@@ -98,8 +99,10 @@ export default function ModalHeader (ctx) {
 
   }
 
+  // Name the component for the inspector
   ModalHeaderComponent.displayName = 'ModalHeader';
 
+  // Return the component
   return ModalHeaderComponent;
 
 }

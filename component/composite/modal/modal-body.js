@@ -23,6 +23,7 @@ ModalBody factory.
 *********************************************************************/
 export default function ModalBody (ctx) {
 
+  // Bind the injected React, the utilities, the host elements and the drawing elements
   const React = ctx.React;
   const Utils = ctx.Utils;
   const { ScrollView, Text, View } = ctx.ReactNative;
@@ -63,7 +64,11 @@ export default function ModalBody (ctx) {
     // end gutter; anything else renders as given
     const content = React.createElement(View, {
       onLayout: function (event) {
+
+        // Read the measured height of the content
         const height = event.nativeEvent && event.nativeEvent.layout ? event.nativeEvent.layout.height : 0;
+
+        // Keep the height only when it changed
         if (height !== size.content) {
           setLayout({ height: size.height, content: height });
         }
@@ -97,11 +102,16 @@ export default function ModalBody (ctx) {
     };
     const named = { 'aria-label': Utils.isString(props.accessibilityLabel) ? props.accessibilityLabel : undefined, 'aria-labelledby': Utils.isString(props.accessibilityLabel) ? undefined : props.headingId, role: 'region', tabIndex: 0 };
 
+    // Draw a scrolling body with its fade
     if (scrolling) {
       return React.createElement(View, {
         nativeID: props.bodyId,
         onLayout: function (event) {
+
+          // Read the measured height of the body
           const height = event.nativeEvent && event.nativeEvent.layout ? event.nativeEvent.layout.height : 0;
+
+          // Keep the height only when it changed
           if (height !== size.height) {
             setLayout({ height: height, content: size.content });
           }
@@ -143,11 +153,16 @@ export default function ModalBody (ctx) {
         React.createElement(Svg.Rect, { fill: 'url(#' + props.fadeId + ')', height: 1, width: 1, x: 0, y: 0 }))) : null);
     }
 
+    // Return a plain body
     return React.createElement(View, {
       dataSet: { part: 'modalBody' },
       nativeID: props.bodyId,
       onLayout: function (event) {
+
+        // Read the measured height of the body
         const height = event.nativeEvent && event.nativeEvent.layout ? event.nativeEvent.layout.height : 0;
+
+        // Keep the height only when it changed
         if (height !== size.height) {
           setLayout({ height: height, content: size.content });
         }
@@ -157,8 +172,10 @@ export default function ModalBody (ctx) {
 
   }
 
+  // Name the component for the inspector
   ModalBodyComponent.displayName = 'ModalBody';
 
+  // Return the component
   return ModalBodyComponent;
 
 }

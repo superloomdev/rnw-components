@@ -30,6 +30,7 @@ ComposedModal factory.
 *********************************************************************/
 export default function ComposedModal (ctx) {
 
+  // Bind the injected React, the utilities, the host elements and the behaviors
   const React = ctx.React;
   const Utils = ctx.Utils;
   const { Pressable, View } = ctx.ReactNative;
@@ -72,6 +73,8 @@ export default function ComposedModal (ctx) {
 
     // A close request: `onClose` returning false vetoes it
     const requestClose = function () {
+
+      // Leave when the parent refuses the close
       if (typeof props.onClose === 'function' && props.onClose() === false) {
         return;
       }
@@ -126,6 +129,7 @@ export default function ComposedModal (ctx) {
     const entered = React.useState(false);
     const reduced = useReducedMotion().state.reducedMotion;
     React.useEffect(function () {
+      // Start the entrance one time after the dialog opened
       if (open && !entered[0]) {
         entered[1](true);
       }
@@ -215,6 +219,8 @@ export default function ComposedModal (ctx) {
     const scrim = React.createElement(Pressable, {
       testID: 'composed-modal-scrim',
       onPress: function (event) {
+
+        // Close a passive dialog with a press on the scrim
         if (event.target === event.currentTarget && passive && props.preventCloseOnClickOutside !== true) {
           trap.onOutsidePress();
         }
@@ -233,21 +239,27 @@ export default function ComposedModal (ctx) {
       name: 'ComposedModal',
       onClose: requestClose,
       render: function () {
+
+        // Return the dialog for the overlay host
         return scrim;
       },
       trap: true
     });
 
+    // Draw nothing while the dialog is closed
     if (!open) {
       return null;
     }
 
+    // Draw nothing here while the overlay host draws it
     return overlay.hosted ? null : scrim;
 
   }
 
+  // Name the component for the inspector
   ComposedModalComponent.displayName = 'ComposedModal';
 
+  // Return the component
   return ComposedModalComponent;
 
 }

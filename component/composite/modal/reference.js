@@ -15,6 +15,8 @@ export default Object.freeze({
   kind: 'render-web',
   interactions: Object.freeze([]),
   mount: function (React, upstream, props) {
+
+    // Read the actions, with the last one as the primary button
     const actions = Array.isArray(props.actions) ? props.actions : [];
     const last = actions.length - 1;
     // A transformed wrapper makes `.cds--modal`'s fixed layer the cell's own
@@ -31,6 +33,8 @@ export default Object.freeze({
         modalHeading: props.title,
         modalLabel: props.label,
         onRequestClose: function () {
+
+          // Keep the state as it is
           return undefined;
         },
         open: props.open,

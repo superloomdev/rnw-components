@@ -10,6 +10,7 @@ export default Object.freeze({
   // narrow set draws a 320 body in a 375 window
   narrow: Object.freeze({ window: 375, width: 320 }),
   mount: function (React, upstream, props) {
+
     // The header reads its nearest scrolling ancestor's offset as its own
     // scroll (`PageHeader.js:179` `useNearestScroll`,
     // `scrollableAncestor.js`): a cell far down the reference page read the
@@ -19,16 +20,19 @@ export default Object.freeze({
     // A sample names a row's list only when the state draws it
     return React.createElement('div', { style: { overflow: 'hidden' } }, React.createElement(upstream.PageHeader, {
       breadcrumbs: props.breadcrumbs ? props.breadcrumbs.map(function (c, i) {
+        // Return the upstream link of this entry
         return { href: c.href, key: 'b' + i, label: c.label, title: c.label };
       }) : undefined,
       children: typeof props.children === 'string' ? React.createElement('div', { style: upstream.fixtureTextStyle('bodyCompact01') }, props.children) : undefined,
       collapseHeader: props.collapseHeader === true ? true : undefined,
       pageActions: props.pageActions ? props.pageActions.map(function (a, i) {
+        // Return the upstream action of this entry
         return { key: 'a' + i, kind: a.kind || 'primary', label: a.label, onClick: function () {} };
       }) : undefined,
       pageActionsOverflowLabel: props.pageActionsOverflowLabel,
       subtitle: props.subtitle,
       tags: props.tags ? props.tags.map(function (t) {
+        // Return the upstream tag of this entry
         return { label: t.label, type: t.type };
       }) : undefined,
       title: typeof props.titleIcon === 'string' ? { icon: upstream.icon(props.titleIcon), text: props.title } : props.title

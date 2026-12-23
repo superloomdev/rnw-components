@@ -23,6 +23,8 @@
 import SPEC from './spec.page-header.js';
 
 export default function PageHeader (ctx) {
+
+  // Bind the injected React, the utilities and the host elements
   const React = ctx.React;
   const Utils = ctx.Utils;
   const { Text, View } = ctx.ReactNative;
@@ -40,30 +42,43 @@ export default function PageHeader (ctx) {
     // The order items claim room: the last, the first, then n-1, n-2 ...
     const count = widths.length;
     const order = function (i) {
+
+      // Return the index of the item that claims room in this turn
       return i === 0 ? count - 1 : i === 1 ? 1 : count - i;
     };
     let fit = 0;
     let room = space;
+
+    // Count the items that fit into the room
     for (let i = 0; i < count - 1; i++) {
+      // Stop at the first item that does not fit
       if (room < widths[order(i)]) {
         break;
       }
+
+      // Take the room of the item
       room -= widths[order(i)];
       fit += 1;
     }
 
     // Short of all: give back items until the overflow item fits
     if (fit < count - 1) {
+      // Give back one item at a time
       while (fit > 0 && room < widths[0]) {
         fit -= 1;
         room += widths[order(fit)];
       }
     }
+
+    // Return the count, with at least one item
     return fit <= 1 ? 1 : fit;
 
   }
 
+  // Draw the page header from its data
   function PageHeaderComponent (props) {
+
+    // Read the spacing, the scroll state and the lists
     const pad = ctx.metric('PageHeader', 'paddingInline');
     const rowGap = ctx.metric('PageHeader', 'rowGap');
     const collapsed = props.collapseHeader === true || (Utils.isNumber(props.scrollY) && props.scrollY > 0);
@@ -78,11 +93,17 @@ export default function PageHeader (ctx) {
     const sizes = React.useRef({});
     const [, setMeasureTick] = React.useState(0);
     const record = function (key) {
+
+      // Return the layout handler of one part
       return function (e) {
+        // Read the measured width of the part
         const width = e.nativeEvent.layout.width;
+
+        // Draw again only when the width changed
         if (sizes.current[key] !== width) {
           sizes.current[key] = width;
           setMeasureTick(function (n) {
+            // Return the next value of the counter
             return n + 1;
           });
         }
@@ -105,29 +126,39 @@ export default function PageHeader (ctx) {
     // first item's margins to every one
     const gap = ctx.metric('PageHeader', 'breadcrumbGap');
     const entries = crumbs.map(function (c, i) {
+      // Return the entry of this link with its key
       return { href: c.href, key: 'crumb:' + i + ':' + c.label, label: c.label, onPress: c.onPress };
     }).concat([{ hidden: true, isCurrentPage: true, key: 'title:' + props.title, label: props.title }]);
     const widths = [sizes.current.overflow].concat(entries.map(function (e) {
+      // Return the measured width of the entry
       return sizes.current[e.key];
     }));
     const measured = trailRoom >= 0 && widths.every(Utils.isNumber);
     let shown = entries.map(function (e) {
+      // Return the entry with its layout handler
       return Object.assign({ onLayout: record(e.key) }, e);
     });
+
+    // Measure the overflow item first, then gather what does not fit
     if (!measured) {
       // The overflow item is measured once, hidden after the title
       shown.push({ hidden: true, key: 'overflow-seat', onLayout: record('overflow'), overflow: [] });
     } else {
+      // Count the entries that fit with their gaps
       const count = fitCount(widths.map(function (w) {
+        // Return the width with its gap
         return w + gap;
       }), trailRoom);
       const position = count > 1 ? 1 : 0;
       const gathered = shown.splice(position, entries.length - count);
+
+      // Put the entries that do not fit into the overflow item
       if (!Utils.isEmptyArray(gathered)) {
         shown.splice(position, 0, {
           key: 'overflow',
           onLayout: record('overflow'),
           overflow: gathered.map(function (e) {
+            // Return the menu entry of this link
             return { href: e.href, label: e.label, onPress: e.onPress };
           })
         });
@@ -139,6 +170,8 @@ export default function PageHeader (ctx) {
     // (`:49-55`), its box placed in the list's line box (probe
     // `PageHeader@375`: list 18.875 high, the back link 1.906 down)
     const last = crumbs[crumbs.length - 1];
+
+    // Show only the link back in a narrow window
     if (narrow && hasCrumbs && Utils.isString(last.href) && Utils.isString(last.label)) {
       shown = [{
         boxHeight: ctx.metric('PageHeader', 'backHeight'),
@@ -150,9 +183,13 @@ export default function PageHeader (ctx) {
         onPress: last.onPress
       }];
     }
+
+    // Build the trail when there are links
     const trail = hasCrumbs ? React.createElement(View, {
       dataSet: { part: 'trail' },
       onLayout: function (e) {
+
+        // Keep the measured room of the trail
         setTrailRoom(e.nativeEvent.layout.width);
       }
     }, React.createElement(ctx.Registry.Breadcrumb, {
@@ -182,15 +219,18 @@ export default function PageHeader (ctx) {
     const gutter = ctx.metric('PageHeader', 'gutter');
     const actionRoom = rowWidth < 0 ? -1 : narrow ? rowWidth : (1 - ratio) * (rowWidth + gutter) - gutter;
     const actionWidths = actions.map(function (a, i) {
+      // Return the measured width of the action
       return sizes.current['action:' + i + ':' + a.label];
     });
     const asMenu = actionRoom >= 0 && actionWidths.every(Utils.isNumber) && actionWidths.reduce(function (sum, w) {
+      // Return the sum with this width
       return sum + w;
     }, 0) > actionRoom;
     // The menu lists the actions in reverse; `danger` stays danger, every
     // other kind is the default item (`ButtonSetWithOverflow.js` `AButtonMenu`)
     const actionSet = asMenu ? React.createElement(ctx.Registry.MenuButton, {
       items: actions.slice().reverse().map(function (a) {
+        // Return the menu entry of this action
         return { danger: a.kind === 'danger', label: a.label, onPress: a.onPress };
       }),
       kind: 'primary',
@@ -199,12 +239,15 @@ export default function PageHeader (ctx) {
       // (`_page-header.scss:710-713`; probe at 375: 162.73)
       minWidth: 0,
       onChange: function (entry) {
+
+        // Call the handler of the chosen action
         if (Utils.isFunction(entry.onPress)) {
           entry.onPress();
         }
       },
       size: 'md'
     }) : actions.map(function (a, i) {
+      // Return the button of this action, measured for its width
       return React.createElement(View, { dataSet: { part: 'action' }, key: i, onLayout: record('action:' + i + ':' + a.label) },
         React.createElement(ctx.Registry.Button, { children: a.label, kind: a.kind || 'primary', onPress: a.onPress, size: 'md' }));
     });
@@ -218,6 +261,8 @@ export default function PageHeader (ctx) {
     const titleRow = React.createElement(View, {
       dataSet: { part: 'titleRow' },
       onLayout: function (e) {
+
+        // Keep the measured width of the title row
         setRowWidth(e.nativeEvent.layout.width);
       },
       style: { alignItems: 'center', flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', marginTop: hasCrumbs ? (narrow ? narrowGap : 0) : ctx.metric('PageHeader', 'titleOffsetNoBreadcrumb') }
@@ -249,11 +294,14 @@ export default function PageHeader (ctx) {
     const tagRow = !collapsed && !Utils.isEmptyArray(tags) ? React.createElement(View, { dataSet: { part: 'tags' }, style: { height: ctx.metric('PageHeader', 'tagsHeight'), marginStart: -ctx.metric('PageHeader', 'tagsPaddingBlock'), width: tagRoom } },
       React.createElement(ctx.Registry.TagSet, {
         tags: tags.map(function (t) {
+          // Return the tag of this entry
           return { label: t.label, type: t.type };
         })
       })) : null;
     const lastIsTitle = subtitle === null && available === null;
     const buffer = React.createElement(View, { style: { height: lastIsTitle && tagRow === null ? ctx.metric('PageHeader', 'bufferTitle') : rowGap } });
+
+    // Return the header with its rows and its divider
     return React.createElement(View, {
       dataSet: { part: 'root' },
       style: {
@@ -271,7 +319,10 @@ export default function PageHeader (ctx) {
     breadcrumb, titleRow, subtitle, available, buffer, tagRow);
   }
 
+  // Name the component for the inspector
   PageHeaderComponent.displayName = 'PageHeader';
+
+  // Return the component
   return PageHeaderComponent;
 }
 PageHeader.spec = SPEC;

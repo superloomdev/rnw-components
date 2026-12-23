@@ -5,6 +5,7 @@
 // becomes the scrim's containing block, as the anchor's frame.
 
 const LONG = Array.from({ length: 12 }, function (unused, index) {
+  // Return one numbered line of the long text
   return 'Line ' + (index + 1) + ' of the long body text, long enough to overflow the dialog and scroll.';
 }).join(' ');
 

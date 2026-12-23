@@ -15,6 +15,8 @@ export default Object.freeze({
   kind: 'render-web',
   interactions: Object.freeze(['hover', 'focus']),
   mount: function (React, upstream, props) {
+
+    // Build the upstream footer when the state has one
     const footer = props.footer === undefined ? null : React.createElement(upstream.ModalFooter, {
       danger: props.danger === true,
       primaryButtonText: props.footer.primaryButtonText,
@@ -34,6 +36,8 @@ export default Object.freeze({
       React.createElement(upstream.ComposedModal, {
         danger: props.danger === true,
         onClose: function () {
+
+          // Keep the dialog open
           return false;
         },
         open: true,

@@ -5,6 +5,7 @@
 export const FRAME = Object.freeze({ width: 1280 });
 const CRUMBS = [{ label: 'Breadcrumb 1', href: '#' }, { label: 'Breadcrumb 2', href: '#' }];
 const TRAIL = [1, 2, 3, 4, 5].map(function (n) {
+  // Return the numbered link
   return Object.freeze({ label: 'Breadcrumb ' + n, href: '#' });
 });
 const ACTIONS = [{ kind: 'secondary', label: 'Secondary button' }, { kind: 'primary', label: 'Primary button' }];
