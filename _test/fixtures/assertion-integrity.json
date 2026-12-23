@@ -3417,7 +3417,7 @@
     },
     {
       "file": "component/molecule/tooltip/toggletip.js",
-      "find": "        setOpen(open !== true);\n        if (open !== true) {\n          focusButton();\n        }",
+      "find": "        setOpen(open !== true);\n\n        // Focus the button when the press opened the bubble\n        if (open !== true) {\n          focusButton();\n        }",
       "replace": "        setOpen(open !== true);",
       "testName": "a pointer open focuses the trigger and draws its ring under any",
       "runner": "node",
