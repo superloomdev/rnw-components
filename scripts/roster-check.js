@@ -1,3 +1,7 @@
+// Info: Check of `data/roster.json`. Each row and each excluded entry is
+// complete, names a source of the candidate list at its pinned version, and
+// no source is in both lists or in none.
+
 /* eslint-disable superloom/utils-primitives -- a script of the repository has no Lib.Utils in scope */
 
 import fs from 'node:fs';

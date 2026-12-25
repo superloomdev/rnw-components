@@ -1,3 +1,6 @@
+// Info: Scan of the pinned upstream packages for the icons they import. It
+// writes `data/icon-imports.candidate.json`, which `icons-check.js` reads.
+
 /* eslint-disable superloom/utils-primitives -- a script of the repository has no Lib.Utils in scope */
 
 import fs from 'node:fs';

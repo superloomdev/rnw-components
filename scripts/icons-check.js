@@ -1,3 +1,7 @@
+// Info: Check of `data/icons.json`. Each semantic name is well formed and maps
+// to a glyph of the installed icon set, each glyph has a drawing for every
+// size, and each glyph that the scan found has a name.
+
 /* eslint-disable superloom/utils-primitives -- a script of the repository has no Lib.Utils in scope */
 
 import fs from 'node:fs';
