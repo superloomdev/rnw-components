@@ -5704,6 +5704,36 @@
       "test": "action-sheet.test.js",
       "testName": "the host adapter takes the shown options, the cancel and danger indexes, and nothing is drawn",
       "why": "the system sheet marks the first danger option destructive (ActionSheet/index.tsx:153-158)"
+    },
+    {
+      "id": "header-menu-item-stacked-label",
+      "file": "component/composite/header/header-menu-item.js",
+      "find": "      label = 'side_nav_link_label';",
+      "replace": "      label = 'header_menu_item_label_hover';",
+      "runner": "node",
+      "test": "header-menu-item.test.js",
+      "testName": "a side navigation line keeps the row floor, the side navigation link text and its hover fill",
+      "why": "a header link in the side navigation takes the side navigation's link color, which does not change by state"
+    },
+    {
+      "id": "combo-button-press-focus",
+      "file": "component/composite/button/combo-button.js",
+      "find": "        if (event && !open && event.button === 0) {",
+      "replace": "        if (event && open && event.button === 0) {",
+      "runner": "node",
+      "test": "combo-button.test.js",
+      "testName": "a primary press focuses the closed trigger and leaves the focus in an open menu",
+      "why": "a press on the closed trigger that takes no focus must fail"
+    },
+    {
+      "id": "menu-button-press-focus",
+      "file": "component/composite/menu/menu-button.js",
+      "find": "        if (event !== undefined && event !== null && !open && event.button === 0) {",
+      "replace": "        if (event !== undefined && event !== null && open && event.button === 0) {",
+      "runner": "node",
+      "test": "menu-button.test.js",
+      "testName": "a primary press on the trigger of a closed menu focuses the trigger",
+      "why": "a press on the closed trigger that takes no focus must fail"
     }
   ]
 }

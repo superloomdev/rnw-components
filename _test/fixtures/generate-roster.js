@@ -14,9 +14,9 @@ const repoRoot = path.resolve(testDir, '..');
 const outFile = path.join(repoRoot, 'data', 'roster.candidate.json');
 
 const PINS = {
-  '@carbon/react': '1.120.0',
+  '@carbon/react': '1.123.0',
   '@carbon/react-native': '9.0.7',
-  '@carbon/ibm-products': '2.103.0',
+  '@carbon/ibm-products': '2.105.0',
 };
 
 const PRODUCT_FAMILIES = [
@@ -172,7 +172,13 @@ for (const name of rnUnique) {
   rows.set(name, makeRow(name, { package: '@carbon/react-native', version: PINS['@carbon/react-native'], export: name }));
 }
 for (const [family, exportName] of PRODUCT_FAMILIES) {
-  if (rows.has(family)) fail(`product family name collision: '${family}' already present`);
+  // The core package can export a component of the same name: its row takes
+  // the prefix `Core`, and the family keeps its own name
+  if (rows.has(family)) {
+    const core = `Core${family}`;
+    if (rows.has(core)) fail(`product family name collision: '${core}' already present`);
+    rows.set(core, { ...rows.get(family), name: core });
+  }
   rows.set(family, makeRow(family, { package: '@carbon/ibm-products', version: PINS['@carbon/ibm-products'], export: exportName }));
 }
 for (const [name, source] of ADDITION_ROWS) {
