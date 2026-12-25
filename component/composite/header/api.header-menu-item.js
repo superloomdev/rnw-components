@@ -26,7 +26,7 @@ export default Object.freeze({
     'color.header_menu_item_indicator', 'color.header_menu_container',
     'color.header_submenu_item_container_hover', 'color.header_submenu_item_container_active',
     'color.header_submenu_item_container_selected', 'color.header_submenu_item_container_selected_hover', 'color.focus',
-    'type.side_nav_menu_title', 'color.side_nav_link_container_hover'
+    'type.side_nav_link', 'color.side_nav_link_label', 'color.side_nav_link_container_hover'
   ]),
   colors: Object.freeze([])
 });

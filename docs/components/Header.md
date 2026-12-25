@@ -64,7 +64,9 @@ each is named.
   draws nothing and the navigation draws alone (fidelity primary and
   narrow sets). Inside the side navigation its links are at least
   `control.header_side_nav_item_min_height` tall (32, `:339-358`; the
-  form classes give the target floor, plan E14).
+  form classes give the target floor, plan E14), with the text of a side
+  navigation link: `type.side_nav_link` in `color.side_nav_link_label`, which
+  does not change under the pointer (`:364-376`).
 - The action's below-md minimum width (`_header.scss:58-60`,
   `$spacing-09`) is the action's own 48: no outcome moves.
 

@@ -11,9 +11,11 @@
 // `control.header_menu_item_height` tall on the menu's fills and its
 // current row draws the bar at its start; in HeaderSideNavItems
 // (`stacked`) the line is at least `control.header_side_nav_item_min_height`
-// tall in `type.side_nav_menu_title` with no border: no fill at rest, the
-// side navigation's hover fill under the pointer or pressed, the focus ring
-// as an outline inside its box (`_side-nav.scss:157-173,339-358,377-380`).
+// tall with no border, its label in the side navigation's link text:
+// `type.side_nav_link` in `color.side_nav_link_label`, the same under the
+// pointer and pressed (`_side-nav.scss:364-376`). It has no fill at rest, the
+// side navigation's hover fill under the pointer or pressed, and the focus
+// ring as an outline inside its box (`:157-173,339-358,377-380`).
 // It must be composed inside Header, in HeaderNavigation, HeaderMenu or
 // HeaderSideNavItems.
 
@@ -83,6 +85,21 @@ export default function HeaderMenuItem (ctx) {
         : { bottom: -focusWidth, end: -focusWidth, height: indicatorWidth })
     }) : null;
 
+    // The label: the side navigation's one link color in its list, the
+    // bar's color by state outside it
+    let label = 'header_menu_item_label';
+
+    // Color the label by its place and its state
+    if (stacked) {
+      label = 'side_nav_link_label';
+    } else if (state.pressed) {
+      // A pressed link has the active color
+      label = 'header_menu_item_label_active';
+    } else if (state.hovered) {
+      // A link under the pointer has the hover color
+      label = 'header_menu_item_label_hover';
+    }
+
     // Render the `li` and its link
     return React.createElement(View, {
       role: 'listitem',
@@ -115,9 +132,7 @@ export default function HeaderMenuItem (ctx) {
       dir: 'auto',
       key: 'label',
       numberOfLines: 1,
-      style: [ctx.typeStyle(stacked ? 'side_nav_menu_title' : 'header_menu_item'), {
-        color: ctx.color(state.pressed ? 'header_menu_item_label_active' : state.hovered ? 'header_menu_item_label_hover' : 'header_menu_item_label')
-      }]
+      style: [ctx.typeStyle(stacked ? 'side_nav_link' : 'header_menu_item'), { color: ctx.color(label) }]
     }, props.children),
     indicator));
 

@@ -90,18 +90,21 @@ describe('HeaderMenuItem: in a menu and in the side navigation', function () {
     assert.equal(plain.style.backgroundColor, cssValue('backgroundColor', t['color.header_submenu_item_container_active']));
   });
 
-  test('a side navigation line keeps the row floor, the menu title type and the side navigation hover fill', async function () {
+  test('a side navigation line keeps the row floor, the side navigation link text and its hover fill', async function () {
     const t = buildNative('carbon').tokens;
     const Registry = registryFor('carbon');
     const link = (await render(React.createElement(Registry.HeaderMenuItem, { href: '#c', stacked: true }, 'Catalog'))).querySelector('a');
     assert.equal(link.style.minHeight, t['control.header_side_nav_item_min_height'] + 'px');
     assert.equal(link.style.height, '');
     const label = link.querySelector('[dir="auto"]');
-    assert.equal(label.style.fontWeight, String(t['type.side_nav_menu_title'].fontWeight));
+    assert.equal(label.style.fontWeight, String(t['type.side_nav_link'].fontWeight));
+    assert.equal(label.style.lineHeight, String(t['type.side_nav_link'].lineHeight) + 'px');
+    assert.equal(label.style.color, cssValue('color', t['color.side_nav_link_label']));
     await fire(link, new Event('mouseenter', { bubbles: false }));
     assert.equal(link.style.backgroundColor, cssValue('backgroundColor', t['color.side_nav_link_container_hover']));
     await fire(link, new MouseEvent('mousedown', { bubbles: true, button: 0 }));
     assert.equal(link.style.backgroundColor, cssValue('backgroundColor', t['color.side_nav_link_container_hover']), 'pressed keeps the hover fill');
+    assert.equal(label.style.color, cssValue('color', t['color.side_nav_link_label']), 'the label keeps its color under a press');
   });
 
   test('aria-current page names the page without the bar', async function () {
