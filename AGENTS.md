@@ -20,6 +20,7 @@ From `_test/`:
 - `npm install && npm test` - the Node gates on clean install: behaviors, system, icon, purity, a11y identity, enum render, docs
 - `npm run test:browser` - manifest + esbuild bundle (real react-native-web and react-native-svg) + Playwright: structural, measure, perceptual, contact sheet (`test-results/sheet/`)
 - `node fire.js` - plants every row of `fixtures/assertion-integrity.json`, asserts the named test fails, restores byte-for-byte
+- `python3 fire-find.py check ..` - finds each row whose quoted source text moved; `fix` corrects a row when its code is in the file one time
 
 Always delete `node_modules` and `package-lock.json` before testing. The package is pinned at 1.0.0; npm keeps stale copies otherwise.
 
