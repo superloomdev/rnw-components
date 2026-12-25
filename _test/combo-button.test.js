@@ -181,6 +181,25 @@ for (const template of TEMPLATE_NAMES) {
       assert.equal(container.querySelector('[role="menu"]') === null, true, 'closed after a choice, ' + template);
     });
 
+    test('a primary press focuses the closed trigger and leaves the focus in an open menu', async function () {
+      const { container, root } = await renderCombo(buildSystem(template, factories), { label: 'Create', items: ITEMS });
+      seatAt(root, { left: 0, top: 0, width: 320, height: 48 });
+      const trigger = root.querySelector('[aria-haspopup]');
+      const secondary = new MouseEvent('mousedown', { bubbles: true, button: 2, cancelable: true });
+      await act(async function () { trigger.dispatchEvent(secondary); });
+      assert.equal(document.activeElement === trigger, false, 'a secondary press leaves the focus, ' + template);
+      const press = new MouseEvent('mousedown', { bubbles: true, button: 0, cancelable: true });
+      await act(async function () { trigger.dispatchEvent(press); });
+      assert.equal(press.defaultPrevented, true, 'the press prevents its default, ' + template);
+      assert.equal(document.activeElement === trigger, true, 'the press focuses the trigger, ' + template);
+      await act(async function () { trigger.click(); });
+      assert.equal(container.querySelector('[role="menu"]') !== null, true, template);
+      const held = document.activeElement;
+      assert.equal(held === trigger, false, 'the open menu took the focus, ' + template);
+      await act(async function () { trigger.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, button: 0, cancelable: true })); });
+      assert.equal(document.activeElement === held, true, 'a press on the open menu\'s trigger keeps the focus, ' + template);
+    });
+
     test('disabled silences both seats', async function () {
       const { container, root } = await renderCombo(buildSystem(template, factories), {
         disabled: true,

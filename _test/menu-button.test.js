@@ -152,7 +152,16 @@ describe('MenuButton: `open` seeds and re-syncs, never locks', function () {
 
 });
 
-describe('MenuButton: the trigger press does not take focus', function () {
+describe('MenuButton: the trigger press and the focus', function () {
+
+  test('a primary press on the trigger of a closed menu focuses the trigger', async function () {
+    const container = await render(React.createElement(registryFor('carbon').MenuButton, { items: SAMPLE[1].props.items, label: 'Actions' }));
+    const trigger = container.querySelector('button');
+    await act(async function () { trigger.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, button: 2, cancelable: true })); });
+    assert.equal(document.activeElement === trigger, false, 'a secondary press leaves the focus');
+    await act(async function () { trigger.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, button: 0, cancelable: true })); });
+    assert.equal(document.activeElement === trigger, true, 'a primary press focuses the trigger');
+  });
 
   test('a mousedown on the trigger of an open menu calls preventDefault and leaves the menu open', async function () {
     const container = await render(React.createElement(registryFor('carbon').MenuButton, {
@@ -175,6 +184,7 @@ describe('MenuButton: the trigger press does not take focus', function () {
     });
     assert.equal(prevented, true, 'the trigger mousedown prevented its default');
     assert.equal(event.defaultPrevented, true, 'the DOM event records it');
+    assert.equal(document.activeElement === trigger, false, 'the trigger takes no focus from the open menu');
     assert.equal(container.querySelector('[role="menu"]') !== null, true, 'the menu stays open');
   });
 

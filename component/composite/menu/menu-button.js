@@ -151,9 +151,14 @@ export default function MenuButton (ctx) {
       minWidth: kind === 'ghost' ? undefined : Utils.isNumber(props.minWidth) ? props.minWidth : ctx.metric('MenuButton', 'minWidth'),
       onMouseDown: function (event) {
 
-        // Keep the focus in the menu during a press
+        // Keep the focus in an open menu during a press
         if (event !== undefined && event !== null && typeof event.preventDefault === 'function') {
           event.preventDefault();
+        }
+
+        // Focus the trigger on a primary press that opens the menu
+        if (event !== undefined && event !== null && !open && event.button === 0) {
+          focusNode(event.currentTarget);
         }
       },
       onPress: function () {

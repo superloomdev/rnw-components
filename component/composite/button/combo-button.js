@@ -32,7 +32,7 @@ export default function ComboButton (ctx) {
   const React = ctx.React;
   const Utils = ctx.Utils;
   const { View } = ctx.ReactNative;
-  const { useAnchoredPosition, useA11yId } = ctx.behaviors;
+  const { focusNode, useAnchoredPosition, useA11yId } = ctx.behaviors;
 
   // Declare the sizes and the menu alignments
   const SIZES = Object.freeze(['xs', 'sm', 'md', 'lg']);
@@ -111,14 +111,19 @@ export default function ComboButton (ctx) {
       iconRotation: open ? 180 : 0,
       kind: 'primary',
       label: 'Additional actions',
-      // The primary's trigger keeps the press off its focus ring: its
-      // mousedown handler prevents the default, so a pointer press draws
-      // no focused border while the press itself still lands
+      // The primary's trigger prevents the default of its mousedown, so an
+      // open menu keeps the focus, and focuses itself when the menu is
+      // closed, so the menu has a place to return the focus to
       onMouseDown: function (event) {
 
-        // Prevent the default so that a pointer press draws no focus
+        // Keep the focus in an open menu during a press
         if (event && typeof event.preventDefault === 'function') {
           event.preventDefault();
+        }
+
+        // Focus the trigger on a primary press that opens the menu
+        if (event && !open && event.button === 0) {
+          focusNode(event.currentTarget);
         }
       },
       onPress: function () {
