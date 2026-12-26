@@ -4,8 +4,18 @@
 #   1. Lint the module source
 #   2. Run the test suite from _test/ (pure Node, no container, no emulator)
 #   3. Run the enforcement greps (G1..Gn) and the step-map parity check
-#   4. Publish to GitHub Packages on main push once the package is public and
+#   4. Decide how deep the two slow jobs go, then run them that far: the
+#      browser gates and the fire rows
+#   5. Publish to GitHub Packages on main push once the package is public and
 #      the version is not on the registry
+#
+# The job `decide` runs `scripts/change-class.js`, the script that
+# `scripts/verify.js` runs locally. A change with no shipped code skips both
+# slow jobs. A change of some components runs their browser tests and fire
+# rows, and those of each component that draws them. Each other change runs
+# the full set. A push whose commit already passed a run of a pull request
+# skips both slow jobs: that run tested the same content. A run by hand
+# (`workflow_dispatch`) runs the full set, or the components of its input.
 #
 # Every enforcement gate is a `git grep`, so it sees tracked content only.
 # `scripts/verify.js` replays these same steps locally by extracting them
@@ -19,8 +29,48 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+  workflow_dispatch:
+    inputs:
+      components:
+        description: 'Component names with commas between them. Empty runs the full set.'
+        required: false
+        default: ''
 
 jobs:
+  decide:
+    name: Decide
+    runs-on: ubuntu-latest
+    env:
+      NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    outputs:
+      decision: ${{ steps.decide.outputs.decision }}
+      browser: ${{ steps.decide.outputs.browser }}
+      fire: ${{ steps.decide.outputs.fire }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          registry-url: 'https://npm.pkg.github.com'
+      - name: Install dependencies
+        run: npm install
+      - name: Decide the depth of the run
+        id: decide
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          EVENT_NAME: ${{ github.event_name }}
+          BEFORE: ${{ github.event.before }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          INPUT_COMPONENTS: ${{ inputs.components }}
+        run: |
+          node scripts/change-class.js --ci
+          DECISION=$(node scripts/change-class.js --ci --json)
+          echo "decision=$DECISION" >> "$GITHUB_OUTPUT"
+          echo "browser=$(echo "$DECISION" | jq -r '.browser')" >> "$GITHUB_OUTPUT"
+          echo "fire=$(echo "$DECISION" | jq -r '.fire')" >> "$GITHUB_OUTPUT"
+
   lint:
     name: Lint
     runs-on: ubuntu-latest
@@ -59,9 +109,11 @@ jobs:
   browser:
     name: Browser Gates
     runs-on: ubuntu-latest
-    needs: [lint]
+    needs: [lint, decide]
+    if: needs.decide.outputs.browser != 'skip'
     env:
       NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      VERIFY_DECISION: ${{ needs.decide.outputs.decision }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -76,7 +128,7 @@ jobs:
         run: npx playwright install --with-deps chromium
       - name: Run browser gates
         working-directory: _test
-        run: npm run test:browser
+        run: node ../scripts/class-run.js browser
       - name: Upload browser results
         uses: actions/upload-artifact@v4
         if: always()
@@ -87,13 +139,15 @@ jobs:
   fire:
     name: Fire (${{ matrix.shard }}/4)
     runs-on: ubuntu-latest
-    needs: [lint]
+    needs: [lint, decide]
+    if: needs.decide.outputs.fire != 'skip'
     strategy:
       fail-fast: false
       matrix:
         shard: [1, 2, 3, 4]
     env:
       NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      VERIFY_DECISION: ${{ needs.decide.outputs.decision }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -115,7 +169,7 @@ jobs:
         run: |
           set -o pipefail
           mkdir -p test-results
-          node fire.js --shard '${{ matrix.shard }}/4' 2>&1 | tee test-results/fire.log
+          node ../scripts/class-run.js fire --shard '${{ matrix.shard }}/4' 2>&1 | tee test-results/fire.log
       - name: Upload fire results
         uses: actions/upload-artifact@v4
         if: always()
@@ -293,8 +347,9 @@ jobs:
   publish:
     name: Publish
     runs-on: ubuntu-latest
-    needs: [test, browser, fire, enforcement]
-    if: github.ref == 'refs/heads/main' && !cancelled() && needs.test.result == 'success' && needs.browser.result == 'success' && needs.fire.result == 'success' && needs.enforcement.result == 'success'
+    needs: [decide, test, browser, fire, enforcement]
+    # A slow job that the decision skips counts as passed. The decision itself must pass
+    if: github.ref == 'refs/heads/main' && !cancelled() && needs.decide.result == 'success' && needs.test.result == 'success' && (needs.browser.result == 'success' || (needs.browser.result == 'skipped' && needs.decide.outputs.browser == 'skip')) && (needs.fire.result == 'success' || (needs.fire.result == 'skipped' && needs.decide.outputs.fire == 'skip')) && needs.enforcement.result == 'success'
     env:
       NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     steps:

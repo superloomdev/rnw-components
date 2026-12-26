@@ -7,14 +7,24 @@
 // drifted mirror is worse than no mirror because it reports false confidence.
 // The workflow stays the single source of truth for what a gate asserts.
 //
+// The two slow checks, the browser gates and fire, follow the change. The
+// script `scripts/change-class.js` compares the content with `origin/main`
+// and decides: `none` runs neither, `scoped` runs the tests and the fire rows
+// of the changed components and of each component that draws them, and
+// `full` runs each one. The workflow takes the same decision from the same
+// script. Each other check always runs.
+//
 // Usage:
 //   node scripts/verify.js           gates + clean install + lint + docs diff +
-//                                    unit tests + browser gates + fire, then the
+//                                    unit tests + the browser gates and the
+//                                    fire rows that the change needs, then the
 //                                    parity assertion and the stamp
+//   node scripts/verify.js --full    the same with each browser gate and each
+//                                    fire row, whatever changed
 //   node scripts/verify.js --gates   enforcement gates only
 //   node scripts/verify.js --fast    skips the browser tier (inner loop); never
 //                                    writes .verify-stamp, so a push to main
-//                                    still requires one full run
+//                                    still requires one run without --fast
 
 import { execFileSync, execSync } from 'node:child_process';
 import { existsSync, readdirSync, renameSync, statSync, writeFileSync } from 'node:fs';
@@ -25,6 +35,7 @@ const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..
 
 const GATES_ONLY = process.argv.includes('--gates');
 const FAST = process.argv.includes('--fast');
+const FULL = process.argv.includes('--full');
 
 
 /********************************************************************
@@ -448,42 +459,71 @@ if (!GATES_ONLY) {
   // Record that the Node gates ran
   executed.push('unit tests (_test)');
 
-  // Run the two slow gates only in a full run
+  // Run the two slow gates only in a run that can write the stamp
   if (!FAST) {
 
-    // Run the browser gates
-    if (runCheck('browser gates', function () {
+    // Decide how deep the two slow gates go. A decision that fails is the
+    // full set, so an error of the decision never makes a run lighter
+    let selection = { browser: 'all', fire: 'all' };
+    let classEnv = { ...process.env };
+
+    // Take the decision of the script
+    if (runCheck('change class', function () {
+      // Print the decision for the reader, then take it for the two gates
+      sh('node scripts/change-class.js' + (FULL ? ' --full' : ''));
+      const decision = execSync('node scripts/change-class.js --json' + (FULL ? ' --full' : ''), { cwd: REPO_ROOT, encoding: 'utf8' }).trim();
+      selection = JSON.parse(decision);
+      classEnv = { ...process.env, VERIFY_DECISION: decision };
+    })) {
+      passed++;
+    } else {
+      failed.push('change class');
+    }
+
+    // Record that the decision ran
+    executed.push('change class');
+
+    // Run the browser gates that the change needs
+    if (selection.browser === 'skip') {
+      // Say that the change cannot reach a browser gate
+      process.stdout.write('\nbrowser gates: not needed for this change\n');
+    } else if (runCheck('browser gates', function () {
       // Direct npx playwright and node spawns go through the guard (D43);
       // the npm scripts are already guarded in _test/package.json
       sh('node ../scripts/guard.js -- npx playwright install --with-deps chromium', path.join(REPO_ROOT, '_test'));
-      sh('npm run test:browser', path.join(REPO_ROOT, '_test'));
+      execSync('node ../scripts/class-run.js browser', { cwd: path.join(REPO_ROOT, '_test'), stdio: 'inherit', env: classEnv });
     })) {
+      // Count the gate as passed
       passed++;
     } else {
       failed.push('browser gates');
     }
 
-    // Record that the browser gates ran
+    // Record that the browser gates ran as far as the change asks
     executed.push('browser gates');
 
-    // Prove that each planted defect fails its test
-    if (runCheck('fire', function () {
+    // Prove that each planted defect that the change can reach fails its test
+    if (selection.fire === 'skip') {
+      // Say that the change cannot reach a fire row
+      process.stdout.write('\nfire: not needed for this change\n');
+    } else if (runCheck('fire', function () {
       // The CI 'Run fire' step's heap tripwire, mirrored so local and CI
       // see the same child-termination behavior. The full output goes to
       // test-results/fire.log as on CI; each row's own guard rewrites the
       // shared last-run.log, so that file cannot hold the fire run
-      execSync('node ../scripts/guard.js --seconds 7200 --log test-results/fire.log -- node fire.js', {
+      execSync('node ../scripts/guard.js --seconds 7200 --log test-results/fire.log -- node ../scripts/class-run.js fire', {
         cwd: path.join(REPO_ROOT, '_test'),
         stdio: 'inherit',
-        env: { ...process.env, NODE_OPTIONS: '--max-old-space-size=3072' }
+        env: { ...classEnv, NODE_OPTIONS: '--max-old-space-size=3072' }
       });
     })) {
+      // Count the gate as passed
       passed++;
     } else {
       failed.push('fire');
     }
 
-    // Record that the planted defects ran
+    // Record that the planted defects ran as far as the change asks
     executed.push('fire');
 
   }
@@ -513,8 +553,9 @@ if (failed.length >= 1) {
 }
 
 // Parity assertion: every replayed gate in the step map must have been
-// executed in this run. In gates-only or fast mode, the full gate set is
-// not executed, so the assertion is skipped and no stamp is written.
+// executed in this run, as far as the class of the change asks. The workflow
+// skips the same gates for the same class. In gates-only or fast mode, the
+// gate set is not executed, so the assertion is skipped and no stamp is written.
 if (!GATES_ONLY && !FAST) {
   // Check that each mapped gate was executed
   execSync('node scripts/ci-census.js --assert-executed "' + executed.join(',') + '"', {

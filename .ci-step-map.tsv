@@ -7,3 +7,4 @@ name	Run tests	unit tests (_test)
 name	Install Playwright browsers	browser gates	
 name	Run browser gates	browser gates	
 name	Run fire	fire	
+name	Decide the depth of the run	change class	The same script decides for verify.js and for the workflow.

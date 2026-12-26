@@ -5734,6 +5734,76 @@
       "test": "menu-button.test.js",
       "testName": "a primary press on the trigger of a closed menu focuses the trigger",
       "why": "a press on the closed trigger that takes no focus must fail"
+    },
+    {
+      "id": "change-class-default-full",
+      "file": "scripts/lib/change-class.js",
+      "find": "  const verdict = { path: path, class: 'full', reason: '', components: [], tests: [], manifest: false };",
+      "replace": "  const verdict = { path: path, class: 'none', reason: '', components: [], tests: [], manifest: false };",
+      "runner": "node",
+      "test": "change-class.test.js",
+      "testName": "each shared file and each unknown file is full",
+      "why": "a file that no rule names must run the full set"
+    },
+    {
+      "id": "change-class-code-proof",
+      "file": "scripts/lib/change-class.js",
+      "find": "  if (path.endsWith('.js') && change.status === 'M' && isCodeEqual(change.before, change.after)) {",
+      "replace": "  if (path.endsWith('.js') && change.status === 'M') {",
+      "runner": "node",
+      "test": "change-class.test.js",
+      "testName": "a comment in a shared file is none, and one token in it is full",
+      "why": "a changed token of a shared file must not pass as a comment"
+    },
+    {
+      "id": "change-class-line-break",
+      "file": "scripts/lib/change-class.js",
+      "find": "    return JSON.stringify(espree.parse(text, TOKEN_OPTIONS), function (key, value) {",
+      "replace": "    return JSON.stringify(espree.tokenize(text, TOKEN_OPTIONS), function (key, value) {",
+      "runner": "node",
+      "test": "change-class.test.js",
+      "testName": "a line break that changes the meaning of equal tokens is a change of code",
+      "why": "equal tokens are not an equal program"
+    },
+    {
+      "id": "change-class-deleted",
+      "file": "scripts/lib/change-class.js",
+      "find": "  if (change.status !== 'M' && change.status !== 'A') {",
+      "replace": "  if (change.status === 'X') {",
+      "runner": "node",
+      "test": "change-class.test.js",
+      "testName": "a deleted or renamed code file is full, also inside a family",
+      "why": "a file that left its place must run the full set"
+    },
+    {
+      "id": "change-class-dependents",
+      "file": "scripts/lib/change-class.js",
+      "find": "      if (!selected.has(name) && uses[name].some(function (used) {",
+      "replace": "      if (!selected.has(name) && uses[name].every(function (used) {",
+      "runner": "node",
+      "test": "change-class.test.js",
+      "testName": "a change of Menu selects Menu and each component that draws it",
+      "why": "a component that draws a changed one must be selected"
+    },
+    {
+      "id": "change-class-limit",
+      "file": "scripts/lib/change-class.js",
+      "find": "  if (change_class === 'scoped' && selected.length > SCOPE_LIMIT) {",
+      "replace": "  if (change_class === 'scoped' && selected.length > SCOPE_LIMIT * 2) {",
+      "runner": "node",
+      "test": "change-class.test.js",
+      "testName": "a list of more components than the limit is full",
+      "why": "a long list must run the full set"
+    },
+    {
+      "id": "change-class-word-edge",
+      "file": "scripts/lib/change-class.js",
+      "find": "  return [' (' + names.join('|') + ')( / |: )'].concat(SHARED_BROWSER_TESTS).join('|');",
+      "replace": "  return ['(' + names.join('|') + ')( / |: )'].concat(SHARED_BROWSER_TESTS).join('|');",
+      "runner": "node",
+      "test": "change-class.test.js",
+      "testName": "it leaves a component whose name only ends or starts with a named one",
+      "why": "the pattern must take whole names"
     }
   ]
 }

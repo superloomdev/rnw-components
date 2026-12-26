@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Info: Pre-push gate for `main`. Refuses a push that updates refs/heads/main
-# unless a full `npm run verify` has run since the last content change. The
+# unless `npm run verify` has run since the last content change. The
 # stamp is content-based: any edit after verify leaves it stale. Pushes that
 # touch only other branches (`wip/*`) pass through untouched.
 set -uo pipefail
