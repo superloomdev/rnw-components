@@ -99,6 +99,9 @@ jobs:
         with:
           node-version: '24'
           registry-url: 'https://npm.pkg.github.com'
+      # The tests of the verify scripts load the parser that the linter brings
+      - name: Install dependencies
+        run: npm install
       - name: Install test dependencies
         working-directory: _test
         run: npm install
@@ -154,6 +157,9 @@ jobs:
         with:
           node-version: '24'
           registry-url: 'https://npm.pkg.github.com'
+      # The fire rows of the verify scripts run tests that load the parser of the linter
+      - name: Install dependencies
+        run: npm install
       - name: Install test dependencies
         working-directory: _test
         run: npm install

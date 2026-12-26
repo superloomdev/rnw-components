@@ -446,15 +446,19 @@ if (!GATES_ONLY) {
   // Record that the comparison ran
   executed.push('docs regenerated');
 
-  // Run the Node gates
-  if (runCheck('unit tests (_test)', function () {
-    // Run the test script of the test folder
-    sh('npm test', path.join(REPO_ROOT, '_test'));
-  })) {
-    passed++;
-  } else {
-    failed.push('unit tests (_test)');
-  }
+  // Run the Node gates with the packages that the job `test` installs, so
+  // that a test that loads a package of another folder fails here as on CI
+  withJobFilesystem('test', function () {
+    // Run the test script of the test folder and count its result
+    if (runCheck('unit tests (_test)', function () {
+      // Run the test script of the test folder
+      sh('npm test', path.join(REPO_ROOT, '_test'));
+    })) {
+      passed++;
+    } else {
+      failed.push('unit tests (_test)');
+    }
+  });
 
   // Record that the Node gates ran
   executed.push('unit tests (_test)');
@@ -487,16 +491,21 @@ if (!GATES_ONLY) {
     if (selection.browser === 'skip') {
       // Say that the change cannot reach a browser gate
       process.stdout.write('\nbrowser gates: not needed for this change\n');
-    } else if (runCheck('browser gates', function () {
-      // Direct npx playwright and node spawns go through the guard (D43);
-      // the npm scripts are already guarded in _test/package.json
-      sh('node ../scripts/guard.js -- npx playwright install --with-deps chromium', path.join(REPO_ROOT, '_test'));
-      execSync('node ../scripts/class-run.js browser', { cwd: path.join(REPO_ROOT, '_test'), stdio: 'inherit', env: classEnv });
-    })) {
-      // Count the gate as passed
-      passed++;
     } else {
-      failed.push('browser gates');
+      // Run them with the packages that the job `browser` installs
+      withJobFilesystem('browser', function () {
+        // Run the gates and count the result
+        if (runCheck('browser gates', function () {
+          // Direct npx playwright and node spawns go through the guard (D43);
+          // the npm scripts are already guarded in _test/package.json
+          sh('node ../scripts/guard.js -- npx playwright install --with-deps chromium', path.join(REPO_ROOT, '_test'));
+          execSync('node ../scripts/class-run.js browser', { cwd: path.join(REPO_ROOT, '_test'), stdio: 'inherit', env: classEnv });
+        })) {
+          passed++;
+        } else {
+          failed.push('browser gates');
+        }
+      });
     }
 
     // Record that the browser gates ran as far as the change asks
@@ -506,21 +515,26 @@ if (!GATES_ONLY) {
     if (selection.fire === 'skip') {
       // Say that the change cannot reach a fire row
       process.stdout.write('\nfire: not needed for this change\n');
-    } else if (runCheck('fire', function () {
-      // The CI 'Run fire' step's heap tripwire, mirrored so local and CI
-      // see the same child-termination behavior. The full output goes to
-      // test-results/fire.log as on CI; each row's own guard rewrites the
-      // shared last-run.log, so that file cannot hold the fire run
-      execSync('node ../scripts/guard.js --seconds 7200 --log test-results/fire.log -- node ../scripts/class-run.js fire', {
-        cwd: path.join(REPO_ROOT, '_test'),
-        stdio: 'inherit',
-        env: { ...classEnv, NODE_OPTIONS: '--max-old-space-size=3072' }
-      });
-    })) {
-      // Count the gate as passed
-      passed++;
     } else {
-      failed.push('fire');
+      // Run the rows with the packages that the job `fire` installs
+      withJobFilesystem('fire', function () {
+        // Run the rows and count the result
+        if (runCheck('fire', function () {
+          // The CI 'Run fire' step's heap tripwire, mirrored so local and CI
+          // see the same child-termination behavior. The full output goes to
+          // test-results/fire.log as on CI; each row's own guard rewrites the
+          // shared last-run.log, so that file cannot hold the fire run
+          execSync('node ../scripts/guard.js --seconds 7200 --log test-results/fire.log -- node ../scripts/class-run.js fire', {
+            cwd: path.join(REPO_ROOT, '_test'),
+            stdio: 'inherit',
+            env: { ...classEnv, NODE_OPTIONS: '--max-old-space-size=3072' }
+          });
+        })) {
+          passed++;
+        } else {
+          failed.push('fire');
+        }
+      });
     }
 
     // Record that the planted defects ran as far as the change asks
